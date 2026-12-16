@@ -3,13 +3,15 @@
   const PP = window.PP, $ = id => document.getElementById(id);
   const D = PP.loadData(window.PP_RAW, window.PP_TEAMS_CSV);
   const SPORT = { Football: 'FB', Baseball: 'BSB', Hockey: 'HKY', Soccer: 'SOC', Basketball: 'BKB', 'Ultimate Frisbee': 'ULT', Lacrosse: 'LAX' };
-  let G, view = 0, style = 'mix', sel = -1, screen = 'pyr';
+  let G, view = 0, style = 'mix', sel = -1, screen = 'pyr', showMgr = false, mgrSel = -1;
+  const LB = { sort: 'rep', dir: -1, active: true, tier: '', limit: 300 };   // step 7b: the managers list's choices
+  const SCR = ['pyr', 'res', 'team', 'tbl', 'hands', 'mgr', 'car', 'off', 'mpage'], BTN = k => $('s-' + (k === 'mpage' ? 'mgr' : k));
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n.toLocaleString('en-US');
   const teamName = c => D.clubs[c].name;
 
   // step 5: the map. "History" opens step 8's team history page in the side panel. G.my = your team, once there is one.
-  const MAP = PP.mapView($('map'), D, { my: () => (G && G.my != null ? G.my : -1), onHistory: c => { sel = c; tab('pyr'); show('team'); MAP.show(G.seasons[view], style, sel); $('side').scrollTop = 0; } });
+  const MAP = PP.mapView($('map'), D, { my: () => (G && G.my != null ? G.my : -1), game: () => G, onHistory: c => { sel = c; tab('pyr'); show('team'); MAP.show(G.seasons[view], style, sel); $('side').scrollTop = 0; } });
   const tab = which => { $('home').classList.toggle('pyr', which === 'pyr'); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === which)); if (which === 'map') MAP.redraw(); };
   $('tabs').onclick = e => { if (e.target.dataset.tab) tab(e.target.dataset.tab); };
   const fitHeader = () => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
@@ -21,7 +23,7 @@
   /* step 6: your table (src/table.js). It runs seasons in slices, so the buttons are off while it works. */
   let TB = null, working = false;
   const setG = g => { G = g; view = G.seasons.length - 1; sel = -1; $('seed').textContent = G.seed; render(); };
-  function openTable(which) { screen = which; $('home').hidden = true; $('tabs').hidden = true; $('tscr').hidden = false; for (const k of ['pyr', 'res', 'team', 'tbl', 'hands']) $('s-' + k).classList.toggle('on', k === which); }
+  function openTable(which) { screen = which; $('home').hidden = true; $('tabs').hidden = true; $('tscr').hidden = false; for (const k of SCR) if (BTN(k)) BTN(k).classList.toggle('on', k === which || (which === 'mpage' && k === 'mgr')); }
 
   /** where each team sat in a season: c -> {t, j, pos} */
   function placeMap(S) {
@@ -42,7 +44,7 @@
     $('summary').innerHTML = '<span><b>' + nTeams + '</b> teams</span><span><b>' + B + '</b> tiers</span><span><b>' + nTables + '</b> tables</span>' +
       (ev.newTier ? '<span><b style="color:var(--gold)">A new tier opened this season</b></span>' : '') +
       '<span>New: ' + list(ev.joined, '') + '</span><span>Back: ' + list(ev.returned, '') + '</span><span>Left last off-season: ' + list(ev.left, '') + '</span>' +
-      '<span class="legend">' + (S.played ? 'number = finish (in the poker league, tiers 1–5, the place in the whole tier) · ▲ goes up · ▼ goes down · ✕ busted with no income next year, leaves' : 'Season not played yet: chips shown are this season\'s starting stacks (carried over + this year\'s income)') + '</span>';
+      '<label><input type="checkbox" id="shm"' + (showMgr ? ' checked' : '') + '> Show managers</label>' + '<span class="legend">' + (S.played ? 'number = finish (in the poker league, tiers 1–5, the place in the whole tier) · ▲ goes up · ▼ goes down · ✕ busted with no income next year, leaves' : 'Season not played yet: chips shown are this season\'s starting stacks (carried over + this year\'s income)') + '</span>';
     let h = '';
     S.tiers.forEach((tables, t) => {
       const n = tables.reduce((a, tb) => a + tb.seat.length, 0);
@@ -60,7 +62,7 @@
           const a = S.arrival[c], tag = a === 'new' ? '<span class="tag new">NEW</span>' : a === 'returned' ? '<span class="tag ret">BACK</span>' : '';
           const cl = D.clubs[c];
           h += '<div class="row' + (c === sel ? ' sel' : '') + '" data-c="' + c + '" title="' + esc(cl.name + ' · ' + cl.sport + ' · ' + cl.town + ', ' + cl.state + ' · ' + cl.region + ' · income ' + S.income[c]) + '">' +
-            '<span class="f">' + (S.played ? PP.history.placeOf(S)[c].pos + 1 : '') + '</span><span class="t"><img src="' + PP.logoUrl(cl.id) + '" alt=""><i>' + SPORT[cl.sport] + '</i>' + esc(cl.name) + tag + '</span>' +
+            '<span class="f">' + (S.played ? PP.history.placeOf(S)[c].pos + 1 : '') + '</span><span class="t"><img src="' + PP.logoUrl(cl.id) + '" alt=""><i>' + SPORT[cl.sport] + '</i>' + esc(cl.name) + tag + (showMgr && S.mgr && S.mgr[c] !== undefined ? '<small class="mg">' + PP.mgrUI.link(G, S.mgr[c]) + '</small>' : '') + '</span>' +
             '<span class="c' + (chips[pos] === 0 ? ' z' : '') + '">' + fmt(chips[pos]) + '</span>' + mv + '</div>';
         });
         h += '</div>';
@@ -68,6 +70,7 @@
       h += '</div></section>';
     });
     $('pyr').innerHTML = h;
+    badge();
     if (screen !== 'pyr' && screen !== 'tbl' && screen !== 'hands') show(screen);   // step 8: keep the open history screen in step
     MAP.show(S, style, sel);
   }
@@ -75,11 +78,21 @@
   /* step 8: three screens (Pyramid, Results, Team history). Clicking any team (data-team, or a pyramid row) opens its history. */
   function show(s) {
     screen = s; $('tscr').hidden = true; $('home').hidden = false; $('tabs').hidden = false;
-    for (const k of ['pyr', 'res', 'team', 'tbl', 'hands']) $('s-' + k).classList.toggle('on', k === s);
+    for (const k of SCR) if (BTN(k)) BTN(k).classList.toggle('on', k === s || (s === 'mpage' && k === 'mgr'));
     $('pyr').hidden = $('summary').hidden = s !== 'pyr'; $('hist').hidden = s === 'pyr';
     if (s === 'res') $('hist').innerHTML = PP.history.results(G, view, style);
     else if (s === 'team') renderTeamScreen();
+    else if (s === 'mgr') $('hist').innerHTML = G.mg ? PP.mgrUI.board(G, LB, style) : '<div class="empty">The managers appear when the first season starts.</div>';
+    else if (s === 'mpage') $('hist').innerHTML = PP.mgrUI.page(G, mgrSel, style);
+    else if (s === 'car') $('hist').innerHTML = G.mg ? PP.mgrUI.career(G, style) : '<div class="empty">Your career starts when the first season starts.</div>';
+    else if (s === 'off') $('hist').innerHTML = G.mg && G.my != null ? PP.mgrUI.offers(G, style) : '<div class="empty">Offers come once you have a team and the first season has started.</div>';
   }
+  /** the Job offers button shows how many offers wait for your answer */
+  function badge() {
+    let n = 0; try { if (G && G.my != null && G.mg && !working) { const S = G.seasons[G.seasons.length - 1]; if (!S.mgrDone && G.jobs[S.year] === undefined) n = PP.mgr.offersFor(G).length; } } catch (e) { n = 0; }
+    $('s-off').textContent = 'Job offers' + (n ? ' (' + n + ')' : ''); $('s-off').classList.toggle('pend', n > 0);
+  }
+  function openMgr(id) { mgrSel = id; show('mpage'); window.scrollTo(0, 0); $('side').scrollTop = 0; }
   function renderTeamScreen() {
     const q = '<div class="panel"><input id="tq" placeholder="Type a team name or town" size="30" list="teamlist" value="' + (sel >= 0 ? esc(teamName(sel)) : '') + '"> <span class="note">or click any team in the game</span></div>';
     $('hist').innerHTML = q + (sel >= 0 ? PP.history.team(G, sel, style) : '<div class="empty">Pick a team to follow it through the pyramid, season by season.</div>');
@@ -92,8 +105,31 @@
     if (c) { sel = c.i; show('team'); }
   }
   $('s-pyr').onclick = () => show('pyr'); $('s-res').onclick = () => show('res'); $('s-team').onclick = () => show('team');
-  document.addEventListener('click', e => { const el = e.target.closest('[data-team]'); if (el) { sel = +el.dataset.team; show('team'); window.scrollTo(0, 0); $('side').scrollTop = 0; } });
-  $('pyr').onclick = e => { const r = e.target.closest('.row'); if (r) { sel = +r.dataset.c; show('team'); window.scrollTo(0, 0); $('side').scrollTop = 0; MAP.focus(sel); } };
+  $('s-mgr').onclick = () => show('mgr'); $('s-car').onclick = () => show('car'); $('s-off').onclick = () => show('off');
+  document.addEventListener('click', e => { const mg = e.target.closest('[data-mgr]'); if (mg) { openMgr(+mg.dataset.mgr); return; } const el = e.target.closest('[data-team]'); if (el) { sel = +el.dataset.team; show('team'); window.scrollTo(0, 0); $('side').scrollTop = 0; } });
+  $('pyr').onclick = e => { if (e.target.closest('[data-mgr]')) return; const r = e.target.closest('.row'); if (r) { sel = +r.dataset.c; show('team'); window.scrollTo(0, 0); $('side').scrollTop = 0; MAP.focus(sel); } };
+  $('summary').onchange = e => { if (e.target.id === 'shm') { showMgr = e.target.checked; render(); } };
+  /** step 7b: the managers list (sort, filters), the offers (answer), "go to" buttons, and any sortable table */
+  $('hist').addEventListener('click', e => {
+    const t = e.target, lbs = t.closest('[data-lbsort]'), go = t.closest('[data-go]'), of = t.closest('[data-offer]'), act = t.closest('[data-act]'), more = t.closest('[data-lbmore]');
+    if (lbs) { const k = lbs.dataset.lbsort; if (LB.sort === k) LB.dir = -LB.dir; else { LB.sort = k; LB.dir = k === 'name' || k === 'now' || k === 'best' ? 1 : -1; } LB.limit = 300; show('mgr'); }
+    else if (more) { LB.limit += 300; show('mgr'); }
+    else if (go) show(go.dataset.go);
+    else if (of) { if (working) return; try { PP.mgr.answer(G, +of.dataset.offer); TB.autosave(); } catch (err) { alert(err.message); } badge(); show('off'); }
+    else if (act && act.dataset.act === 'play') { if (!act.disabled) { show('pyr'); $('play').click(); } }
+    else { const th = t.closest('table.sortable th'); if (th) sortTable(th); }
+  });
+  $('hist').addEventListener('change', e => { if (e.target.id === 'lb-active') { LB.active = e.target.checked; LB.limit = 300; show('mgr'); } else if (e.target.id === 'lb-tier') { LB.tier = e.target.value; LB.limit = 300; show('mgr'); } });
+  /** click a heading of a small table to sort its rows (cells give their sort value in data-v, else their text) */
+  function sortTable(th) {
+    const table = th.closest('table'), i = th.cellIndex, body = table.tBodies[0], dir = th.dataset.dir === '1' ? -1 : 1;
+    table.querySelectorAll('th').forEach(x => { delete x.dataset.dir; });
+    th.dataset.dir = String(dir);
+    const val = r => { const c = r.cells[i], v = c.dataset.v !== undefined ? c.dataset.v : c.textContent.trim(), n = parseFloat(v.replace(/,/g, '')); return isNaN(n) || !/^[-+−]?[\d.,]/.test(v) ? v.toLowerCase() : n; };
+    const rows = Array.from(body.rows).map((r, k) => [val(r), k, r]);
+    rows.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0) * dir || a[1] - b[1]);
+    rows.forEach(x => body.appendChild(x[2]));
+  }
   $('prev').onclick = () => { if (view > 0) { view--; render(); } };
   $('next').onclick = () => { if (view < G.seasons.length - 1) { view++; render(); } };
   $('play').onclick = () => { view = G.seasons.length - 1; TB.playSeason(); };

@@ -58,6 +58,7 @@
     function playSeason() {
       const G = ctx.G(), S = last(G);
       if (S.played || busy) return;
+      if (offerCheck()) return;
       if (G.my == null || !G.inP[G.my]) { if (G.my != null) dialog('<h2>' + esc(nm(G.my)) + ' sit this season out</h2><p>They are not in the pyramid in ' + S.year + ' (' + (D.joinYear(G.my) > S.year ? 'they join in ' + D.joinYear(G.my) + ', or the first season after that with income' : 'they come back the first season they have income again') + '). The computer plays the season.</p><p><button data-x class="main">OK</button></p>'); computerSeason(); return; }
       resetSeason(); phase = 'wait'; viewMode = 'play'; lastHand = null; open(); bar(); info();
       drive(PP.seasonSteps(G, true), handlers(S));
@@ -137,6 +138,11 @@
       let pot = 0; for (const id in ss) { const q = ss[id], s = h.seats.find(z => z.id === +id || z.id === id); q.chips = s.c0 - q.put - q.bet; pot += q.put; }
       return { ss, st, pot, lastId, log };
     }
+    /** the manager at team c in the season being shown (the replay of an old season shows that season's manager) */
+    function mgrName(G, c) {
+      const S = viewMode === 'replay' && R ? G.seasons[R.year - D.y0] : last(G), id = S && S.mgr ? S.mgr[c] : undefined;
+      return id === undefined ? '' : PP.mgrUI.link(G, id);
+    }
     /** draw the table: h a hand, k hist entries applied, t the frame type ('start', 'street', 'act', 'result', 'decide') */
     function draw(h, k, t) {
       const G = ctx.G(), my = G.my, X = stateAt(h, k), n = h.seats.length;
@@ -151,7 +157,7 @@
         const cards = q.fold ? '' : (me || (show && !s.fold)) && s.hole ? s.hole.map(c => cardH(c)).join('') : BACK + BACK;
         const lit = !res && X.lastId === s.id && t === 'act';
         html += '<div class="seat' + (me ? ' me' : '') + (q.fold ? ' fold' : '') + (lit ? ' lit' : '') + (res && s.won > 0 ? ' win' : '') + '" style="left:' + x + '%;top:' + y + '%" data-team="' + s.id + '">' +
-          '<div class="lg">' + logo(s.id) + (s.id === h.btn ? '<span class="dealer">D</span>' : '') + '</div><div class="nm">' + esc(nm(s.id)) + '</div>' +
+          '<div class="lg">' + logo(s.id) + (s.id === h.btn ? '<span class="dealer">D</span>' : '') + '</div><div class="nm">' + esc(nm(s.id)) + '</div><div class="mg">' + mgrName(G, s.id) + '</div>' +
           '<div class="ch">' + (out ? '<b class="z">OUT</b>' : fmt(res ? s.chips : q.chips)) + (res && delta ? ' <b class="' + (delta > 0 ? 'up' : 'down') + '">' + (delta > 0 ? '+' : '−') + fmt(Math.abs(delta)) + '</b>' : '') + '</div>' +
           '<div class="hc">' + cards + '</div><div class="ac">' + (res ? (show && !s.fold ? esc(s.hand) : s.won > 0 ? 'Wins' : q.fold ? 'Folded' : '') : esc(q.act || (q.all ? 'All in' : ''))) + '</div></div>';
         if (q.bet > 0 && !res) html += '<div class="bet" style="left:' + bx + '%;top:' + by + '%">' + fmt(q.bet) + '</div>';
@@ -324,12 +330,20 @@
         if (!S.played) { if (G.my != null && !(S.year in G.auto)) G.auto[S.year] = ''; yield* PP.seasonSteps(G, true); }
         yield { season: S.year };
         if (!PP.advance(G)) return;
+        if (offersWait(G)) { yield { season: G.year, offers: true }; return; }   // step 7b (owner): playing on stops for your job offers
         if (!many) { yield { season: G.year, next: true }; return; }
       }
     }
+    /** step 7b (owner: "stop and show offers"): offers you have not answered yet for the season about to start */
+    function offersWait(G) {
+      const S = last(G); if (G.my == null || S.played || S.mgrDone || !G.mg || !PP.mgr.you(G) || G.jobs[S.year] !== undefined) return false;
+      return PP.mgr.offersFor(G).length > 0;
+    }
+    /** if offers wait, open the Job offers screen (and report it so the caller stops) */
+    function offerCheck() { const G = ctx.G(); if (!offersWait(G)) return false; ctx.showMain('off'); return true; }
     function computerSeason() { runSeasons(false, true); }
-    function nextSeason() { runSeasons(false, false); }
-    function playToEnd() { runSeasons(true, false); }
+    function nextSeason() { if (busy || offerCheck()) return; runSeasons(false, false); }
+    function playToEnd() { if (busy || offerCheck()) return; runSeasons(true, false); }
     function runSeasons(many, justThis) {
       if (busy) return;
       const G = ctx.G(), y0 = last(G).year, n = D.y1 - y0 + 1; stopAsked = false; resetSeason(); lastHand = null; phase = 'idle';
@@ -343,7 +357,7 @@
         },
         stop: v => many && stopAsked && v.season !== undefined,
         stopped: () => { stopAsked = false; ctx.render(); autosave(); },
-        done: () => { prog(null); ctx.render(); autosave(); }
+        done: () => { prog(null); ctx.render(); autosave(); offerCheck(); }
       });
     }
 
@@ -411,6 +425,6 @@
       setTimeout(() => $('st-team').focus(), 0);
     }
 
-    return { playSeason, nextSeason, playToEnd, openTable, openHands, saveNow, loadMenu, loadSave, startScreen, busy: () => busy, reset: () => { stopAnim(); resetSeason(); lastHand = null; phase = 'idle'; viewMode = 'play'; } };
+    return { autosave: () => autosave(), playSeason, nextSeason, playToEnd, openTable, openHands, saveNow, loadMenu, loadSave, startScreen, busy: () => busy, reset: () => { stopAnim(); resetSeason(); lastHand = null; phase = 'idle'; viewMode = 'play'; } };
   };
 })();

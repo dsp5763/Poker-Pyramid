@@ -99,7 +99,7 @@
   if (typeof document === 'undefined') return;
 
   // ---------- the map view ----------
-  /** el: the box to draw in. opts: { onHistory(c), my() -> team index or -1 } */
+  /** el: the box to draw in. opts: { onHistory(c), my() -> team index or -1, game() -> the game (for the manager's name; clicks on it are handled by the page) } */
   PP.mapView = function (el, D, opts) {
     const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
     el.innerHTML = '<div class="mbar"><span class="mtiers"></span><label class="mmy"><input type="checkbox"> My table</label>' +
@@ -216,6 +216,7 @@
       card.innerHTML = '<button class="mx" title="Close">✕</button>' + (u ? '<img src="' + u + '" alt="">' : '') +
         '<b>' + esc(cl.name) + '</b><div>' + esc(cl.sport) + ' · ' + esc(cl.town) + ', ' + esc(cl.state) + '</div>' +
         '<div><span class="tdot" style="background:' + tierColor(o.t + 1, info.deep) + '"></span>Tier ' + (o.t + 1) + ' · ' + esc(tb.names[style]) + '</div>' +
+        (PP.mgrUI && S.mgr && S.mgr[o.c] !== undefined && opts.game && opts.game() ? '<div>Manager: ' + PP.mgrUI.link(opts.game(), S.mgr[o.c]) + '</div>' : '') +
         '<div>' + (info.played ? 'Chips at the end of ' : 'Chips at the start of ') + S.year + ': <b>' + o.chips.toLocaleString('en-US') + '</b></div>' +
         '<button class="mh">History ▸</button>';
     }
