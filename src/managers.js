@@ -88,14 +88,14 @@
   }
   /** the most team c will bid for manager m this off-season */
   function maxBid(G, y, T, c, m) {
-    const spare = Math.max(0, G.chips[c] - floorOf(G, y, T, c)), inc = G.D.score(c, y), q = m.rep / 100;
+    const spare = Math.max(0, G.chips[c] - floorOf(G, y, T, c)), inc = PP.income(G, c, y), q = m.rep / 100;
     // a team with no spare chips has no choice: it may still pay what a brand-new manager would cost (2% of income), to anyone who takes it
     let b = Math.max(Math.floor(Math.min(spare, (CFG.share[0] + CFG.share[1] * q * q) * inc)), noChoice(G, y, c));
     // owner, 16 Dec 2026: below the poker league a team may always keep its own manager for the price he would stay for (his ask), floor or not
     if (m.team === c && T.tier[c] >= PP.LT) b = Math.max(b, Math.min(G.chips[c], ask(m)));
     return b;
   }
-  const noChoice = (G, y, c) => Math.max(0, Math.min(G.chips[c], Math.max(1, Math.round(CFG.brandNew * G.D.score(c, y)))));
+  const noChoice = (G, y, c) => Math.max(0, Math.min(G.chips[c], Math.max(1, Math.round(CFG.brandNew * PP.income(G, c, y)))));
   /** what a team's reputation is worth to manager m, in chips */
   const repWorth = (G, m, c) => G.mg.rep[c] * (CFG.repW[0] + CFG.repW[1] * m.rep / 100);
 
@@ -123,13 +123,15 @@
     const D = G.D, y = S.year, ids = [], tier = {};
     S.tiers.forEach((tables, t) => tables.forEach(tb => tb.seat.forEach(c => { ids.push(c); tier[c] = t; })));
     const sizes = S.tiers.map(tables => tables.reduce((a, tb) => a + tb.seat.length, 0));
-    const byScore = ids.slice().sort((a, b) => D.score(b, y) - D.score(a, y) || a - b), place = {};
+    // step 8b (owner, 16 Dec 2026): past 2025 there is no researched score, so the goal comes from the chips the team brings (S.c0)
+    const rate = y > D.y1 ? c => S.c0[c] || 0 : c => D.score(c, y);
+    const byScore = ids.slice().sort((a, b) => rate(b) - rate(a) || a - b), place = {};
     let k = 0; sizes.forEach((n, t) => { for (let i = 0; i < n; i++) place[byScore[k++]] = t; });
     const g = {}, B = S.tiers.length;
     for (const c of ids) {
       const t = tier[c], p = place[c];
       let goal = p < t ? 'up' : p > t ? 'stay' : 'top';
-      if (t === 0) { const top = S.tiers[0][0].seat.slice().sort((a, b) => D.score(b, y) - D.score(a, y) || a - b); goal = top.indexOf(c) < 2 ? 'up' : p > 0 ? 'stay' : 'top'; }
+      if (t === 0) { const top = S.tiers[0][0].seat.slice().sort((a, b) => rate(b) - rate(a) || a - b); goal = top.indexOf(c) < 2 ? 'up' : p > 0 ? 'stay' : 'top'; }
       if (goal === 'stay' && t === B - 1) goal = 'top';   // nobody goes down from the bottom tier
       g[c] = goal;
     }
@@ -169,7 +171,7 @@
         startJob(G, you, to, y); delete you.wait; G.my = to; pay[to] = o.pay; taken.add(to);
       } else if (you.team < 0 && you.wait !== undefined && inS.has(you.wait)) {   // your team joins the pyramid: you take it
         const c = you.wait, inc = M.at[c]; if (inc >= 0) endJob(G, M.list[inc], y, 'replaced');
-        startJob(G, you, c, y); delete you.wait; G.my = c; pay[c] = Math.min(ask(you), Math.max(maxBid(G, y, T, c, you), Math.round(CFG.brandNew * D.score(c, y)))); taken.add(c);
+        startJob(G, you, c, y); delete you.wait; G.my = c; pay[c] = Math.min(ask(you), Math.max(maxBid(G, y, T, c, you), Math.round(CFG.brandNew * PP.income(G, c, y)))); taken.add(c);
       } else if (you.team >= 0 && inS.has(you.team)) {
         const c = you.team; pay[c] = Math.min(ask(you), Math.max(0, G.chips[c])); taken.add(c);   // prepOffers already let you go if your team couldn't pay you
       }
@@ -240,7 +242,7 @@
     const tmark = {};
     for (const c in S.mgr) {
       const cc = +c, m = M.list[S.mgr[c]], [pos, n, grp] = P[cc], t = tierOf[cc];
-      const exp = grp.slice().sort((a, b) => stack(b) - stack(a) || D.score(b, y) - D.score(a, y) || a - b).indexOf(cc);
+      const exp = grp.slice().sort((a, b) => stack(b) - stack(a) || PP.income(G, b, y) - PP.income(G, a, y) || a - b).indexOf(cc);
       const E = n > 1 ? (exp - pos) / (n - 1) : 0;
       const goal = S.goal[cc], fate = S.fate[cc], up = fate === 'up' || (t === 0 && pos === 0);
       const met = goal === 'up' ? pos === 0 : goal === 'stay' ? fate !== 'down' : pos < n / 2;

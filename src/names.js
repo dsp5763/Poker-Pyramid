@@ -79,7 +79,10 @@
       Returns { name, born, field, fame } (fame 0 and field '' for a made-up name; born is then the manager's own). */
   function one(seed, id, born, band, used, taken) {
     const by = byYear(), order = [band]; for (let k = 1; k < 5; k++) { if (band - k >= 1) order.push(band - k); if (band + k <= 5) order.push(band + k); }
-    for (let w = 5; ; w += 5) {
+    // step 8b: once every real person is used (endless mode, about the 2220s), skip the search: it would find no one, and scanning the whole
+    // list for every new manager made each season about a third slower. The names given are the same either way.
+    let real = 0; for (const B of by.values()) for (const L of B) real += L.length;
+    for (let w = 5; used.size < real; w += 5) {
       const a = Math.max(LO, born - w), b = Math.min(HI, born + w);
       for (const f of order) { const L = listIn(by, used, a, b, f); if (L.length) { const i = L[Math.floor(U(seed, 'mfame' + id) * L.length)]; used.add(i); const r = FAMOUS[i]; taken.add(r[0]); return { name: r[0], born: r[1], field: FIELD[r[2]] || r[2], fame: r[3], i }; } }
       if (a <= LO && b >= HI) break;

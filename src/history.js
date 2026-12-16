@@ -32,9 +32,9 @@
     if (!S.played) return null;
     if (S.move && S.move[c] !== undefined) return S.move[c];
     const D = G.D, B = S.tiers.length;
-    if (S.year >= D.y1) return null;
+    if (S.year >= PP.lastYear(G)) return null;
     const chips = (S.tiers[p.t][p.j].c1 || [])[p.k];
-    if (chips === 0 && D.score(c, S.year + 1) === 0) return 'left';
+    if (S.year < D.y1 && chips === 0 && D.score(c, S.year + 1) === 0) return 'left';   // step 8b: nobody leaves after 2025
     if (S.fate && S.fate[c]) return S.fate[c];
     return p.pos === 0 && p.t > 0 ? 'up' : p.pos >= p.n - 2 && p.t < B - 1 ? 'down' : 'stay';
   }
@@ -93,7 +93,7 @@
     const nTeams = Object.keys(S.c0).length;
     h += '<div class="legend" style="margin:4px 0 8px">' + (S.played
       ? '<b>' + nTeams + '</b> teams · <span class="up">▲ ' + up + ' up</span> · <span class="down">▼ ' + down + ' down</span> · ✕ ' + left + ' left the pyramid · new ' + ev.joined.length + ' · back ' + ev.returned.length +
-        (ev.newTier ? ' · <b style="color:var(--gold)">a new tier opened</b>' : '') + (S.year >= D.y1 ? ' · last season of the game, so nothing is decided after it' : '')
+        (ev.newTier ? ' · <b style="color:var(--gold)">a new tier opened</b>' : '') + (S.year >= PP.lastYear(G) ? ' · last season of the game, so nothing is decided after it' : '') + (S.year > D.y1 ? ' · endless mode: income is prize money for the season before' : '')
       : 'This season is not played yet. Start = chips carried over plus this year\'s income. Press <b>Play season</b> on the Pyramid screen.') + '</div>';
     return h + bodies.join('') + '</div>';
   }
@@ -142,7 +142,8 @@
     const NT = Math.max(2, ...hist.filter(x => x.in).map(x => x.tier));
     const W = 1000, L = 64, R = 46, Tp = 8, BH = 54, PAD = 7, CH = 64, GAP = 18;
     const bandsEnd = Tp + NT * BH, chipTop = bandsEnd + GAP, H = chipTop + CH + 24;
-    const y0 = D.y0, y1 = D.y1, xs = y => L + (y - y0) / (y1 + 1 - y0) * (W - L - R);
+    const y0 = D.y0, y1 = Math.max(D.y1, G.seasons[G.seasons.length - 1].year), xs =   // step 8b: the axis grows in endless mode
+      y => L + (y - y0) / (y1 + 1 - y0) * (W - L - R);
     const top = t => Tp + (t - 1) * BH;
     let g = '';
     for (let t = 1; t <= NT; t++) {
@@ -152,8 +153,9 @@
         '<text x="' + (W - R + 6) + '" y="' + (top(t) + PAD + 3) + '" style="font-size:9px">1st</text><text x="' + (W - R + 6) + '" y="' + (top(t) + BH - PAD + 3) + '" style="font-size:9px">last</text>';
     }
     g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + bandsEnd + '" y2="' + bandsEnd + '" style="stroke:var(--line)"/>';
-    for (let y = 1920; y <= y1; y += 10) g += '<line x1="' + xs(y).toFixed(1) + '" x2="' + xs(y).toFixed(1) + '" y1="' + Tp + '" y2="' + (chipTop + CH) + '" style="stroke:var(--line)" opacity="' + (y % 20 ? 0.3 : 0.7) + '"/>' +
-      (y % 20 ? '' : '<text x="' + xs(y).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + y + '</text>');
+    const lab = y1 - y0 > 150 ? 40 : 20;   // label every 20 years, every 40 on a long endless game
+    for (let y = 1920; y <= y1; y += 10) g += '<line x1="' + xs(y).toFixed(1) + '" x2="' + xs(y).toFixed(1) + '" y1="' + Tp + '" y2="' + (chipTop + CH) + '" style="stroke:var(--line)" opacity="' + (y % lab ? 0.3 : 0.7) + '"/>' +
+      ((y - 1920) % lab ? '' : '<text x="' + xs(y).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + y + '</text>');
     // position line (one step per season; a gap where the team is out) and dots
     let path = '', dots = '', open = false, maxChips = 1, chipPath = '', chipOpen = false;
     for (const x of hist) if (x.in && x.end != null) maxChips = Math.max(maxChips, x.end);
