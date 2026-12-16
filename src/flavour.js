@@ -18,7 +18,8 @@
     // both in the top 3 +2 (title race), both in the bottom 3 +1 (the drop); both at a final table +2; a relegation table together +2, a heads-up +4
     rv: { meet: 2, title: 2, drop: 1, final: 2, relTable: 2, hu: 4, decay: 0.94, geo: 8, geoKm: 80, city: 6, cityKm: 12, minHist: 3, theta: 8, cap: 6, major: 2, senior: 0.03, seniorMax: 20 },
     // fun facts (owner, 16 Dec 2026: about 1 hand in 10, a line under the table)
-    chance: 0.10, chanceNew: 0.5,      // a hand; the first hand at a new table (your first hand of an event, after a move, the first final-table hand)
+    chance: 0.13, chanceNew: 0.5,      // a hand; the first hand at a new table (your first hand of an event, after a move, the first final-table hand)
+    gap: 5,                             // never a stream: at least this many of your hands between two facts (so 0.13 a hand comes out at about 1 in 10)
     tenure: 8,                          // same manager for at least this many seasons
     drought: 10,                        // no World Poker Championship for at least this many seasons (a team that has won one)
     never: 10,                          // this many seasons in tier 1 and never a World Poker Championship
@@ -160,7 +161,8 @@
   function seenOf(G) { if (!G._fx) G._fx = { told: new Set() }; return G._fx.told; }
   /** work out the fact for one hand: h = { hn, table, ft, cpu, seats: [{ id }] }; prev = the hand before it at your table this session, or null */
   function decide(G, S, i, ses, h, prev) {
-    if (h.cpu || G.my == null) return null;
+    const cnt = S._fxc || (S._fxc = { n: 0, last: -1e9 }), at = cnt.n++;   // your hands this season, in order
+    if (h.cpu || G.my == null || at - cnt.last < CFG.gap) return null;
     const t = +(/\|t(\d+)/.exec(ses.key) || [0, 0])[1] - 1, league = t >= 0 && t < LT() && !/-|\|rel/.test(ses.key);
     const ftNow = league && (h.ft || S.tiers[t].length === 1);
     const fresh = !prev || prev.table !== h.table || (ftNow && !(prev.ft || S.tiers[t].length === 1));
@@ -172,7 +174,7 @@
     let tot = 0; for (const f of cand) tot += f[1];
     let r = u() * tot, pick = cand[cand.length - 1];
     for (const f of cand) { r -= f[1]; if (r < 0) { pick = f; break; } }
-    told.add(pick[0]);
+    told.add(pick[0]); cnt.last = at;
     return { key: pick[0], text: pick[2], team: pick[3], hn: h.hn };
   }
   /** every season's facts in hand order, up to ses / hand hn (a recorded hand or the hand in progress, given as h) */

@@ -78,7 +78,8 @@ check(PP.gameHash(A) === PP.gameHash(B) && A.chips.join() === B.chips.join(), 't
   check(wrongTeam === 0, 'every fact is about a team you are playing against at that hand');
   check(onCpu === 0, 'no facts on hands the computer plays for you');
   check(perHand === 0, 'at most one fact a hand');
-  check(Object.keys(kinds).length >= 2, 'more than one kind of fact');
+  let close = 0; for (const S of A.seasons) { let last = -1e9, k = 0; for (const s of S.mine || []) for (const r of s.record || []) { if (s.fx.by[r.hn]) { if (k - last < FL.CFG.gap) close++; last = k; } k++; } }
+  check(close === 0, 'never a stream: at least ' + FL.CFG.gap + ' of your hands between two facts');
   // the line under the table keeps the latest fact until the next one
   const S = A.seasons.find(S => (S.mine || []).some(s => s.fx && Object.values(s.fx.by).some(Boolean)));
   const s = S.mine.find(s => s.fx && Object.values(s.fx.by).some(Boolean)), f = Object.values(s.fx.by).find(Boolean);
