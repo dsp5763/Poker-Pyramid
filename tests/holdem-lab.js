@@ -7,6 +7,10 @@ const { rngFor, shuffle } = require('../src/rng.js');
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.split('=')[1] : d; };
 const N = +arg('n', 300), SEED = +arg('seed', 1), MIX = process.argv.includes('--mix'), HANDS = +arg('hands', H.SETTINGS.maxHands), SEATS = +arg('seats', 6);   // --seats=2..10 (step 4b: tables seat up to 10)
 
+const BL = arg('blinds', ''), LV = arg('level', '');   // step 9: --blinds=0.02,0.04,... --level=6
+// step 9: --st.<Style>.<key>=<value> changes one style's number for this run
+for (const a of process.argv) { const m = a.match(/^--st\.([\w-]+)\.(\w+)=(.*)$/); if (m) H.STYLES[m[1]][m[2]] = +m[3]; }
+const TUNE = {}; for (const a of process.argv) { const m = a.match(/^--set\.(\w+)=(.*)$/); if (m) TUNE[m[1]] = +m[2]; }
 const all = Object.keys(H.STYLES), by = {}, r = rngFor(SEED, 'lab');
 for (const s of all) by[s] = { n: 0, first: 0, place: 0, bust: 0, chips: 0, top3: 0 };
 const st = {}; let hands = 0, oneLeft = 0, leftAtEnd = 0;
@@ -14,7 +18,7 @@ const t0 = Date.now();
 for (let t = 0; t < N; t++) {
   const styles = MIX ? Array.from({ length: SEATS }, () => H.pickStyle(r())) : shuffle(all.slice(), r).slice(0, SEATS);
   const seats = styles.map((style, i) => ({ id: 's' + t + '-' + i, chips: 1000, style, mgr: 'm' + t + '-' + i }));
-  const res = H.playSession({ seed: SEED * 100003 + t, key: 'lab' + t, seats, stats: st, settings: { maxHands: HANDS } });
+  const res = H.playSession({ seed: SEED * 100003 + t, key: 'lab' + t, seats, stats: st, settings: Object.assign({ maxHands: HANDS }, BL ? { blinds: BL.split(',').map(Number) } : {}, LV ? { levelHands: +LV } : {}, TUNE) });
   hands += res.hands; const alive = res.order.filter(id => res.chips[id] > 0).length; if (alive === 1) oneLeft++; else leftAtEnd += alive;
   res.order.forEach((id, place) => { const s = seats.find(x => x.id === id), b = by[s.style]; b.n++; b.place += place + 1; if (place === 0) b.first++; if (place < 3) b.top3++; if (res.chips[id] === 0) b.bust++; b.chips += res.chips[id]; });
 }
