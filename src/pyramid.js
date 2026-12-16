@@ -5,7 +5,7 @@
 (function (root) {
   const PP = root.PP = root.PP || {};
   // step 7a: managers (src/managers.js) and their famous names (src/names.js); the page includes them, node loads them here
-  if (typeof module !== 'undefined' && module.exports && typeof require === 'function') { if (!PP.names) PP.names = require('./names.js'); if (!PP.mgr) require('./managers.js'); }
+  if (typeof module !== 'undefined' && module.exports && typeof require === 'function') { if (!PP.names) PP.names = require('./names.js'); if (!PP.mgr) require('./managers.js'); if (!PP.history) require('./history.js'); if (!PP.flavour) require('./flavour.js'); }
   const SEATS = 6, MIN_SEATS = 4;   // owner, 16 Dec 2026: a division never has fewer than 4 teams
   /** step 4b, the poker league (design.md, "The pyramid", owner 16 Dec 2026): tiers 1-5, 130 teams, a fixed number of starting tables each.
       down: how many go down; rel: 'out' (the first team out goes down), 'hu' (heads-up of the first out at each table), 'table' (a relegation table of them) */
@@ -276,6 +276,7 @@
       yield { tick: 0, tier: t };
     }
     S.played = true; G.played = true;
+    if (PP.flavour) PP.flavour.seasonDone(G, S);   // step 11: the season's fun facts, then rivalries (display only; nothing here changes play)
   }
 
   /* ---------------- the off-season: movement, leaving, joining, new tiers, income ---------------- */

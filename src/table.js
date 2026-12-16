@@ -95,8 +95,8 @@
         const rec = (ses.live && ses.live.record) || ses.record || [];
         for (let n = shown[ses.key] || 0; n < rec.length; n++) {
           const from = part && part.key === ses.key && part.hn === rec[n].hn ? part.k : 0;
-          if (!quiet.season && !quiet[ses.key]) out.push({ h: handOf(rec[n]), from });
-          lastHand = handOf(rec[n]);
+          if (!quiet.season && !quiet[ses.key]) out.push({ h: handOf(rec[n], ses, S), from });
+          lastHand = handOf(rec[n], ses, S);
         }
         shown[ses.key] = rec.length;
       }
@@ -104,9 +104,9 @@
       else part = null;
       return out;
     }
-    const handOf = r => ({ hn: r.hn, table: r.table, bb: r.bb, sb: r.sb, btn: r.btn, board: r.board, hist: r.hist, done: true,
+    const handOf = (r, ses, S) => ({ hn: r.hn, table: r.table, ft: r.ft, cpu: r.cpu, ses, S, bb: r.bb, sb: r.sb, btn: r.btn, board: r.board, hist: r.hist, done: true,
       seats: r.seats.map(s => ({ id: s.id, c0: s.c0, hole: s.hole, fold: s.fold, chips: s.chips, won: s.won, hand: s.hand, style: s.style })) });
-    const partialOf = ev => { const n = ev.need; return { hn: n.hn, table: n.table, bb: n.bb, sb: n.sb, btn: n.btn, board: n.board, hist: n.hist, done: false, toCall: n.toCall,
+    const partialOf = ev => { const n = ev.need; return { hn: n.hn, table: n.table, ft: !!(ev.live && ev.live.final), cpu: false, ses: ev.ses, S: last(ctx.G()), bb: n.bb, sb: n.sb, btn: n.btn, board: n.board, hist: n.hist, done: false, toCall: n.toCall,
       seats: n.seats.map(s => ({ id: s.id, c0: s.c0, hole: s.id === n.id ? n.hole : null })) }; };
     function labelOf(L) {
       if (!L) return '';
@@ -171,10 +171,17 @@
         '<div class="pot">' + (t === 'result' ? '<span class="win">' + win + '</span>' : 'Pot ' + fmt(pot(false)) + (h.seats.some(s => X.ss[s.id].bet) ? ' <span class="dim">(+ bets ' + fmt(h.seats.reduce((a, s) => a + X.ss[s.id].bet, 0)) + ')</span>' : '')) + '</div>' +
         '<div class="bl dim">Blinds ' + fmt(h.sb) + ' / ' + fmt(h.bb) + '</div></div>';
       $('oval').innerHTML = html;
+      factLine(h);
       shownHand = { h, k, t, X };
       if (viewMode === 'play') { logBox(X.log, h); const t2 = $('ti-hn'); if (t2) t2.textContent = h.hn; }
     }
     let shownHand = null;
+    /** step 11: the fun fact line under the table (owner: one gold line; it stays until the next fact or the season ends) */
+    function factLine(h) {
+      const el = $('tfact'); if (!el) return;
+      const f = h && h.ses && h.S && PP.flavour ? PP.flavour.lineFor(ctx.G(), h.S, h.ses, h) : null;
+      el.innerHTML = f ? '<span class="fx' + (f.hn === h.hn ? ' new' : '') + '" data-team="' + f.team + '">' + esc(f.text) + '</span>' : '';
+    }
 
     /* the queue of hands to play step by step; at each hand's result it stops until you press Next */
     let A = null;
@@ -287,11 +294,11 @@
       stopAnim(); viewMode = 'replay'; open();
       const G = ctx.G(), years = G.seasons.filter(S => S.mine && S.mine.some(m => ((m.live && m.live.record) || m.record || []).length));
       const el = $('tinfo');
-      if (!years.length) { el.innerHTML = '<h3>My hands</h3><p class="dim">No hands yet: your hands are kept for every season you play yourself (Play season).</p>'; $('oval').innerHTML = '<div class="felt"></div>'; $('tbar').innerHTML = '<div class="acts"><button id="h-back">Back to my table</button></div>'; $('h-back').onclick = () => backToTable(); return; }
+      if (!years.length) { el.innerHTML = '<h3>My hands</h3><p class="dim">No hands yet: your hands are kept for every season you play yourself (Play season).</p>'; ($('oval').innerHTML = '<div class="felt"></div>', factLine(null)); $('tbar').innerHTML = '<div class="acts"><button id="h-back">Back to my table</button></div>'; $('h-back').onclick = () => backToTable(); return; }
       if (!R || !years.some(S => S.year === R.year)) R = { year: years[years.length - 1].year, si: 0, i: 0 };
       const S = years.find(S => S.year === R.year), sess = S.mine.filter(m => ((m.live && m.live.record) || m.record || []).length);
       if (R.si >= sess.length) R.si = 0;
-      const ses = sess[R.si], rec = (ses.live && ses.live.record) || ses.record || [];
+      const ses = sess[R.si], rec = (ses.live && ses.live.record) || ses.record || []; R.ses = ses; R.S = S;
       R.list = rec; if (R.i >= rec.length) R.i = 0;
       const my = G.my;
       el.innerHTML = '<h3>My hands</h3><div class="hsel"><select id="h-y">' + years.map(s => '<option' + (s.year === R.year ? ' selected' : '') + '>' + s.year + '</option>').join('') + '</select>' +
@@ -305,12 +312,12 @@
       replayOne();
     }
     function markRow() { document.querySelectorAll('.hrow').forEach(r => r.classList.toggle('on', +r.dataset.i === R.i)); const on = document.querySelector('.hrow.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
-    function replayOne() { const h = handOf(R.list[R.i]); stopAnim(); if (stepOn) { A = { items: [{ h, from: 0 }], ii: 0, fi: 0, F: frames(h, 0), onEnd: () => bar(), wait: false }; frame(); } else { draw(h, h.hist.length, 'result'); bar(); } }
+    function replayOne() { const h = handOf(R.list[R.i], R.ses, R.S); stopAnim(); if (stepOn) { A = { items: [{ h, from: 0 }], ii: 0, fi: 0, F: frames(h, 0), onEnd: () => bar(), wait: false }; frame(); } else { draw(h, h.hist.length, 'result'); bar(); } }
     function replayStep(d) { if (!R) return; R.i = Math.max(0, Math.min(R.list.length - 1, R.i + d)); markRow(); replayOne(); }
     function backToTable() {
       viewMode = 'play'; stopAnim();
       if (cur) { phase = 'decide'; draw(partialOf(cur.ev), cur.ev.need.hist.length, 'decide'); }
-      else if (lastHand) draw(lastHand, lastHand.hist.length, 'result'); else $('oval').innerHTML = '<div class="felt"></div>';
+      else if (lastHand) draw(lastHand, lastHand.hist.length, 'result'); else ($('oval').innerHTML = '<div class="felt"></div>', factLine(null));
       if (phase === 'anim') phase = cur ? 'decide' : last(ctx.G()).played ? 'over' : 'idle';
       bar(); info();
     }
@@ -321,7 +328,7 @@
       if (viewMode === 'replay') { viewMode = 'play'; stopAnim(); }
       open();
       if (cur) { if (phase !== 'anim') { draw(partialOf(cur.ev), cur.ev.need.hist.length, 'decide'); phase = 'decide'; } }
-      else if (!A) { if (lastHand) draw(lastHand, lastHand.hist.length, 'result'); else $('oval').innerHTML = '<div class="felt"></div>'; if (phase !== 'wait') phase = phase === 'over' && last(ctx.G()).played ? 'over' : 'idle'; }
+      else if (!A) { if (lastHand) draw(lastHand, lastHand.hist.length, 'result'); else ($('oval').innerHTML = '<div class="felt"></div>', factLine(null)); if (phase !== 'wait') phase = phase === 'over' && last(ctx.G()).played ? 'over' : 'idle'; }
       bar(); info();
     }
 
