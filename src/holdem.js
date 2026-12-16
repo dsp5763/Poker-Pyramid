@@ -2,7 +2,7 @@
    Ported from dsp5763/Pyramid game/src/poker.js (steps 16b, 16c, 16f, 17: PG.tableDay, tHand, tDecide, tOpt, eqPre, match.tbl.styles),
    without anything football (no drive bonus, flop rule, boost table, coordinators' extra cards, score or clock, cups or play-offs).
 
-   One table session (docs/design.md, "A season"): 2 to 6 teams, 6-max no-limit Texas Hold'em. Blinds rise by level and are set again at
+   One table session (docs/design.md, "A season"): 2 to 10 teams (step 4b; was 6), no-limit Texas Hold'em. Blinds rise by level and are set again at
    each level from the stacks still at the table. The session ends when one team has all the chips, or after a set number of hands.
    Finishing order: teams still in by chips (most first), then busted teams in reverse bust order.
 
@@ -21,7 +21,8 @@
   const SETTINGS = {
     blinds: [0.01, 0.02, 0.04, 0.08, 0.12],   // the big blind at each level, as a share of the middle stack of the teams still in when the level starts (the last level repeats)
     levelHands: 10,                          // hands per level
-    maxHands: 150,                           // the session ends after this many hands (finish by chips)
+    maxHands: 150,                           // the session ends after this many hands (finish by chips); in a multi-table event, rounds (one hand at every table)
+    seatsMax: 10,                            // the most seats at one table (step 4b, owner 16 Dec 2026: the poker league's tables seat up to 10)
     sb: 0.5,                                 // the small blind as a share of the big one
     minBB: 2,                                // the smallest big blind
     fear: 0.8,                               // how much a call that risks a big share of the stack is feared (by the style's care)
@@ -320,7 +321,10 @@
   /* ---------------- a table session ----------------
      o = {
        seed, key (the table's name, e.g. '1950|t2-1': each table gets its own streams),
-       seats: [{ id, chips, style (a STYLES name), mgr (the manager's id, for his jitter; default the team id) }] in seat order (2 to 6 with chips),
+       seats: [{ id, chips, style (a STYLES name), mgr (the manager's id, for his jitter; default the team id) }] in seat order (2 to 10 with chips),
+       tables: instead of seats, several starting tables [[seats], ...] for a multi-table tournament (step 4b): one hand at every table per round,
+         blinds from the whole event, then tables broken and balanced between rounds (moves, broke, finalTable in the result),
+       tie: {id: number}, higher stays up when two teams bust in the same round from equal stacks, or end level on chips,
        btn: the team on the button before the first hand (it moves on one seat before hand 1), or omitted for a seeded draw,
        settings: changes to SETTINGS,
        mine: [team ids the person plays], dec: his decisions so far [{ a: 'fold'|'check'|'call'|'raise'|'allin', to }],
@@ -334,11 +338,18 @@
     try { return runSession(o); } catch (e) { if (e && e.need) return { done: false, need: e.need }; throw e; }
   }
   function runSession(o) {
-    const T = Object.assign({}, SETTINGS, o.settings || {}), seed = o.seed >>> 0, key = String(o.key || 'table');
-    const S = o.seats.filter(s => s.chips > 0).map(s => Object.assign({}, s, { chips: Math.round(s.chips) }));
-    if (S.length > 6) throw new Error('holdem: at most 6 seats at a table (' + S.length + ' given)');
+    const T = Object.assign({}, SETTINGS, o.settings || {}), seed = o.seed >>> 0, key = String(o.key || 'table'), MAXS = T.seatsMax;
+    // step 4b: o.tables (several starting tables, a multi-table tournament) or o.seats (one table, as before)
+    const groups = o.tables || [o.seats], multi = groups.length > 1, S = [], byId = {};
+    groups.forEach(g => { for (const s of g) if (s.chips > 0) { const c = Object.assign({}, s, { chips: Math.round(s.chips) }); S.push(c); byId[c.id] = c; } });
+    groups.forEach((g, j) => { const n = g.filter(s => s.chips > 0).length; if (n > MAXS) throw new Error('holdem: at most ' + MAXS + ' seats at a table (' + n + ' given' + (multi ? ' at table ' + (j + 1) : '') + ')'); });
     const ids = S.map(s => s.id); if (new Set(ids).size !== ids.length) throw new Error('holdem: a team is seated twice');
-    const cd = rngFor(seed, 'hold', key, 'cards'), du = rngFor(seed, 'hold', key, 'dice'), er = rngFor(seed, 'hold', key, 'eq'), bd = rngFor(seed, 'hold', key, 'btn');
+    const tieOf = id => (o.tie && o.tie[id] !== undefined ? o.tie[id] : 0);
+    const tables = groups.map((g, j) => {
+      const k = multi ? key + '#' + (j + 1) : key;
+      return { j, ids: g.filter(s => s.chips > 0).map(s => s.id), btnId: multi ? undefined : o.btn, broken: false,
+        cd: rngFor(seed, 'hold', k, 'cards'), du: rngFor(seed, 'hold', k, 'dice'), er: rngFor(seed, 'hold', k, 'eq'), bd: rngFor(seed, 'hold', k, 'btn') };
+    });
     const mine = new Set(o.mine || []), dec = o.dec || []; let di = 0;
     const jit = (mgr, salt) => f => hash32(seed, 'tj:' + mgr + salt + ':' + f) / 2147483648 - 1;
     const base = {}, wild = {}, tilt = {}, rd = {};
@@ -352,6 +363,7 @@
     };
     const readOf = id => { const r = rd[id]; if (!r || r[0] < 10) return null; const vp = r[1] / r[0]; return { loose: clamp01((vp - 0.15) / 0.5), care: 1 - 0.6 * clamp01((vp - 0.15) / 0.5), bluff: 0.1 }; };
     const seen = (p, st, a) => { if (st === 0 && rd[p.id]) { rd[p.id][0]++; if (a !== 'fold' && a !== 'check') rd[p.id][1]++; } };   // what a person's play shows: hands, and hands he put chips in before the flop
+    let hn = 0, curTable = 0;
     const humanFor = id => {
       if (!mine.has(id)) return null;
       return (p, v, H) => {
@@ -359,54 +371,89 @@
         if (o.auto) { if (asLine) p.kn = tNow(asLine, p.x); return null; }
         const chips = {}; for (const s of S) chips[s.id] = s.chips;
         for (const q of H.seats) chips[q.id] = q.chips;
-        throw { need: { id, hn, street: v.street, hole: p.hole.slice(), board: H.shown.slice(), pot: v.pot, toCall: Math.min(v.toCall, v.stack), stack: v.stack, minTo: v.minTo, maxTo: v.maxTo, canCheck: v.toCall <= 0, canRaise: v.maxTo > v.cur && v.stack > v.toCall, bb: H.bb, sb: H.sb, nOpp: v.nOpp, chips, used: di } };
+        throw { need: { id, hn, table: curTable, street: v.street, hole: p.hole.slice(), board: H.shown.slice(), pot: v.pot, toCall: Math.min(v.toCall, v.stack), stack: v.stack, minTo: v.minTo, maxTo: v.maxTo, canCheck: v.toCall <= 0, canRaise: v.maxTo > v.cur && v.stack > v.toCall, bb: H.bb, sb: H.sb, nOpp: v.nOpp, chips, used: di } };
       };
     };
-    let btnId = o.btn, hn = 0, level = -1, bb = 0, h = 2166136261;
+    const aliveAt = tb => tb.ids.filter(id => byId[id].chips > 0);
+    const moves = [], broke = [];
+    let finalTable = multi ? null : ids.slice();
+    /** the team that would post the big blind in this table's next hand: the one moved when tables are balanced (real tournament practice) */
+    const nextBB = tb => {
+      const al = aliveAt(tb); if (al.length < 3) return al[al.length - 1];
+      let from = tb.btnId !== undefined && tb.ids.indexOf(tb.btnId) >= 0 ? tb.ids.indexOf(tb.btnId) : tb.ids.length - 1, b = -1;
+      for (let k = 1; k <= tb.ids.length && b < 0; k++) { const id = tb.ids[(from + k) % tb.ids.length]; if (byId[id].chips > 0) b = al.indexOf(id); }
+      return al[(b + 2) % al.length];
+    };
+    const moveTo = (id, from, to, why) => { from.ids.splice(from.ids.indexOf(id), 1); to.ids.push(id); moves.push({ hand: hn, id, from: from.j, to: to.j, why }); };
+    /** between rounds: break tables while the teams left fit at one fewer table (at most MAXS a table), then even the tables out (no table more than one bigger than another) */
+    function balance() {
+      let open = tables.filter(tb => !tb.broken);
+      const cnt = tb => aliveAt(tb).length, A = open.reduce((a, tb) => a + cnt(tb), 0), want = Math.max(1, Math.ceil(A / MAXS));
+      while (open.length > want) {
+        const gone = open.slice().sort((x, y) => cnt(x) - cnt(y) || y.j - x.j)[0];
+        gone.broken = true; open = open.filter(tb => tb !== gone); broke.push({ hand: hn, table: gone.j });
+        for (const id of aliveAt(gone)) moveTo(id, gone, open.slice().sort((x, y) => cnt(x) - cnt(y) || x.j - y.j)[0], 'break');
+      }
+      for (let guard = 0; guard < 100; guard++) {
+        const by = open.slice().sort((x, y) => cnt(x) - cnt(y) || x.j - y.j), small = by[0], big = by.slice().sort((x, y) => cnt(y) - cnt(x) || x.j - y.j)[0];
+        if (cnt(big) - cnt(small) < 2) break;
+        moveTo(nextBB(big), big, small, 'balance');
+      }
+      if (!finalTable && open.length === 1) finalTable = aliveAt(open[0]);
+    }
+    let level = -1, bb = 0, h = 2166136261;
     const busts = [], record = o.record ? [] : null, total = S.reduce((a, s) => a + s.chips, 0);
     for (;;) {
-      const alive = S.filter(s => s.chips > 0);
-      if (alive.length <= 1 || hn >= T.maxHands) break;
+      const aliveAll = S.filter(s => s.chips > 0);
+      if (aliveAll.length <= 1 || hn >= T.maxHands) break;
       hn++;
       const lvNow = Math.min(T.blinds.length - 1, Math.floor((hn - 1) / T.levelHands));
-      const sc = alive.map(s => s.chips).sort((x, y) => x - y), med = Math.max(1, sc[sc.length >> 1]);
-      if (lvNow !== level) { level = lvNow; bb = Math.max(T.minBB, Math.round(med * T.blinds[level])); }   // blinds set again at each level from the stacks still in
-      let bi;   // the button moves to the next team still in after the last one
-      if (btnId === undefined || btnId === null || ids.indexOf(btnId) < 0) bi = Math.floor(bd() * alive.length);
-      else { const from = ids.indexOf(btnId); bi = -1; for (let k = 1; k <= ids.length && bi < 0; k++) { const id = ids[(from + k) % ids.length]; const j = alive.findIndex(s => s.id === id); if (j >= 0) bi = j; } }
-      btnId = alive[bi].id;
-      const late = alive.length <= 3 || level >= T.blinds.length - 1;
-      const seats = alive.map(s => {
-        const k = lineFor(s, level), x = { lead: s.chips / med, tilt: tilt[s.id], late, sL: T.bustLeft }, hu = humanFor(s.id);
-        return { id: s.id, chips: s.chips, k, kn: tNow(k, x), x, kr: hu ? readOf(s.id) : null, human: hu };
-      });
-      const need = 2 * seats.length + 5, deck = []; for (let i = 0; i < 52; i++) deck.push(i);
-      for (let i = 0; i < need; i++) { const j = i + Math.floor(cd() * (52 - i)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
-      const H = playHand({ T, bb, du, er, seen }, seats, bi, deck.slice(0, need));
-      const lost = [];
-      for (const p of seats) {
-        const s = S.find(q => q.id === p.id); s.chips = p.chips;
-        const t = p.k.tilt; if (tilt[p.id] > 0) tilt[p.id]--; if (t && p.in - p.won >= t.big * bb) tilt[p.id] = t.hands;
-        if (p.chips <= 0) lost.push(p);
+      const scAll = aliveAll.map(s => s.chips).sort((x, y) => x - y), medAll = Math.max(1, scAll[scAll.length >> 1]);
+      if (lvNow !== level) { level = lvNow; bb = Math.max(T.minBB, Math.round(medAll * T.blinds[level])); }   // blinds set again at each level from the stacks still in (the whole event)
+      const late = aliveAll.length <= 3 || level >= T.blinds.length - 1, lost = [];
+      for (const tb of tables) {
+        if (tb.broken) continue;
+        const alive = aliveAt(tb).map(id => byId[id]);
+        if (alive.length < 2) continue;
+        curTable = tb.j;
+        const sc = alive.map(s => s.chips).sort((x, y) => x - y), med = Math.max(1, sc[sc.length >> 1]);
+        let bi;   // the button moves to the next team still in after the last one
+        if (tb.btnId === undefined || tb.btnId === null || tb.ids.indexOf(tb.btnId) < 0) bi = Math.floor(tb.bd() * alive.length);
+        else { const from = tb.ids.indexOf(tb.btnId); bi = -1; for (let k = 1; k <= tb.ids.length && bi < 0; k++) { const id = tb.ids[(from + k) % tb.ids.length]; const j = alive.findIndex(s => s.id === id); if (j >= 0) bi = j; } }
+        tb.btnId = alive[bi].id;
+        const seats = alive.map(s => {
+          const k = lineFor(s, level), x = { lead: s.chips / med, tilt: tilt[s.id], late, sL: T.bustLeft }, hu = humanFor(s.id);
+          return { id: s.id, chips: s.chips, k, kn: tNow(k, x), x, kr: hu ? readOf(s.id) : null, human: hu };
+        });
+        const need = 2 * seats.length + 5, deck = []; for (let i = 0; i < 52; i++) deck.push(i);
+        for (let i = 0; i < need; i++) { const j = i + Math.floor(tb.cd() * (52 - i)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+        const H = playHand({ T, bb, du: tb.du, er: tb.er, seen }, seats, bi, deck.slice(0, need));
+        for (const p of seats) {
+          byId[p.id].chips = p.chips;
+          const t = p.k.tilt; if (tilt[p.id] > 0) tilt[p.id]--; if (t && p.in - p.won >= t.big * bb) tilt[p.id] = t.hands;
+          if (p.chips <= 0) lost.push({ p, table: tb.j });
+        }
+        if (o.stats) for (const p of seats) {
+          const z = o.stats[p.id] || (o.stats[p.id] = { style: base[p.id].name, hands: 0, vpip: 0, pfr: 0, flops: 0, showdowns: 0, sdWon: 0, bets: 0, calls: 0 });
+          z.hands++; if (p.seen) z.flops++;
+          let vp = false, pr = false; for (const a of H.hist) if (a[0] === p.id) { if (a[3] === 0 && (a[1] === 'call' || a[1] === 'raise' || a[1] === 'allin')) vp = true; if (a[3] === 0 && (a[1] === 'raise' || (a[1] === 'allin' && a[2] > H.bb))) pr = true; if (a[1] === 'raise' || a[1] === 'allin') z.bets++; else if (a[1] === 'call') z.calls++; }
+          if (vp) z.vpip++; if (pr) z.pfr++;
+          if (!p.fold && seats.filter(q => !q.fold).length > 1) { z.showdowns++; if (p.won > 0) z.sdWon++; }
+        }
+        h = hashStep(h, (multi ? tb.j + '/' : '') + hn + '|' + tb.btnId + '|' + bb + '|' + H.board.join(',') + '|' + seats.map(p => p.id + ':' + p.hole.join(',') + ':' + p.chips).join(';') + '|' + H.hist.map(a => a.join(':')).join(';'));
+        if (record) record.push({ hn, table: tb.j, level, bb: H.bb, sb: H.sb, btn: tb.btnId, board: H.board.slice(), hist: H.hist.map(a => a.slice()),
+          seats: seats.map(p => ({ id: p.id, c0: p.c0, hole: p.hole.slice(), cat: p.cat, hand: HAND_NAMES[p.cat], seen: p.seen, in: p.in, won: p.won, fold: p.fold, chips: p.chips, style: p.k.wildAs ? 'Wildcard (' + p.k.wildAs + ')' : p.k.name })) });
       }
-      lost.sort((x, y) => x.c0 - y.c0 || ids.indexOf(y.id) - ids.indexOf(x.id));   // two out in one hand: the smaller stack at the start of the hand finishes lower
-      for (const p of lost) busts.push({ id: p.id, hand: hn });
-      if (o.stats) for (const p of seats) {
-        const z = o.stats[p.id] || (o.stats[p.id] = { style: base[p.id].name, hands: 0, vpip: 0, pfr: 0, flops: 0, showdowns: 0, sdWon: 0, bets: 0, calls: 0 });
-        z.hands++; if (p.seen) z.flops++;
-        let vp = false, pr = false; for (const a of H.hist) if (a[0] === p.id) { if (a[3] === 0 && (a[1] === 'call' || a[1] === 'raise' || a[1] === 'allin')) vp = true; if (a[3] === 0 && (a[1] === 'raise' || (a[1] === 'allin' && a[2] > H.bb))) pr = true; if (a[1] === 'raise' || a[1] === 'allin') z.bets++; else if (a[1] === 'call') z.calls++; }
-        if (vp) z.vpip++; if (pr) z.pfr++;
-        if (!p.fold && seats.filter(q => !q.fold).length > 1) { z.showdowns++; if (p.won > 0) z.sdWon++; }
-      }
-      h = hashStep(h, hn + '|' + btnId + '|' + bb + '|' + H.board.join(',') + '|' + seats.map(p => p.id + ':' + p.hole.join(',') + ':' + p.chips).join(';') + '|' + H.hist.map(a => a.join(':')).join(';'));
-      if (record) record.push({ hn, level, bb: H.bb, sb: H.sb, btn: btnId, board: H.board.slice(), hist: H.hist.map(a => a.slice()),
-        seats: seats.map(p => ({ id: p.id, c0: p.c0, hole: p.hole.slice(), cat: p.cat, hand: HAND_NAMES[p.cat], seen: p.seen, in: p.in, won: p.won, fold: p.fold, chips: p.chips, style: p.k.wildAs ? 'Wildcard (' + p.k.wildAs + ')' : p.k.name })) });
+      // two or more out in one round (at one table or several): the smaller stack at the start of the hand finishes lower; then the tie-break (o.tie, higher stays up)
+      lost.sort((x, y) => x.p.c0 - y.p.c0 || tieOf(x.p.id) - tieOf(y.p.id) || ids.indexOf(y.p.id) - ids.indexOf(x.p.id));
+      for (const l of lost) busts.push({ id: l.p.id, hand: hn, table: l.table });
       const now = S.reduce((a, s) => a + s.chips, 0); if (now !== total) throw new Error('holdem: chips changed in hand ' + hn + ' (' + total + ' -> ' + now + ')');
+      if (multi) balance();
     }
-    const still = S.filter(s => s.chips > 0).sort((x, y) => y.chips - x.chips || ids.indexOf(x.id) - ids.indexOf(y.id));
+    const still = S.filter(s => s.chips > 0).sort((x, y) => y.chips - x.chips || tieOf(y.id) - tieOf(x.id) || ids.indexOf(x.id) - ids.indexOf(y.id));
     const order = still.map(s => s.id).concat(busts.slice().reverse().map(b => b.id));
-    const chips = {}; for (const s of o.seats) chips[s.id] = 0; for (const s of S) chips[s.id] = s.chips;
-    return { done: true, order, chips, hands: hn, btn: btnId, busts, hash: h >>> 0, record, used: di };
+    const chips = {}; for (const g of groups) for (const s of g) chips[s.id] = 0; for (const s of S) chips[s.id] = s.chips;
+    return { done: true, order, chips, hands: hn, btn: tables[0].btnId, busts, hash: h >>> 0, record, used: di, moves, broke, finalTable };
   }
 
   const api = { SETTINGS, STYLES, SHARES, COMMON, HAND_NAMES, pickStyle, playSession, playHand, bestAny, catOf, rankName: v => HAND_NAMES[catOf(v)],

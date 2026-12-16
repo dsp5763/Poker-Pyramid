@@ -37,24 +37,25 @@
     $('summary').innerHTML = '<span><b>' + nTeams + '</b> teams</span><span><b>' + B + '</b> tiers</span><span><b>' + nTables + '</b> tables</span>' +
       (ev.newTier ? '<span><b style="color:var(--gold)">A new tier opened this season</b></span>' : '') +
       '<span>New: ' + list(ev.joined, '') + '</span><span>Back: ' + list(ev.returned, '') + '</span><span>Left last off-season: ' + list(ev.left, '') + '</span>' +
-      '<span class="legend">' + (S.played ? '1–6 = finish · ▲ goes up · ▼ goes down · ✕ busted with no income next year, leaves' : 'Season not played yet: chips shown are this season\'s starting stacks (carried over + this year\'s income)') + '</span>';
+      '<span class="legend">' + (S.played ? 'number = finish (in the poker league, tiers 1–5, the place in the whole tier) · ▲ goes up · ▼ goes down · ✕ busted with no income next year, leaves' : 'Season not played yet: chips shown are this season\'s starting stacks (carried over + this year\'s income)') + '</span>';
     let h = '';
     S.tiers.forEach((tables, t) => {
       const n = tables.reduce((a, tb) => a + tb.seat.length, 0);
-      h += '<section class="tier"><h2>Tier ' + (t + 1) + ' <span>· ' + tables.length + (tables.length === 1 ? ' table' : ' tables') + ' · ' + n + ' teams' + (t === B - 1 && B > 1 ? ' · bottom tier' : '') + '</span></h2><div class="tables">';
+      const lg = t < PP.LT ? ' · ' + esc(tables[0].names.tier) + (S.played && S.league[t] ? ' · ' + (t === 0 ? '🏆 World Poker Champion: ' : 'winner: ') + esc(teamName(S.league[t].champion)) : '') : '';
+      h += '<section class="tier"><h2>Tier ' + (t + 1) + lg + ' <span>· ' + tables.length + (tables.length === 1 ? ' table' : ' tables') + ' · ' + n + ' teams' + (t === B - 1 && B > 1 ? ' · bottom tier' : '') + '</span></h2><div class="tables">';
       tables.forEach(tb => {
         const order = tb.finish || tb.seat, chips = tb.c1 || order.map(c => S.c0[c]);
         h += '<div class="tb"><div class="nm"><span>' + esc(tb.names[style]) + '</span><small>' + order.length + ' seats</small></div>';
         order.forEach((c, pos) => {
           let mv = '';
           if (S.played) {
-            const m = S.move ? S.move[c] : (chips[pos] === 0 && D.score(c, S.year + 1) === 0 ? 'left' : pos === 0 && t > 0 ? 'up' : pos >= order.length - 2 && t < B - 1 ? 'down' : 'stay');
+            const m = PP.history.moveOf(G, S, c, PP.history.placeOf(S)[c]);
             mv = m === 'up' ? '<span class="mv up">▲</span>' : m === 'down' ? '<span class="mv down">▼</span>' : m === 'left' ? '<span class="mv left">✕</span>' : '<span></span>';
           } else mv = '<span></span>';
           const a = S.arrival[c], tag = a === 'new' ? '<span class="tag new">NEW</span>' : a === 'returned' ? '<span class="tag ret">BACK</span>' : '';
           const cl = D.clubs[c];
           h += '<div class="row' + (c === sel ? ' sel' : '') + '" data-c="' + c + '" title="' + esc(cl.name + ' · ' + cl.sport + ' · ' + cl.town + ', ' + cl.state + ' · ' + cl.region + ' · income ' + S.income[c]) + '">' +
-            '<span class="f">' + (S.played ? pos + 1 : '') + '</span><span class="t"><img src="' + PP.logoUrl(cl.id) + '" alt=""><i>' + SPORT[cl.sport] + '</i>' + esc(cl.name) + tag + '</span>' +
+            '<span class="f">' + (S.played ? PP.history.placeOf(S)[c].pos + 1 : '') + '</span><span class="t"><img src="' + PP.logoUrl(cl.id) + '" alt=""><i>' + SPORT[cl.sport] + '</i>' + esc(cl.name) + tag + '</span>' +
             '<span class="c' + (chips[pos] === 0 ? ' z' : '') + '">' + fmt(chips[pos]) + '</span>' + mv + '</div>';
         });
         h += '</div>';

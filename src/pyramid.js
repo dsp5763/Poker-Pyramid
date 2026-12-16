@@ -1,22 +1,30 @@
-/* Poker Pyramid, step 1: the pyramid of tables, seasons with RANDOM finishes (a stand-in until the Hold'em table arrives in step 3).
+/* Poker Pyramid, step 1 (reshaped in step 4b for the poker league, tiers 1-5): the pyramid of tables, seasons with RANDOM finishes (a stand-in until the Hold'em table arrives in step 3).
    Rules from docs/design.md: 6-max tables; tier 1 one national table, each tier below has twice the tables, each covering a smaller region;
    champion up, bottom two down; teams join at founding (or 1920); a hiatus (score 0) brings no income; a busted team with no income leaves
    and comes back when it has income again; a new tier opens when the bottom one overflows. */
 (function (root) {
   const PP = root.PP = root.PP || {};
   const SEATS = 6, MIN_SEATS = 3;
+  /** step 4b, the poker league (design.md, "The pyramid", owner 16 Dec 2026): tiers 1-5, 130 teams, a fixed number of starting tables each.
+      down: how many go down; rel: 'out' (the first team out goes down), 'hu' (heads-up of the first out at each table), 'table' (a relegation table of them) */
+  const LEAGUE = [{ n: 8, tables: 1, down: 1, rel: 'out' }, { n: 10, tables: 1, down: 1, rel: 'out' }, { n: 16, tables: 2, down: 1, rel: 'hu' },
+    { n: 32, tables: 4, down: 1, rel: 'table' }, { n: 64, tables: 8, down: 2, rel: 'table' }];
+  const LT = LEAGUE.length, LEAGUE_SIZE = LEAGUE.reduce((a, l) => a + l.n, 0);
 
-  /** How many teams each tier holds when M teams are in the pyramid: every tier full (6 per table) except the bottom one,
-      which holds the rest. If that leaves the bottom with fewer than 3 teams (too few for a table), the tier above gives up a team or two. */
+  /** How many teams each tier holds when M teams are in the pyramid: the poker league's five tiers (8, 10, 16, 32, 64), then tier 6 with
+      2 tables of 6 and every tier below twice the tables, full except the bottom one, which holds the rest. If that leaves the bottom with
+      fewer than 3 teams (too few for a table), the tier above gives up a team or two. */
   function tierSizes(M) {
     const s = []; let left = M;
-    for (let t = 0; left > 0; t++) { const n = Math.min(SEATS << t, left); s.push(n); left -= n; }
+    for (let t = 0; t < LT && left > 0; t++) { const n = Math.min(LEAGUE[t].n, left); s.push(n); left -= n; }
+    for (let t = LT; left > 0; t++) { const n = Math.min(SEATS * (2 << (t - LT)), left); s.push(n); left -= n; }
     const B = s.length;
-    if (B > 1 && s[B - 1] < MIN_SEATS) { const need = MIN_SEATS - s[B - 1]; s[B - 2] -= need; s[B - 1] += need; }
+    if (B > LT + 1 && s[B - 1] < MIN_SEATS) { const need = MIN_SEATS - s[B - 1]; s[B - 2] -= need; s[B - 1] += need; }
     return s;
   }
-  /** Tables in a tier: full tiers have 1, 2, 4, 8 ... tables; the bottom tier uses as few tables as keep every table at 6 or fewer. */
-  const tableCount = (sizes, t) => t < sizes.length - 1 ? (1 << t) : Math.max(1, Math.ceil(sizes[t] / SEATS));
+  /** Tables in a tier: the poker league's starting tables (1, 1, 2, 4, 8); tier 6 has 2, each tier below twice as many; the bottom tier
+      (below the poker league) uses as few tables as keep every table at 6 or fewer. */
+  const tableCount = (sizes, t) => t < LT ? LEAGUE[t].tables : t < sizes.length - 1 ? (2 << (t - LT)) : Math.max(1, Math.ceil(sizes[t] / SEATS));
 
   /* ---------------- a new game: the 1920 placement ---------------- */
   function newGame(D, seed) {
@@ -30,8 +38,12 @@
     let rest = active.slice(), tiers = [];
     for (let t = 0; t < sizes.length; t++) {
       const k = tableCount(sizes, t);
+      if (t < LT) {   // the poker league: the best scores in the country fill it in order, tiers 3-5's tables by region
+        const pick = rest.slice().sort(byScore).slice(0, sizes[t]), take = new Set(pick);
+        tiers.push(PP.partition(D, pick, k)); rest = rest.filter(c => !take.has(c)); continue;
+      }
       if (t === sizes.length - 1) { tiers.push(PP.partition(D, rest, k)); break; }
-      // tier 1: the best scores in the country. Below: split the remaining teams into k regions, and take the best from each.
+      // below the poker league: split the remaining teams into k regions, and take the best from each.
       const groups = PP.partition(D, rest, k), take = new Set(), tier = [];
       let quota = sizes[t];
       groups.forEach((g, j) => {
@@ -68,38 +80,93 @@
   function stubManagerStyle(G, c) {
     return PP.holdem.pickStyle(PP.rngFor(G.seed, 'stub-manager-style', c)());
   }
-  /** design.md, "A season" (owner, 15 Dec 2026): the top table plays to a single champion, with a capped buy-in; every other
-      table plays a fixed 8 hands with the full stack. */
-  const TOP_TIER_CAP = 1000;        // the top table's buy-in maximum; chips above it sit out, unaffected, and return to the team after the session
+  /** design.md, "A season" (owner, 15-16 Dec 2026): the poker league (tiers 1-5) plays tournaments to one winner with a capped buy-in;
+      every tier below plays a fixed 8 hands a table with the full stack. */
+  const TOP_TIER_CAP = 1000;        // the poker league's buy-in maximum; chips above it sit out, unaffected, and return to the team after the session
+  const REL_CAP = 200;              // the second buy-in for a relegation table or heads-up, from the team's bank (less if that's all it has)
   const TOP_TIER_MAX_HANDS = 20000; // effectively unlimited: the session plays until only the champion has chips (a finite cap so a bug can't hang it)
-  const OTHER_TIER_HANDS = 8;       // every tier but the top plays exactly this many hands; the chip standings after them decide promotion and relegation
-  /** Each table plays one Hold'em session (design.md, "A season"). Tier 1 (t === 0): every team buys in for up to
-      TOP_TIER_CAP chips (more sits out safely and comes back after); blinds rise on a schedule; the session plays on until
-      only the champion has chips. Every other tier: every team plays its full stack for a fixed OTHER_TIER_HANDS hands.
-      Finishing order, either way: teams still in by chips (most first), then busted teams in the order they busted (last
-      out first). A busted team has 0 at-risk chips and finishes below every team still in. Chips are conserved (the Hold'em
-      engine itself checks this every hand, and the capped amount sitting out is untouched). Results only are kept here (no
-      hand-by-hand record); step 6 records the hands at the owner's own table. */
+  const OTHER_TIER_HANDS = 8;       // every tier below the poker league plays exactly this many hands; the chip standings after them decide promotion and relegation
+
+  /** The tie-break (design.md, owner 16 Dec 2026), as one number per team (higher stays up): the team's rating for the year (its researched
+      score), then a seeded coin flip. STEP 7 TODO: team reputation goes between the two (rating, then reputation, then the coin flip) once
+      step 7 adds it; change only this function. */
+  function tieBreak(G, y) {
+    const D = G.D, tie = {};
+    for (let c = 0; c < D.N; c++) tie[c] = D.score(c, y) + PP.hash32(G.seed, 'tie:' + y + ':' + c) / 4294967296;
+    return tie;
+  }
+
+  /** One poker-league tier: a tournament across its starting tables down to one winner, then the relegation (design.md, "The pyramid"). */
+  function playLeagueTier(G, S, t, tie) {
+    const D = G.D, tables = S.tiers[t], L = LEAGUE[t], start = {}, sitOut = {}, home = {};
+    const groups = tables.map((tb, j) => tb.seat.map(c => {
+      start[c] = G.chips[c]; home[c] = j;
+      const stake = Math.min(G.chips[c], TOP_TIER_CAP); sitOut[c] = G.chips[c] - stake;
+      return { id: c, chips: stake, style: stubManagerStyle(G, c), mgr: c };
+    }));
+    const key = S.year + '|t' + (t + 1);
+    const res = PP.holdem.playSession(Object.assign({ seed: G.seed, key, tie, settings: { maxHands: TOP_TIER_MAX_HANDS } }, groups.length > 1 ? { tables: groups } : { seats: groups[0] }));
+    // a team with no chips at all can't buy in: it counts as out before the first hand (worst tie-break first)
+    const none = tables.flatMap(tb => tb.seat).filter(c => !(start[c] > 0)).sort((a, b) => tie[a] - tie[b]);
+    const main = res.order.filter(c => start[c] > 0).concat(none.slice().reverse());
+    const bustOrder = none.concat(res.busts.map(b => b.id));   // first out first
+    for (const c of main) G.chips[c] = (res.chips[c] || 0) + sitOut[c];
+    // who faces relegation: tiers 1-2 the first team out; tiers 3-5 the first team out at each starting table
+    const group = L.rel === 'out' ? [bustOrder[0]] : tables.map((tb, j) => bustOrder.find(c => home[c] === j));
+    let rel = null, down;
+    if (L.rel === 'out') down = group.slice();
+    else {
+      // the second buy-in (owner): up to REL_CAP from the bank; a team that can't buy in at all goes down first (tie-break among them)
+      const reserve = {}; for (const c of group) reserve[c] = G.chips[c];
+      const nonBuy = group.filter(c => reserve[c] <= 0).sort((a, b) => tie[a] - tie[b]);
+      const buyers = group.filter(c => reserve[c] > 0);
+      rel = { kind: L.rel, teams: group.slice(), reserve, nonBuy, stake: {}, played: false, order: null, hands: 0 };
+      if (nonBuy.length >= L.down) down = nonBuy.slice(0, L.down);
+      else {
+        const seats = buyers.map(c => { const st = Math.min(REL_CAP, reserve[c]); rel.stake[c] = st; return { id: c, chips: st, style: stubManagerStyle(G, c), mgr: c }; });
+        const r2 = PP.holdem.playSession({ seed: G.seed, key: key + '|rel', seats, tie, settings: { maxHands: TOP_TIER_MAX_HANDS } });
+        for (const c of buyers) G.chips[c] = reserve[c] - rel.stake[c] + r2.chips[c];
+        rel.played = true; rel.order = r2.order; rel.hands = r2.hands;
+        down = nonBuy.concat(r2.order.slice().reverse().slice(0, L.down - nonBuy.length));
+      }
+      rel.down = down.slice(); rel.end = {}; for (const c of group) rel.end[c] = G.chips[c];
+    }
+    // the tier's finishing order: the main event's, with the teams going down moved to the bottom (the first down last)
+    const ds = new Set(down), order = main.filter(c => !ds.has(c)).concat(down.slice().reverse());
+    S.league[t] = { order, champion: main[0], main, down, rel, hands: res.hands, moves: res.moves.length, broke: res.broke.length, finalTable: res.finalTable || main.slice(0, 10), home };
+    tables.forEach(tb => {
+      const mine = new Set(tb.seat);
+      tb.finish = order.filter(c => mine.has(c)); tb.c0 = tb.finish.map(c => start[c]); tb.c1 = tb.finish.map(c => G.chips[c]); tb.hands = res.hands;
+    });
+    order.forEach((c, pos) => { S.fate[c] = ds.has(c) ? 'down' : pos === 0 && t > 0 ? 'up' : 'stay'; });
+  }
+
+  /** Each tier plays (design.md, "A season"). The poker league (t < 5): playLeagueTier. Below it: every team plays its full stack for a
+      fixed OTHER_TIER_HANDS hands at its table; finishing order: teams still in by chips (most first, ties by the tie-break), then busted teams
+      in the order they busted (last out first). Top goes up, bottom two go down. Chips are conserved (the engine checks every hand; capped
+      chips sitting out are untouched). Results only are kept here; step 6 records the hands at the owner's own table. */
   function playSeason(G) {
     const S = G.seasons[G.seasons.length - 1];
     if (S.played) return;
-    S.tiers.forEach((tables, t) => tables.forEach((tb, j) => {
-      const ids = tb.seat, start = {}, sitOut = {}, top = t === 0;
-      for (const c of ids) start[c] = G.chips[c];
-      const seats = ids.map(c => {
-        const stake = top ? Math.min(G.chips[c], TOP_TIER_CAP) : G.chips[c];
-        sitOut[c] = G.chips[c] - stake;
-        return { id: c, chips: stake, style: stubManagerStyle(G, c), mgr: c };
+    const tie = tieBreak(G, S.year), B = S.tiers.length;
+    S.league = []; S.fate = {};
+    S.tiers.forEach((tables, t) => {
+      if (t < LT) { playLeagueTier(G, S, t, tie); return; }
+      tables.forEach((tb, j) => {
+        const ids = tb.seat, start = {};
+        for (const c of ids) start[c] = G.chips[c];
+        const seats = ids.map(c => ({ id: c, chips: G.chips[c], style: stubManagerStyle(G, c), mgr: c }));
+        const res = PP.holdem.playSession({ seed: G.seed, key: S.year + '|t' + (t + 1) + '-' + (j + 1), seats, tie, settings: { maxHands: OTHER_TIER_HANDS } });
+        const none = ids.filter(c => !(start[c] > 0)).sort((a, b) => tie[b] - tie[a]);
+        for (const c of ids) G.chips[c] = res.chips[c] || 0;
+        tb.finish = res.order.filter(c => start[c] > 0).concat(none);
+        tb.c0 = tb.finish.map(c => start[c]);
+        tb.c1 = tb.finish.map(c => G.chips[c]);
+        tb.hands = res.hands;
+        const n = tb.finish.length;
+        tb.finish.forEach((c, pos) => { S.fate[c] = pos === 0 ? 'up' : pos >= n - 2 && t < B - 1 ? 'down' : 'stay'; });
       });
-      const key = S.year + '|t' + (t + 1) + '-' + (j + 1);
-      const settings = { maxHands: top ? TOP_TIER_MAX_HANDS : OTHER_TIER_HANDS };
-      const res = PP.holdem.playSession({ seed: G.seed, key, seats, settings });
-      for (const c of ids) G.chips[c] = res.chips[c] + sitOut[c];
-      tb.finish = res.order;
-      tb.c0 = res.order.map(c => start[c]);
-      tb.c1 = res.order.map(c => G.chips[c]);
-      tb.hands = res.hands;
-    }));
+    });
     S.played = true; G.played = true;
   }
 
@@ -109,13 +176,15 @@
     if (!S.played) playSeason(G);
     if (ny > D.y1) return false;
     const B = S.tiers.length, L = [], ev = { joined: [], returned: [], left: [], newTier: false }, move = {};
-    // 1. champion up, bottom two down (nobody goes down from the bottom tier, nobody up from tier 1). cls orders a tier: stayers, came down, came up, newcomers.
+    // 1. movement as playSeason decided it (S.fate): the poker league's winners up and its relegated down; below it, each table's top up and
+    // bottom two down (nobody down from the bottom tier). cls orders a tier: stayers, came down, came up, newcomers. fin: place in the tier
+    // (poker league) or at the table.
     S.tiers.forEach((tables, t) => tables.forEach(tb => {
-      const n = tb.finish.length;
-      tb.finish.forEach((c, pos) => {
-        let nt = t, cls = 0;
-        if (pos === 0 && t > 0) { nt = t - 1; cls = 2; }
-        else if (pos >= n - 2 && t < B - 1) { nt = t + 1; cls = 1; }
+      const lg = S.league && S.league[t];
+      tb.finish.forEach((c, p0) => {
+        let nt = t, cls = 0; const pos = lg ? lg.order.indexOf(c) : p0, f = S.fate[c];
+        if (f === 'up') { nt = t - 1; cls = 2; }
+        else if (f === 'down') { nt = t + 1; cls = 1; }
         // 2. a busted team with no income next season leaves the pyramid
         if (G.chips[c] === 0 && D.score(c, ny) === 0) { G.inP[c] = false; G.timesLeft[c]++; ev.left.push(c); move[c] = 'left'; return; }
         (L[nt] = L[nt] || []).push({ c, cls, fin: pos, from: t });
@@ -146,7 +215,7 @@
     for (let t = 0; t < sizes.length - 1; t++) {
       const cur = L[t] = (L[t] || []).sort(key);
       while (cur.length > sizes[t]) { const e = cur.pop(); e.cls = 1; (L[t + 1] = L[t + 1] || []).push(e); }
-      const immature = t === sizes.length - 2 && tableCount(sizes, t + 1) < tableCount(sizes, t);
+      const immature = t >= LT && t === sizes.length - 2 && tableCount(sizes, t + 1) < tableCount(sizes, t);
       const need = immature ? Math.min(sizes[t], MIN_SEATS * tableCount(sizes, t)) : sizes[t];
       while (cur.length < need) {
         let u = t + 1; while (u < L.length && !(L[u] && L[u].length)) u++;
@@ -201,10 +270,19 @@
     'Plains & Rockies': ['Prairie', 'High Plains', 'Frontier', 'Big Sky', 'Missouri Valley', 'Rocky Mountain', 'Sunflower', 'Northern Plains'],
     'Pacific & Mountain': ['Pacific Coast', 'Cascade', 'Sierra', 'Golden State', 'Desert', 'Columbia River', 'Redwood', 'Great Basin']
   };
-  const SUFFIX = ['', 'Association', 'Conference', 'League', 'Circuit', 'League', 'Association', 'Circuit', 'League'];
+  const SUFFIX = ['', '', '', '', '', 'Association', 'Conference', 'League', 'Circuit', 'League', 'Association', 'Circuit', 'League'];
   const ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI'];
-  /** The tiers whose tables take each kind of name in the "mix" style (tier numbers from 1). A proposal for the owner. */
-  const MIX = t => t <= 4 ? 'regions' : t <= 6 ? 'leagues' : 'places';
+  /** The tiers whose tables take each kind of name in the "mix" style (tier numbers from 1), shifted down by 4 for the poker league
+      (owner, corrected 16 Dec 2026): tier 6 the Western/Eastern Table, tiers 7-8 regions, 9-10 invented leagues, 11 and below states. */
+  const MIX = t => t <= 8 ? 'regions' : t <= 10 ? 'leagues' : 'places';
+  /** The poker league's own tier names (design.md: to decide; the owner picks one set). LEAGUE_NAME_SET is the one in use. */
+  const LEAGUE_NAME_SETS = {
+    tour: ['World Poker Championship', 'Championship Table', 'Grand Tour', 'Pro Circuit', 'Open Circuit'],
+    rooms: ['Diamond Room', 'Platinum Room', 'Gold Room', 'Silver Room', 'Bronze Room'],
+    hands: ['Royal Flush League', 'Straight Flush League', 'Four of a Kind League', 'Full House League', 'Flush League'],
+    classic: ['Main Event', 'High Rollers', 'Premier League', 'Major League', 'Challenger League']
+  };
+  let LEAGUE_NAME_SET = 'tour';
 
   function nameTier(D, t, tables) {
     const C = D.clubs, n = tables.length;
@@ -218,13 +296,13 @@
       return { cen, region, states, st, size: ids.length, town: C[best].town };
     });
     const out = info.map(() => ({}));
-    if (t === 0) { out[0] = { regions: 'National Table', leagues: 'Continental League', places: 'National Table' }; out[0].mix = out[0].regions; return out; }
+    const twoWE = () => { const w = info[0].cen[1] <= info[1].cen[1] ? 0 : 1; return [w, 1 - w]; };
     // regions: the main region of the table's teams; where a tier has several tables in one region, add North/South (or East/West), or a town
     const byRegion = {};
     info.forEach((f, j) => (byRegion[f.region] = byRegion[f.region] || []).push(j));
-    if (t === 1 && n === 2) {
-      const w = info[0].cen[1] <= info[1].cen[1] ? 0 : 1;
-      out[w].regions = 'Western Table'; out[1 - w].regions = 'Eastern Table';
+    if ((t === LT || t === 2) && n === 2) {
+      const [w, e] = twoWE();
+      out[w].regions = t === 2 ? 'West' : 'Western Table'; out[e].regions = t === 2 ? 'East' : 'Eastern Table';
     } else for (const r in byRegion) {
       const js = byRegion[r];
       if (js.length === 1) { out[js[0]].regions = r; continue; }
@@ -252,9 +330,14 @@
       const cnt = {}, num = {}; out.forEach(o => { cnt[o[k]] = (cnt[o[k]] || 0) + 1; });
       out.forEach(o => { if (cnt[o[k]] > 1) { num[o[k]] = (num[o[k]] || 0) + 1; o[k] += ' ' + num[o[k]]; } });
     }
+    if (t < LT) {   // the poker league: the tier's own name, and the table's region where the tier starts at several tables
+      const nm = LEAGUE_NAME_SETS[LEAGUE_NAME_SET][t];
+      return out.map(o => { const v = n > 1 ? nm + ' · ' + o.regions : nm; return { regions: v, leagues: v, places: v, mix: v, tier: nm }; });
+    }
     out.forEach(o => { o.mix = o[MIX(t + 1)]; });
     return out;
   }
 
-  Object.assign(PP, { SEATS, tierSizes, tableCount, newGame, playSeason, advance, gameHash, nameTier, MIX, stubManagerStyle });
+  Object.assign(PP, { SEATS, LEAGUE, LT, LEAGUE_SIZE, TOP_TIER_CAP, REL_CAP, tierSizes, tableCount, newGame, playSeason, advance, gameHash, nameTier, MIX, stubManagerStyle, tieBreak,
+    LEAGUE_NAME_SETS, leagueNames: () => LEAGUE_NAME_SETS[LEAGUE_NAME_SET].slice(), setLeagueNames: k => { if (LEAGUE_NAME_SETS[k]) LEAGUE_NAME_SET = k; } });
 })(typeof window !== 'undefined' ? window : globalThis);

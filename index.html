@@ -179,7 +179,7 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
    Ported from dsp5763/Pyramid game/src/poker.js (steps 16b, 16c, 16f, 17: PG.tableDay, tHand, tDecide, tOpt, eqPre, match.tbl.styles),
    without anything football (no drive bonus, flop rule, boost table, coordinators' extra cards, score or clock, cups or play-offs).
 
-   One table session (docs/design.md, "A season"): 2 to 6 teams, 6-max no-limit Texas Hold'em. Blinds rise by level and are set again at
+   One table session (docs/design.md, "A season"): 2 to 10 teams (step 4b; was 6), no-limit Texas Hold'em. Blinds rise by level and are set again at
    each level from the stacks still at the table. The session ends when one team has all the chips, or after a set number of hands.
    Finishing order: teams still in by chips (most first), then busted teams in reverse bust order.
 
@@ -198,7 +198,8 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
   const SETTINGS = {
     blinds: [0.01, 0.02, 0.04, 0.08, 0.12],   // the big blind at each level, as a share of the middle stack of the teams still in when the level starts (the last level repeats)
     levelHands: 10,                          // hands per level
-    maxHands: 150,                           // the session ends after this many hands (finish by chips)
+    maxHands: 150,                           // the session ends after this many hands (finish by chips); in a multi-table event, rounds (one hand at every table)
+    seatsMax: 10,                            // the most seats at one table (step 4b, owner 16 Dec 2026: the poker league's tables seat up to 10)
     sb: 0.5,                                 // the small blind as a share of the big one
     minBB: 2,                                // the smallest big blind
     fear: 0.8,                               // how much a call that risks a big share of the stack is feared (by the style's care)
@@ -497,7 +498,10 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
   /* ---------------- a table session ----------------
      o = {
        seed, key (the table's name, e.g. '1950|t2-1': each table gets its own streams),
-       seats: [{ id, chips, style (a STYLES name), mgr (the manager's id, for his jitter; default the team id) }] in seat order (2 to 6 with chips),
+       seats: [{ id, chips, style (a STYLES name), mgr (the manager's id, for his jitter; default the team id) }] in seat order (2 to 10 with chips),
+       tables: instead of seats, several starting tables [[seats], ...] for a multi-table tournament (step 4b): one hand at every table per round,
+         blinds from the whole event, then tables broken and balanced between rounds (moves, broke, finalTable in the result),
+       tie: {id: number}, higher stays up when two teams bust in the same round from equal stacks, or end level on chips,
        btn: the team on the button before the first hand (it moves on one seat before hand 1), or omitted for a seeded draw,
        settings: changes to SETTINGS,
        mine: [team ids the person plays], dec: his decisions so far [{ a: 'fold'|'check'|'call'|'raise'|'allin', to }],
@@ -511,11 +515,18 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     try { return runSession(o); } catch (e) { if (e && e.need) return { done: false, need: e.need }; throw e; }
   }
   function runSession(o) {
-    const T = Object.assign({}, SETTINGS, o.settings || {}), seed = o.seed >>> 0, key = String(o.key || 'table');
-    const S = o.seats.filter(s => s.chips > 0).map(s => Object.assign({}, s, { chips: Math.round(s.chips) }));
-    if (S.length > 6) throw new Error('holdem: at most 6 seats at a table (' + S.length + ' given)');
+    const T = Object.assign({}, SETTINGS, o.settings || {}), seed = o.seed >>> 0, key = String(o.key || 'table'), MAXS = T.seatsMax;
+    // step 4b: o.tables (several starting tables, a multi-table tournament) or o.seats (one table, as before)
+    const groups = o.tables || [o.seats], multi = groups.length > 1, S = [], byId = {};
+    groups.forEach(g => { for (const s of g) if (s.chips > 0) { const c = Object.assign({}, s, { chips: Math.round(s.chips) }); S.push(c); byId[c.id] = c; } });
+    groups.forEach((g, j) => { const n = g.filter(s => s.chips > 0).length; if (n > MAXS) throw new Error('holdem: at most ' + MAXS + ' seats at a table (' + n + ' given' + (multi ? ' at table ' + (j + 1) : '') + ')'); });
     const ids = S.map(s => s.id); if (new Set(ids).size !== ids.length) throw new Error('holdem: a team is seated twice');
-    const cd = rngFor(seed, 'hold', key, 'cards'), du = rngFor(seed, 'hold', key, 'dice'), er = rngFor(seed, 'hold', key, 'eq'), bd = rngFor(seed, 'hold', key, 'btn');
+    const tieOf = id => (o.tie && o.tie[id] !== undefined ? o.tie[id] : 0);
+    const tables = groups.map((g, j) => {
+      const k = multi ? key + '#' + (j + 1) : key;
+      return { j, ids: g.filter(s => s.chips > 0).map(s => s.id), btnId: multi ? undefined : o.btn, broken: false,
+        cd: rngFor(seed, 'hold', k, 'cards'), du: rngFor(seed, 'hold', k, 'dice'), er: rngFor(seed, 'hold', k, 'eq'), bd: rngFor(seed, 'hold', k, 'btn') };
+    });
     const mine = new Set(o.mine || []), dec = o.dec || []; let di = 0;
     const jit = (mgr, salt) => f => hash32(seed, 'tj:' + mgr + salt + ':' + f) / 2147483648 - 1;
     const base = {}, wild = {}, tilt = {}, rd = {};
@@ -529,6 +540,7 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     };
     const readOf = id => { const r = rd[id]; if (!r || r[0] < 10) return null; const vp = r[1] / r[0]; return { loose: clamp01((vp - 0.15) / 0.5), care: 1 - 0.6 * clamp01((vp - 0.15) / 0.5), bluff: 0.1 }; };
     const seen = (p, st, a) => { if (st === 0 && rd[p.id]) { rd[p.id][0]++; if (a !== 'fold' && a !== 'check') rd[p.id][1]++; } };   // what a person's play shows: hands, and hands he put chips in before the flop
+    let hn = 0, curTable = 0;
     const humanFor = id => {
       if (!mine.has(id)) return null;
       return (p, v, H) => {
@@ -536,54 +548,89 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
         if (o.auto) { if (asLine) p.kn = tNow(asLine, p.x); return null; }
         const chips = {}; for (const s of S) chips[s.id] = s.chips;
         for (const q of H.seats) chips[q.id] = q.chips;
-        throw { need: { id, hn, street: v.street, hole: p.hole.slice(), board: H.shown.slice(), pot: v.pot, toCall: Math.min(v.toCall, v.stack), stack: v.stack, minTo: v.minTo, maxTo: v.maxTo, canCheck: v.toCall <= 0, canRaise: v.maxTo > v.cur && v.stack > v.toCall, bb: H.bb, sb: H.sb, nOpp: v.nOpp, chips, used: di } };
+        throw { need: { id, hn, table: curTable, street: v.street, hole: p.hole.slice(), board: H.shown.slice(), pot: v.pot, toCall: Math.min(v.toCall, v.stack), stack: v.stack, minTo: v.minTo, maxTo: v.maxTo, canCheck: v.toCall <= 0, canRaise: v.maxTo > v.cur && v.stack > v.toCall, bb: H.bb, sb: H.sb, nOpp: v.nOpp, chips, used: di } };
       };
     };
-    let btnId = o.btn, hn = 0, level = -1, bb = 0, h = 2166136261;
+    const aliveAt = tb => tb.ids.filter(id => byId[id].chips > 0);
+    const moves = [], broke = [];
+    let finalTable = multi ? null : ids.slice();
+    /** the team that would post the big blind in this table's next hand: the one moved when tables are balanced (real tournament practice) */
+    const nextBB = tb => {
+      const al = aliveAt(tb); if (al.length < 3) return al[al.length - 1];
+      let from = tb.btnId !== undefined && tb.ids.indexOf(tb.btnId) >= 0 ? tb.ids.indexOf(tb.btnId) : tb.ids.length - 1, b = -1;
+      for (let k = 1; k <= tb.ids.length && b < 0; k++) { const id = tb.ids[(from + k) % tb.ids.length]; if (byId[id].chips > 0) b = al.indexOf(id); }
+      return al[(b + 2) % al.length];
+    };
+    const moveTo = (id, from, to, why) => { from.ids.splice(from.ids.indexOf(id), 1); to.ids.push(id); moves.push({ hand: hn, id, from: from.j, to: to.j, why }); };
+    /** between rounds: break tables while the teams left fit at one fewer table (at most MAXS a table), then even the tables out (no table more than one bigger than another) */
+    function balance() {
+      let open = tables.filter(tb => !tb.broken);
+      const cnt = tb => aliveAt(tb).length, A = open.reduce((a, tb) => a + cnt(tb), 0), want = Math.max(1, Math.ceil(A / MAXS));
+      while (open.length > want) {
+        const gone = open.slice().sort((x, y) => cnt(x) - cnt(y) || y.j - x.j)[0];
+        gone.broken = true; open = open.filter(tb => tb !== gone); broke.push({ hand: hn, table: gone.j });
+        for (const id of aliveAt(gone)) moveTo(id, gone, open.slice().sort((x, y) => cnt(x) - cnt(y) || x.j - y.j)[0], 'break');
+      }
+      for (let guard = 0; guard < 100; guard++) {
+        const by = open.slice().sort((x, y) => cnt(x) - cnt(y) || x.j - y.j), small = by[0], big = by.slice().sort((x, y) => cnt(y) - cnt(x) || x.j - y.j)[0];
+        if (cnt(big) - cnt(small) < 2) break;
+        moveTo(nextBB(big), big, small, 'balance');
+      }
+      if (!finalTable && open.length === 1) finalTable = aliveAt(open[0]);
+    }
+    let level = -1, bb = 0, h = 2166136261;
     const busts = [], record = o.record ? [] : null, total = S.reduce((a, s) => a + s.chips, 0);
     for (;;) {
-      const alive = S.filter(s => s.chips > 0);
-      if (alive.length <= 1 || hn >= T.maxHands) break;
+      const aliveAll = S.filter(s => s.chips > 0);
+      if (aliveAll.length <= 1 || hn >= T.maxHands) break;
       hn++;
       const lvNow = Math.min(T.blinds.length - 1, Math.floor((hn - 1) / T.levelHands));
-      const sc = alive.map(s => s.chips).sort((x, y) => x - y), med = Math.max(1, sc[sc.length >> 1]);
-      if (lvNow !== level) { level = lvNow; bb = Math.max(T.minBB, Math.round(med * T.blinds[level])); }   // blinds set again at each level from the stacks still in
-      let bi;   // the button moves to the next team still in after the last one
-      if (btnId === undefined || btnId === null || ids.indexOf(btnId) < 0) bi = Math.floor(bd() * alive.length);
-      else { const from = ids.indexOf(btnId); bi = -1; for (let k = 1; k <= ids.length && bi < 0; k++) { const id = ids[(from + k) % ids.length]; const j = alive.findIndex(s => s.id === id); if (j >= 0) bi = j; } }
-      btnId = alive[bi].id;
-      const late = alive.length <= 3 || level >= T.blinds.length - 1;
-      const seats = alive.map(s => {
-        const k = lineFor(s, level), x = { lead: s.chips / med, tilt: tilt[s.id], late, sL: T.bustLeft }, hu = humanFor(s.id);
-        return { id: s.id, chips: s.chips, k, kn: tNow(k, x), x, kr: hu ? readOf(s.id) : null, human: hu };
-      });
-      const need = 2 * seats.length + 5, deck = []; for (let i = 0; i < 52; i++) deck.push(i);
-      for (let i = 0; i < need; i++) { const j = i + Math.floor(cd() * (52 - i)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
-      const H = playHand({ T, bb, du, er, seen }, seats, bi, deck.slice(0, need));
-      const lost = [];
-      for (const p of seats) {
-        const s = S.find(q => q.id === p.id); s.chips = p.chips;
-        const t = p.k.tilt; if (tilt[p.id] > 0) tilt[p.id]--; if (t && p.in - p.won >= t.big * bb) tilt[p.id] = t.hands;
-        if (p.chips <= 0) lost.push(p);
+      const scAll = aliveAll.map(s => s.chips).sort((x, y) => x - y), medAll = Math.max(1, scAll[scAll.length >> 1]);
+      if (lvNow !== level) { level = lvNow; bb = Math.max(T.minBB, Math.round(medAll * T.blinds[level])); }   // blinds set again at each level from the stacks still in (the whole event)
+      const late = aliveAll.length <= 3 || level >= T.blinds.length - 1, lost = [];
+      for (const tb of tables) {
+        if (tb.broken) continue;
+        const alive = aliveAt(tb).map(id => byId[id]);
+        if (alive.length < 2) continue;
+        curTable = tb.j;
+        const sc = alive.map(s => s.chips).sort((x, y) => x - y), med = Math.max(1, sc[sc.length >> 1]);
+        let bi;   // the button moves to the next team still in after the last one
+        if (tb.btnId === undefined || tb.btnId === null || tb.ids.indexOf(tb.btnId) < 0) bi = Math.floor(tb.bd() * alive.length);
+        else { const from = tb.ids.indexOf(tb.btnId); bi = -1; for (let k = 1; k <= tb.ids.length && bi < 0; k++) { const id = tb.ids[(from + k) % tb.ids.length]; const j = alive.findIndex(s => s.id === id); if (j >= 0) bi = j; } }
+        tb.btnId = alive[bi].id;
+        const seats = alive.map(s => {
+          const k = lineFor(s, level), x = { lead: s.chips / med, tilt: tilt[s.id], late, sL: T.bustLeft }, hu = humanFor(s.id);
+          return { id: s.id, chips: s.chips, k, kn: tNow(k, x), x, kr: hu ? readOf(s.id) : null, human: hu };
+        });
+        const need = 2 * seats.length + 5, deck = []; for (let i = 0; i < 52; i++) deck.push(i);
+        for (let i = 0; i < need; i++) { const j = i + Math.floor(tb.cd() * (52 - i)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+        const H = playHand({ T, bb, du: tb.du, er: tb.er, seen }, seats, bi, deck.slice(0, need));
+        for (const p of seats) {
+          byId[p.id].chips = p.chips;
+          const t = p.k.tilt; if (tilt[p.id] > 0) tilt[p.id]--; if (t && p.in - p.won >= t.big * bb) tilt[p.id] = t.hands;
+          if (p.chips <= 0) lost.push({ p, table: tb.j });
+        }
+        if (o.stats) for (const p of seats) {
+          const z = o.stats[p.id] || (o.stats[p.id] = { style: base[p.id].name, hands: 0, vpip: 0, pfr: 0, flops: 0, showdowns: 0, sdWon: 0, bets: 0, calls: 0 });
+          z.hands++; if (p.seen) z.flops++;
+          let vp = false, pr = false; for (const a of H.hist) if (a[0] === p.id) { if (a[3] === 0 && (a[1] === 'call' || a[1] === 'raise' || a[1] === 'allin')) vp = true; if (a[3] === 0 && (a[1] === 'raise' || (a[1] === 'allin' && a[2] > H.bb))) pr = true; if (a[1] === 'raise' || a[1] === 'allin') z.bets++; else if (a[1] === 'call') z.calls++; }
+          if (vp) z.vpip++; if (pr) z.pfr++;
+          if (!p.fold && seats.filter(q => !q.fold).length > 1) { z.showdowns++; if (p.won > 0) z.sdWon++; }
+        }
+        h = hashStep(h, (multi ? tb.j + '/' : '') + hn + '|' + tb.btnId + '|' + bb + '|' + H.board.join(',') + '|' + seats.map(p => p.id + ':' + p.hole.join(',') + ':' + p.chips).join(';') + '|' + H.hist.map(a => a.join(':')).join(';'));
+        if (record) record.push({ hn, table: tb.j, level, bb: H.bb, sb: H.sb, btn: tb.btnId, board: H.board.slice(), hist: H.hist.map(a => a.slice()),
+          seats: seats.map(p => ({ id: p.id, c0: p.c0, hole: p.hole.slice(), cat: p.cat, hand: HAND_NAMES[p.cat], seen: p.seen, in: p.in, won: p.won, fold: p.fold, chips: p.chips, style: p.k.wildAs ? 'Wildcard (' + p.k.wildAs + ')' : p.k.name })) });
       }
-      lost.sort((x, y) => x.c0 - y.c0 || ids.indexOf(y.id) - ids.indexOf(x.id));   // two out in one hand: the smaller stack at the start of the hand finishes lower
-      for (const p of lost) busts.push({ id: p.id, hand: hn });
-      if (o.stats) for (const p of seats) {
-        const z = o.stats[p.id] || (o.stats[p.id] = { style: base[p.id].name, hands: 0, vpip: 0, pfr: 0, flops: 0, showdowns: 0, sdWon: 0, bets: 0, calls: 0 });
-        z.hands++; if (p.seen) z.flops++;
-        let vp = false, pr = false; for (const a of H.hist) if (a[0] === p.id) { if (a[3] === 0 && (a[1] === 'call' || a[1] === 'raise' || a[1] === 'allin')) vp = true; if (a[3] === 0 && (a[1] === 'raise' || (a[1] === 'allin' && a[2] > H.bb))) pr = true; if (a[1] === 'raise' || a[1] === 'allin') z.bets++; else if (a[1] === 'call') z.calls++; }
-        if (vp) z.vpip++; if (pr) z.pfr++;
-        if (!p.fold && seats.filter(q => !q.fold).length > 1) { z.showdowns++; if (p.won > 0) z.sdWon++; }
-      }
-      h = hashStep(h, hn + '|' + btnId + '|' + bb + '|' + H.board.join(',') + '|' + seats.map(p => p.id + ':' + p.hole.join(',') + ':' + p.chips).join(';') + '|' + H.hist.map(a => a.join(':')).join(';'));
-      if (record) record.push({ hn, level, bb: H.bb, sb: H.sb, btn: btnId, board: H.board.slice(), hist: H.hist.map(a => a.slice()),
-        seats: seats.map(p => ({ id: p.id, c0: p.c0, hole: p.hole.slice(), cat: p.cat, hand: HAND_NAMES[p.cat], seen: p.seen, in: p.in, won: p.won, fold: p.fold, chips: p.chips, style: p.k.wildAs ? 'Wildcard (' + p.k.wildAs + ')' : p.k.name })) });
+      // two or more out in one round (at one table or several): the smaller stack at the start of the hand finishes lower; then the tie-break (o.tie, higher stays up)
+      lost.sort((x, y) => x.p.c0 - y.p.c0 || tieOf(x.p.id) - tieOf(y.p.id) || ids.indexOf(y.p.id) - ids.indexOf(x.p.id));
+      for (const l of lost) busts.push({ id: l.p.id, hand: hn, table: l.table });
       const now = S.reduce((a, s) => a + s.chips, 0); if (now !== total) throw new Error('holdem: chips changed in hand ' + hn + ' (' + total + ' -> ' + now + ')');
+      if (multi) balance();
     }
-    const still = S.filter(s => s.chips > 0).sort((x, y) => y.chips - x.chips || ids.indexOf(x.id) - ids.indexOf(y.id));
+    const still = S.filter(s => s.chips > 0).sort((x, y) => y.chips - x.chips || tieOf(y.id) - tieOf(x.id) || ids.indexOf(x.id) - ids.indexOf(y.id));
     const order = still.map(s => s.id).concat(busts.slice().reverse().map(b => b.id));
-    const chips = {}; for (const s of o.seats) chips[s.id] = 0; for (const s of S) chips[s.id] = s.chips;
-    return { done: true, order, chips, hands: hn, btn: btnId, busts, hash: h >>> 0, record, used: di };
+    const chips = {}; for (const g of groups) for (const s of g) chips[s.id] = 0; for (const s of S) chips[s.id] = s.chips;
+    return { done: true, order, chips, hands: hn, btn: tables[0].btnId, busts, hash: h >>> 0, record, used: di, moves, broke, finalTable };
   }
 
   const api = { SETTINGS, STYLES, SHARES, COMMON, HAND_NAMES, pickStyle, playSession, playHand, bestAny, catOf, rankName: v => HAND_NAMES[catOf(v)],
@@ -592,25 +639,33 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
   else { root.PP = root.PP || {}; root.PP.holdem = api; }
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
-<script>/* Poker Pyramid, step 1: the pyramid of tables, seasons with RANDOM finishes (a stand-in until the Hold'em table arrives in step 3).
+<script>/* Poker Pyramid, step 1 (reshaped in step 4b for the poker league, tiers 1-5): the pyramid of tables, seasons with RANDOM finishes (a stand-in until the Hold'em table arrives in step 3).
    Rules from docs/design.md: 6-max tables; tier 1 one national table, each tier below has twice the tables, each covering a smaller region;
    champion up, bottom two down; teams join at founding (or 1920); a hiatus (score 0) brings no income; a busted team with no income leaves
    and comes back when it has income again; a new tier opens when the bottom one overflows. */
 (function (root) {
   const PP = root.PP = root.PP || {};
   const SEATS = 6, MIN_SEATS = 3;
+  /** step 4b, the poker league (design.md, "The pyramid", owner 16 Dec 2026): tiers 1-5, 130 teams, a fixed number of starting tables each.
+      down: how many go down; rel: 'out' (the first team out goes down), 'hu' (heads-up of the first out at each table), 'table' (a relegation table of them) */
+  const LEAGUE = [{ n: 8, tables: 1, down: 1, rel: 'out' }, { n: 10, tables: 1, down: 1, rel: 'out' }, { n: 16, tables: 2, down: 1, rel: 'hu' },
+    { n: 32, tables: 4, down: 1, rel: 'table' }, { n: 64, tables: 8, down: 2, rel: 'table' }];
+  const LT = LEAGUE.length, LEAGUE_SIZE = LEAGUE.reduce((a, l) => a + l.n, 0);
 
-  /** How many teams each tier holds when M teams are in the pyramid: every tier full (6 per table) except the bottom one,
-      which holds the rest. If that leaves the bottom with fewer than 3 teams (too few for a table), the tier above gives up a team or two. */
+  /** How many teams each tier holds when M teams are in the pyramid: the poker league's five tiers (8, 10, 16, 32, 64), then tier 6 with
+      2 tables of 6 and every tier below twice the tables, full except the bottom one, which holds the rest. If that leaves the bottom with
+      fewer than 3 teams (too few for a table), the tier above gives up a team or two. */
   function tierSizes(M) {
     const s = []; let left = M;
-    for (let t = 0; left > 0; t++) { const n = Math.min(SEATS << t, left); s.push(n); left -= n; }
+    for (let t = 0; t < LT && left > 0; t++) { const n = Math.min(LEAGUE[t].n, left); s.push(n); left -= n; }
+    for (let t = LT; left > 0; t++) { const n = Math.min(SEATS * (2 << (t - LT)), left); s.push(n); left -= n; }
     const B = s.length;
-    if (B > 1 && s[B - 1] < MIN_SEATS) { const need = MIN_SEATS - s[B - 1]; s[B - 2] -= need; s[B - 1] += need; }
+    if (B > LT + 1 && s[B - 1] < MIN_SEATS) { const need = MIN_SEATS - s[B - 1]; s[B - 2] -= need; s[B - 1] += need; }
     return s;
   }
-  /** Tables in a tier: full tiers have 1, 2, 4, 8 ... tables; the bottom tier uses as few tables as keep every table at 6 or fewer. */
-  const tableCount = (sizes, t) => t < sizes.length - 1 ? (1 << t) : Math.max(1, Math.ceil(sizes[t] / SEATS));
+  /** Tables in a tier: the poker league's starting tables (1, 1, 2, 4, 8); tier 6 has 2, each tier below twice as many; the bottom tier
+      (below the poker league) uses as few tables as keep every table at 6 or fewer. */
+  const tableCount = (sizes, t) => t < LT ? LEAGUE[t].tables : t < sizes.length - 1 ? (2 << (t - LT)) : Math.max(1, Math.ceil(sizes[t] / SEATS));
 
   /* ---------------- a new game: the 1920 placement ---------------- */
   function newGame(D, seed) {
@@ -624,8 +679,12 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     let rest = active.slice(), tiers = [];
     for (let t = 0; t < sizes.length; t++) {
       const k = tableCount(sizes, t);
+      if (t < LT) {   // the poker league: the best scores in the country fill it in order, tiers 3-5's tables by region
+        const pick = rest.slice().sort(byScore).slice(0, sizes[t]), take = new Set(pick);
+        tiers.push(PP.partition(D, pick, k)); rest = rest.filter(c => !take.has(c)); continue;
+      }
       if (t === sizes.length - 1) { tiers.push(PP.partition(D, rest, k)); break; }
-      // tier 1: the best scores in the country. Below: split the remaining teams into k regions, and take the best from each.
+      // below the poker league: split the remaining teams into k regions, and take the best from each.
       const groups = PP.partition(D, rest, k), take = new Set(), tier = [];
       let quota = sizes[t];
       groups.forEach((g, j) => {
@@ -662,38 +721,93 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
   function stubManagerStyle(G, c) {
     return PP.holdem.pickStyle(PP.rngFor(G.seed, 'stub-manager-style', c)());
   }
-  /** design.md, "A season" (owner, 15 Dec 2026): the top table plays to a single champion, with a capped buy-in; every other
-      table plays a fixed 8 hands with the full stack. */
-  const TOP_TIER_CAP = 1000;        // the top table's buy-in maximum; chips above it sit out, unaffected, and return to the team after the session
+  /** design.md, "A season" (owner, 15-16 Dec 2026): the poker league (tiers 1-5) plays tournaments to one winner with a capped buy-in;
+      every tier below plays a fixed 8 hands a table with the full stack. */
+  const TOP_TIER_CAP = 1000;        // the poker league's buy-in maximum; chips above it sit out, unaffected, and return to the team after the session
+  const REL_CAP = 200;              // the second buy-in for a relegation table or heads-up, from the team's bank (less if that's all it has)
   const TOP_TIER_MAX_HANDS = 20000; // effectively unlimited: the session plays until only the champion has chips (a finite cap so a bug can't hang it)
-  const OTHER_TIER_HANDS = 8;       // every tier but the top plays exactly this many hands; the chip standings after them decide promotion and relegation
-  /** Each table plays one Hold'em session (design.md, "A season"). Tier 1 (t === 0): every team buys in for up to
-      TOP_TIER_CAP chips (more sits out safely and comes back after); blinds rise on a schedule; the session plays on until
-      only the champion has chips. Every other tier: every team plays its full stack for a fixed OTHER_TIER_HANDS hands.
-      Finishing order, either way: teams still in by chips (most first), then busted teams in the order they busted (last
-      out first). A busted team has 0 at-risk chips and finishes below every team still in. Chips are conserved (the Hold'em
-      engine itself checks this every hand, and the capped amount sitting out is untouched). Results only are kept here (no
-      hand-by-hand record); step 6 records the hands at the owner's own table. */
+  const OTHER_TIER_HANDS = 8;       // every tier below the poker league plays exactly this many hands; the chip standings after them decide promotion and relegation
+
+  /** The tie-break (design.md, owner 16 Dec 2026), as one number per team (higher stays up): the team's rating for the year (its researched
+      score), then a seeded coin flip. STEP 7 TODO: team reputation goes between the two (rating, then reputation, then the coin flip) once
+      step 7 adds it; change only this function. */
+  function tieBreak(G, y) {
+    const D = G.D, tie = {};
+    for (let c = 0; c < D.N; c++) tie[c] = D.score(c, y) + PP.hash32(G.seed, 'tie:' + y + ':' + c) / 4294967296;
+    return tie;
+  }
+
+  /** One poker-league tier: a tournament across its starting tables down to one winner, then the relegation (design.md, "The pyramid"). */
+  function playLeagueTier(G, S, t, tie) {
+    const D = G.D, tables = S.tiers[t], L = LEAGUE[t], start = {}, sitOut = {}, home = {};
+    const groups = tables.map((tb, j) => tb.seat.map(c => {
+      start[c] = G.chips[c]; home[c] = j;
+      const stake = Math.min(G.chips[c], TOP_TIER_CAP); sitOut[c] = G.chips[c] - stake;
+      return { id: c, chips: stake, style: stubManagerStyle(G, c), mgr: c };
+    }));
+    const key = S.year + '|t' + (t + 1);
+    const res = PP.holdem.playSession(Object.assign({ seed: G.seed, key, tie, settings: { maxHands: TOP_TIER_MAX_HANDS } }, groups.length > 1 ? { tables: groups } : { seats: groups[0] }));
+    // a team with no chips at all can't buy in: it counts as out before the first hand (worst tie-break first)
+    const none = tables.flatMap(tb => tb.seat).filter(c => !(start[c] > 0)).sort((a, b) => tie[a] - tie[b]);
+    const main = res.order.filter(c => start[c] > 0).concat(none.slice().reverse());
+    const bustOrder = none.concat(res.busts.map(b => b.id));   // first out first
+    for (const c of main) G.chips[c] = (res.chips[c] || 0) + sitOut[c];
+    // who faces relegation: tiers 1-2 the first team out; tiers 3-5 the first team out at each starting table
+    const group = L.rel === 'out' ? [bustOrder[0]] : tables.map((tb, j) => bustOrder.find(c => home[c] === j));
+    let rel = null, down;
+    if (L.rel === 'out') down = group.slice();
+    else {
+      // the second buy-in (owner): up to REL_CAP from the bank; a team that can't buy in at all goes down first (tie-break among them)
+      const reserve = {}; for (const c of group) reserve[c] = G.chips[c];
+      const nonBuy = group.filter(c => reserve[c] <= 0).sort((a, b) => tie[a] - tie[b]);
+      const buyers = group.filter(c => reserve[c] > 0);
+      rel = { kind: L.rel, teams: group.slice(), reserve, nonBuy, stake: {}, played: false, order: null, hands: 0 };
+      if (nonBuy.length >= L.down) down = nonBuy.slice(0, L.down);
+      else {
+        const seats = buyers.map(c => { const st = Math.min(REL_CAP, reserve[c]); rel.stake[c] = st; return { id: c, chips: st, style: stubManagerStyle(G, c), mgr: c }; });
+        const r2 = PP.holdem.playSession({ seed: G.seed, key: key + '|rel', seats, tie, settings: { maxHands: TOP_TIER_MAX_HANDS } });
+        for (const c of buyers) G.chips[c] = reserve[c] - rel.stake[c] + r2.chips[c];
+        rel.played = true; rel.order = r2.order; rel.hands = r2.hands;
+        down = nonBuy.concat(r2.order.slice().reverse().slice(0, L.down - nonBuy.length));
+      }
+      rel.down = down.slice(); rel.end = {}; for (const c of group) rel.end[c] = G.chips[c];
+    }
+    // the tier's finishing order: the main event's, with the teams going down moved to the bottom (the first down last)
+    const ds = new Set(down), order = main.filter(c => !ds.has(c)).concat(down.slice().reverse());
+    S.league[t] = { order, champion: main[0], main, down, rel, hands: res.hands, moves: res.moves.length, broke: res.broke.length, finalTable: res.finalTable || main.slice(0, 10), home };
+    tables.forEach(tb => {
+      const mine = new Set(tb.seat);
+      tb.finish = order.filter(c => mine.has(c)); tb.c0 = tb.finish.map(c => start[c]); tb.c1 = tb.finish.map(c => G.chips[c]); tb.hands = res.hands;
+    });
+    order.forEach((c, pos) => { S.fate[c] = ds.has(c) ? 'down' : pos === 0 && t > 0 ? 'up' : 'stay'; });
+  }
+
+  /** Each tier plays (design.md, "A season"). The poker league (t < 5): playLeagueTier. Below it: every team plays its full stack for a
+      fixed OTHER_TIER_HANDS hands at its table; finishing order: teams still in by chips (most first, ties by the tie-break), then busted teams
+      in the order they busted (last out first). Top goes up, bottom two go down. Chips are conserved (the engine checks every hand; capped
+      chips sitting out are untouched). Results only are kept here; step 6 records the hands at the owner's own table. */
   function playSeason(G) {
     const S = G.seasons[G.seasons.length - 1];
     if (S.played) return;
-    S.tiers.forEach((tables, t) => tables.forEach((tb, j) => {
-      const ids = tb.seat, start = {}, sitOut = {}, top = t === 0;
-      for (const c of ids) start[c] = G.chips[c];
-      const seats = ids.map(c => {
-        const stake = top ? Math.min(G.chips[c], TOP_TIER_CAP) : G.chips[c];
-        sitOut[c] = G.chips[c] - stake;
-        return { id: c, chips: stake, style: stubManagerStyle(G, c), mgr: c };
+    const tie = tieBreak(G, S.year), B = S.tiers.length;
+    S.league = []; S.fate = {};
+    S.tiers.forEach((tables, t) => {
+      if (t < LT) { playLeagueTier(G, S, t, tie); return; }
+      tables.forEach((tb, j) => {
+        const ids = tb.seat, start = {};
+        for (const c of ids) start[c] = G.chips[c];
+        const seats = ids.map(c => ({ id: c, chips: G.chips[c], style: stubManagerStyle(G, c), mgr: c }));
+        const res = PP.holdem.playSession({ seed: G.seed, key: S.year + '|t' + (t + 1) + '-' + (j + 1), seats, tie, settings: { maxHands: OTHER_TIER_HANDS } });
+        const none = ids.filter(c => !(start[c] > 0)).sort((a, b) => tie[b] - tie[a]);
+        for (const c of ids) G.chips[c] = res.chips[c] || 0;
+        tb.finish = res.order.filter(c => start[c] > 0).concat(none);
+        tb.c0 = tb.finish.map(c => start[c]);
+        tb.c1 = tb.finish.map(c => G.chips[c]);
+        tb.hands = res.hands;
+        const n = tb.finish.length;
+        tb.finish.forEach((c, pos) => { S.fate[c] = pos === 0 ? 'up' : pos >= n - 2 && t < B - 1 ? 'down' : 'stay'; });
       });
-      const key = S.year + '|t' + (t + 1) + '-' + (j + 1);
-      const settings = { maxHands: top ? TOP_TIER_MAX_HANDS : OTHER_TIER_HANDS };
-      const res = PP.holdem.playSession({ seed: G.seed, key, seats, settings });
-      for (const c of ids) G.chips[c] = res.chips[c] + sitOut[c];
-      tb.finish = res.order;
-      tb.c0 = res.order.map(c => start[c]);
-      tb.c1 = res.order.map(c => G.chips[c]);
-      tb.hands = res.hands;
-    }));
+    });
     S.played = true; G.played = true;
   }
 
@@ -703,13 +817,15 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     if (!S.played) playSeason(G);
     if (ny > D.y1) return false;
     const B = S.tiers.length, L = [], ev = { joined: [], returned: [], left: [], newTier: false }, move = {};
-    // 1. champion up, bottom two down (nobody goes down from the bottom tier, nobody up from tier 1). cls orders a tier: stayers, came down, came up, newcomers.
+    // 1. movement as playSeason decided it (S.fate): the poker league's winners up and its relegated down; below it, each table's top up and
+    // bottom two down (nobody down from the bottom tier). cls orders a tier: stayers, came down, came up, newcomers. fin: place in the tier
+    // (poker league) or at the table.
     S.tiers.forEach((tables, t) => tables.forEach(tb => {
-      const n = tb.finish.length;
-      tb.finish.forEach((c, pos) => {
-        let nt = t, cls = 0;
-        if (pos === 0 && t > 0) { nt = t - 1; cls = 2; }
-        else if (pos >= n - 2 && t < B - 1) { nt = t + 1; cls = 1; }
+      const lg = S.league && S.league[t];
+      tb.finish.forEach((c, p0) => {
+        let nt = t, cls = 0; const pos = lg ? lg.order.indexOf(c) : p0, f = S.fate[c];
+        if (f === 'up') { nt = t - 1; cls = 2; }
+        else if (f === 'down') { nt = t + 1; cls = 1; }
         // 2. a busted team with no income next season leaves the pyramid
         if (G.chips[c] === 0 && D.score(c, ny) === 0) { G.inP[c] = false; G.timesLeft[c]++; ev.left.push(c); move[c] = 'left'; return; }
         (L[nt] = L[nt] || []).push({ c, cls, fin: pos, from: t });
@@ -740,7 +856,7 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     for (let t = 0; t < sizes.length - 1; t++) {
       const cur = L[t] = (L[t] || []).sort(key);
       while (cur.length > sizes[t]) { const e = cur.pop(); e.cls = 1; (L[t + 1] = L[t + 1] || []).push(e); }
-      const immature = t === sizes.length - 2 && tableCount(sizes, t + 1) < tableCount(sizes, t);
+      const immature = t >= LT && t === sizes.length - 2 && tableCount(sizes, t + 1) < tableCount(sizes, t);
       const need = immature ? Math.min(sizes[t], MIN_SEATS * tableCount(sizes, t)) : sizes[t];
       while (cur.length < need) {
         let u = t + 1; while (u < L.length && !(L[u] && L[u].length)) u++;
@@ -795,10 +911,19 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     'Plains & Rockies': ['Prairie', 'High Plains', 'Frontier', 'Big Sky', 'Missouri Valley', 'Rocky Mountain', 'Sunflower', 'Northern Plains'],
     'Pacific & Mountain': ['Pacific Coast', 'Cascade', 'Sierra', 'Golden State', 'Desert', 'Columbia River', 'Redwood', 'Great Basin']
   };
-  const SUFFIX = ['', 'Association', 'Conference', 'League', 'Circuit', 'League', 'Association', 'Circuit', 'League'];
+  const SUFFIX = ['', '', '', '', '', 'Association', 'Conference', 'League', 'Circuit', 'League', 'Association', 'Circuit', 'League'];
   const ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI'];
-  /** The tiers whose tables take each kind of name in the "mix" style (tier numbers from 1). A proposal for the owner. */
-  const MIX = t => t <= 4 ? 'regions' : t <= 6 ? 'leagues' : 'places';
+  /** The tiers whose tables take each kind of name in the "mix" style (tier numbers from 1), shifted down by 4 for the poker league
+      (owner, corrected 16 Dec 2026): tier 6 the Western/Eastern Table, tiers 7-8 regions, 9-10 invented leagues, 11 and below states. */
+  const MIX = t => t <= 8 ? 'regions' : t <= 10 ? 'leagues' : 'places';
+  /** The poker league's own tier names (design.md: to decide; the owner picks one set). LEAGUE_NAME_SET is the one in use. */
+  const LEAGUE_NAME_SETS = {
+    tour: ['World Poker Championship', 'Championship Table', 'Grand Tour', 'Pro Circuit', 'Open Circuit'],
+    rooms: ['Diamond Room', 'Platinum Room', 'Gold Room', 'Silver Room', 'Bronze Room'],
+    hands: ['Royal Flush League', 'Straight Flush League', 'Four of a Kind League', 'Full House League', 'Flush League'],
+    classic: ['Main Event', 'High Rollers', 'Premier League', 'Major League', 'Challenger League']
+  };
+  let LEAGUE_NAME_SET = 'tour';
 
   function nameTier(D, t, tables) {
     const C = D.clubs, n = tables.length;
@@ -812,13 +937,13 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
       return { cen, region, states, st, size: ids.length, town: C[best].town };
     });
     const out = info.map(() => ({}));
-    if (t === 0) { out[0] = { regions: 'National Table', leagues: 'Continental League', places: 'National Table' }; out[0].mix = out[0].regions; return out; }
+    const twoWE = () => { const w = info[0].cen[1] <= info[1].cen[1] ? 0 : 1; return [w, 1 - w]; };
     // regions: the main region of the table's teams; where a tier has several tables in one region, add North/South (or East/West), or a town
     const byRegion = {};
     info.forEach((f, j) => (byRegion[f.region] = byRegion[f.region] || []).push(j));
-    if (t === 1 && n === 2) {
-      const w = info[0].cen[1] <= info[1].cen[1] ? 0 : 1;
-      out[w].regions = 'Western Table'; out[1 - w].regions = 'Eastern Table';
+    if ((t === LT || t === 2) && n === 2) {
+      const [w, e] = twoWE();
+      out[w].regions = t === 2 ? 'West' : 'Western Table'; out[e].regions = t === 2 ? 'East' : 'Eastern Table';
     } else for (const r in byRegion) {
       const js = byRegion[r];
       if (js.length === 1) { out[js[0]].regions = r; continue; }
@@ -846,11 +971,16 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
       const cnt = {}, num = {}; out.forEach(o => { cnt[o[k]] = (cnt[o[k]] || 0) + 1; });
       out.forEach(o => { if (cnt[o[k]] > 1) { num[o[k]] = (num[o[k]] || 0) + 1; o[k] += ' ' + num[o[k]]; } });
     }
+    if (t < LT) {   // the poker league: the tier's own name, and the table's region where the tier starts at several tables
+      const nm = LEAGUE_NAME_SETS[LEAGUE_NAME_SET][t];
+      return out.map(o => { const v = n > 1 ? nm + ' · ' + o.regions : nm; return { regions: v, leagues: v, places: v, mix: v, tier: nm }; });
+    }
     out.forEach(o => { o.mix = o[MIX(t + 1)]; });
     return out;
   }
 
-  Object.assign(PP, { SEATS, tierSizes, tableCount, newGame, playSeason, advance, gameHash, nameTier, MIX, stubManagerStyle });
+  Object.assign(PP, { SEATS, LEAGUE, LT, LEAGUE_SIZE, TOP_TIER_CAP, REL_CAP, tierSizes, tableCount, newGame, playSeason, advance, gameHash, nameTier, MIX, stubManagerStyle, tieBreak,
+    LEAGUE_NAME_SETS, leagueNames: () => LEAGUE_NAME_SETS[LEAGUE_NAME_SET].slice(), setLeagueNames: k => { if (LEAGUE_NAME_SETS[k]) LEAGUE_NAME_SET = k; } });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* Poker Pyramid, step 8: the history screens (design.md: "Season results" and "Team history").
@@ -867,12 +997,17 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
   const SPORT = { Football: 'FB', Baseball: 'BSB', Hockey: 'HKY', Soccer: 'SOC', Basketball: 'BKB', 'Ultimate Frisbee': 'ULT', Lacrosse: 'LAX' };
   const link = (G, c) => '<span class="tlink" data-team="' + c + '">' + esc(G.D.clubs[c].name) + '</span>';
 
-  /** Where every team sat in one season: team -> {t (tier, 0 = top), j (table), pos (0 = first), n (seats)}. Built once per season and kept. */
+  const LT = () => PP.LT || 5;
+  /** Where every team sat in one season: team -> {t (tier, 0 = top), j (table), pos (0 = first), n (seats), k (index at its table: tb.c0/c1)}.
+      In the poker league (step 4b) pos and n are the place in the whole tier, since a tier is one tournament. Built once per season and kept. */
   function placeOf(S) {
     const key = S.played ? 1 : 0;
     if (S._hp && S._hp.key === key) return S._hp.m;
     const m = {};
-    S.tiers.forEach((tables, t) => tables.forEach((tb, j) => { const order = tb.finish || tb.seat; order.forEach((c, pos) => { m[c] = { t, j, pos, n: order.length }; }); }));
+    S.tiers.forEach((tables, t) => {
+      const lg = S.league && S.league[t], all = t < LT() ? (lg ? lg.order : tables.flatMap(tb => tb.seat)) : null;
+      tables.forEach((tb, j) => { const order = tb.finish || tb.seat; order.forEach((c, k) => { m[c] = all ? { t, j, k, pos: all.indexOf(c), n: all.length, league: true } : { t, j, k, pos: k, n: order.length }; }); });
+    });
     S._hp = { key, m }; return m;
   }
   /** What happened to a team after a season: 'up', 'down', 'stay', 'left', or null (season not played, or the last season of the game).
@@ -882,10 +1017,18 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     if (S.move && S.move[c] !== undefined) return S.move[c];
     const D = G.D, B = S.tiers.length;
     if (S.year >= D.y1) return null;
-    const chips = (S.tiers[p.t][p.j].c1 || [])[p.pos];
+    const chips = (S.tiers[p.t][p.j].c1 || [])[p.k];
     if (chips === 0 && D.score(c, S.year + 1) === 0) return 'left';
+    if (S.fate && S.fate[c]) return S.fate[c];
     return p.pos === 0 && p.t > 0 ? 'up' : p.pos >= p.n - 2 && p.t < B - 1 ? 'down' : 'stay';
   }
+  /** a team's relegation table or heads-up that season (poker league tiers 3-5), or null: {kind 'hu'|'table', played, nonBuy (couldn't buy in), down, stake} */
+  function relOf(S, t, c) {
+    const lg = S.played && S.league && S.league[t], r = lg && lg.rel;
+    if (!r || r.teams.indexOf(c) < 0) return null;
+    return { kind: r.kind, played: r.played, noBuy: r.nonBuy.indexOf(c) >= 0, down: r.down.indexOf(c) >= 0, stake: r.stake[c] || 0, n: r.teams.length };
+  }
+  const relText = r => (r.kind === 'hu' ? 'Heads-up' : 'Relegation table') + ': ' + (r.noBuy ? 'couldn\'t buy in, relegated' : r.down ? 'lost, relegated' : r.played ? 'survived' : 'safe (others couldn\'t buy in)');
   const ARRIVED = { placed: 'First placement', new: 'New', returned: 'Returned', stayed: 'Stayed', promoted: 'Promoted', relegated: 'Relegated' };
   const NEXT = { up: ['up', '▲ Up'], down: ['down', '▼ Down'], stay: ['', 'Stays'], left: ['left', '✕ Left the pyramid'] };
 
@@ -899,7 +1042,8 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
         seen = true;
         const tb = S.tiers[p.t][p.j], start = S.c0[c], inc = S.income[c];
         out.push({ year: S.year, in: true, S, p, tier: p.t + 1, div: tb.names, finish: S.played ? p.pos + 1 : null, arrived: S.arrival[c],
-          carried: start - inc, income: inc, start, end: S.played ? tb.c1[p.pos] : null, next: moveOf(G, S, c, p), played: S.played });
+          carried: start - inc, income: inc, start, end: S.played ? tb.c1[p.k] : null, next: moveOf(G, S, c, p), played: S.played,
+          wpc: S.played && p.t === 0 && p.pos === 0, rel: relOf(S, p.t, c) });
       } else if (S.year >= join) out.push({ year: S.year, in: false, waiting: !seen, S });
     }
     return out;
@@ -911,6 +1055,7 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     let up = 0, down = 0, left = 0;
     let h = '<div class="panel"><h2 class="hh">Season results · ' + S.year + '</h2>';
     const bodies = S.tiers.map((tables, t) => {
+      if (t < LT()) return leagueTier(G, S, t, style, m => { if (m === 'up') up++; else if (m === 'down') down++; else if (m === 'left') left++; });
       let x = '<section class="tier"><h2>Tier ' + (t + 1) + ' <span>· ' + tables.length + (tables.length === 1 ? ' table' : ' tables') + '</span></h2><div class="tables">';
       tables.forEach((tb, j) => {
         const order = tb.finish || tb.seat, c1 = tb.c1, n = order.length;
@@ -935,6 +1080,43 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
         (ev.newTier ? ' · <b style="color:var(--gold)">a new tier opened</b>' : '') + (S.year >= D.y1 ? ' · last season of the game, so nothing is decided after it' : '')
       : 'This season is not played yet. Start = chips carried over plus this year\'s income. Press <b>Play season</b> on the Pyramid screen.') + '</div>';
     return h + bodies.join('') + '</div>';
+  }
+
+  /** One poker-league tier in the results: the tournament's standings across all its tables, the champion, and the relegation. */
+  function leagueTier(G, S, t, style, count) {
+    const D = G.D, tables = S.tiers[t], lg = S.played && S.league && S.league[t], P = placeOf(S);
+    const tierName = tables[0].names.tier || tables[0].names[style], all = lg ? lg.order : tables.flatMap(tb => tb.seat);
+    let x = '<section class="tier"><h2>Tier ' + (t + 1) + ' · ' + esc(tierName) + ' <span>· ' + all.length + ' teams · starts at ' + tables.length + (tables.length === 1 ? ' table' : ' tables') + ' · poker league</span></h2>';
+    if (lg) {
+      const ch = lg.champion;
+      x += '<p class="note">' + (t === 0 ? '<b style="color:var(--gold)">🏆 World Poker Champion ' + S.year + ': </b>' + link(G, ch) : '<b>Winner (goes up): </b>' + link(G, ch)) +
+        ' · played to one winner in ' + lg.hands + ' hands' + (tables.length > 1 ? ' · ' + lg.broke + (lg.broke === 1 ? ' table' : ' tables') + ' broken, ' + lg.moves + (lg.moves === 1 ? ' move' : ' moves') + ' to balance them, a final table of ' + lg.finalTable.length : '') + '</p>';
+      const r = lg.rel;
+      if (r) {
+        x += '<div class="tb"><div class="nm"><span>' + (r.kind === 'hu' ? 'Heads-up' : 'Relegation table') + '</span><small>first team out at each table · second buy-in up to ' + (PP.REL_CAP || 200) + ' · ' + r.down.length + ' down</small></div><table class="res"><tbody>';
+        const ord2 = (r.order || []).concat(r.nonBuy.filter(c => !(r.order || []).includes(c)));
+        ord2.forEach((c, i) => {
+          const dn = r.down.indexOf(c) >= 0;
+          x += '<tr class="' + (dn ? 'z-down' : '') + '"><td class="r dim">' + (r.nonBuy.indexOf(c) >= 0 ? '' : i + 1) + '</td><td class="tn">' + link(G, c) + '</td><td class="dim">' +
+            (r.nonBuy.indexOf(c) >= 0 ? 'no reserve, couldn\'t buy in' : r.played ? 'bought in for ' + fmt(r.stake[c]) : '') + '</td><td class="mv ' + (dn ? 'down' : '') + '">' + (dn ? '▼' : '') + '</td></tr>';
+        });
+        if (!r.played) x += '<tr><td></td><td colspan="3" class="dim">Not played: ' + (r.nonBuy.length > r.down.length ? 'more teams than places couldn\'t buy in, so the tie-break (rating, then a coin flip) chose who goes down' : 'the teams that couldn\'t buy in go down') + '.</td></tr>';
+        x += '</tbody></table></div>';
+      }
+    }
+    x += '<div class="tb wide1"><table class="res"><thead><tr><th></th><th>Team</th>' + (tables.length > 1 ? '<th>Started at</th>' : '') + '<th class="r">Start</th><th class="r">End</th><th></th></tr></thead><tbody>';
+    all.forEach((c, pos) => {
+      const p = P[c], tb = tables[p.j], m = moveOf(G, S, c, p), cl = D.clubs[c]; count(m);
+      const tag = S.arrival[c] === 'new' ? '<span class="tag new">NEW</span>' : S.arrival[c] === 'returned' ? '<span class="tag ret">BACK</span>' : '';
+      const rl = relOf(S, t, c), c1 = tb.c1 ? tb.c1[p.k] : null;
+      x += '<tr class="' + (m === 'up' ? 'z-up' : m === 'down' ? 'z-down' : '') + '"><td class="r dim">' + (S.played ? pos + 1 : '') + '</td>' +
+        '<td class="tn"><i class="sp">' + (SPORT[cl.sport] || '') + '</i>' + link(G, c) + tag + (t === 0 && S.played && pos === 0 ? ' <span class="tag" style="background:var(--gold);color:#000">WORLD CHAMPION</span>' : '') +
+        (rl ? ' <span class="tag ret" title="' + esc(relText(rl)) + '">' + (rl.kind === 'hu' ? 'HEADS-UP' : 'REL. TABLE') + '</span>' : '') + '</td>' +
+        (tables.length > 1 ? '<td class="dim">' + esc(tb.names.regions.split(' · ').pop()) + '</td>' : '') +
+        '<td class="r num dim">' + fmt(S.c0[c]) + '</td><td class="r num' + (c1 === 0 ? ' z' : '') + '">' + (c1 != null ? fmt(c1) : '') + '</td>' +
+        '<td class="mv ' + (m || '') + '" title="' + (m ? NEXT[m][1] : '') + '">' + (m === 'up' ? '▲' : m === 'down' ? '▼' : m === 'left' ? '✕' : '') + '</td></tr>';
+    });
+    return x + '</tbody></table></div></section>';
   }
 
   /* ---------------- Team history ---------------- */
@@ -968,7 +1150,7 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
       chipPath += (chipOpen ? 'L' : 'M') + ((X + X2) / 2).toFixed(1) + ' ' + CY.toFixed(1); chipOpen = true;
       const champ = x.tier === 1 && x.p.pos === 0, win = x.p.pos === 0;
       dots += '<circle cx="' + ((X + X2) / 2).toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="' + (champ ? 4.4 : win ? 3.4 : 2.3) + '" style="fill:' + (champ ? 'var(--gold)' : 'var(--new)') + '"><title>' +
-        x.year + ' · ' + esc(x.div.mix) + ' · ' + ord(x.finish) + ' of ' + n + (champ ? ' · national champion' : win ? ' · table champion' : '') + ' · ' + fmt(x.end) + ' chips' +
+        x.year + ' · ' + esc(x.div.mix) + ' · ' + ord(x.finish) + ' of ' + n + (champ ? ' · World Poker Champion' : win ? (x.p.league ? ' · tier winner' : ' · table champion') : '') + (x.rel ? ' · ' + relText(x.rel) : '') + ' · ' + fmt(x.end) + ' chips' +
         (x.next === 'up' ? ' · goes up' : x.next === 'down' ? ' · goes down' : x.next === 'left' ? ' · leaves the pyramid' : '') + '</title></circle>';
     }
     g += '<text x="' + (L - 8) + '" y="' + (chipTop + 10) + '" text-anchor="end">' + fmt(maxChips) + '</text><text x="' + (L - 8) + '" y="' + (chipTop + CH) + '" text-anchor="end">0</text>' +
@@ -976,14 +1158,15 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     return '<div class="tscroll"><svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="min-width:600px;max-width:1100px;display:block;font-size:11px;fill:var(--dim)" role="img" aria-label="Tier and finish by season, with chips below">' +
       g + '<path d="' + path + '" fill="none" style="stroke:var(--new)" stroke-width="2" stroke-linejoin="round"/>' + dots +
       '<path d="' + chipPath + '" fill="none" style="stroke:var(--gold)" stroke-width="1.6" stroke-dasharray="4 2"/></svg>' +
-      '<p class="note">Each band is a tier, tier 1 on top; inside it, 1st place is at the top and last at the bottom. Gold dots are national titles, big blue dots table wins. ' +
+      '<p class="note">Each band is a tier, tier 1 on top; inside it, 1st place is at the top and last at the bottom. Gold dots are World Poker Championships, big blue dots tier or table wins. ' +
       'Gaps are hiatus years or years out of the pyramid. The dashed line below is chips at the end of each season (log scale, so poor and rich years both show).</p></div>';
   }
 
   function team(G, c, style) {
     const D = G.D, cl = D.clubs[c], hist = teamHistory(G, c), mine = hist.filter(x => x.in), done = mine.filter(x => x.played);
     const tiers = done.map(x => x.tier), t1 = done.filter(x => x.tier === 1), firstT1 = t1[0], first = mine[0];
-    const titles = t1.filter(x => x.p.pos === 0).map(x => x.year), wins = done.filter(x => x.p.pos === 0).map(x => x.year);
+    const titles = t1.filter(x => x.p.pos === 0).map(x => x.year), wins = done.filter(x => x.p.pos === 0 && x.tier > 1).map(x => x.year);
+    const rels = done.filter(x => x.rel), relsUp = rels.filter(x => !x.rel.down);
     const hiatus = hist.filter(x => (x.in ? x.income === 0 : true)).length, lefts = hist.filter(x => x.in && x.next === 'left').length;
     let best = 0, bestY = null; for (const x of done) if (x.end > best) { best = x.end; bestY = x.year; }
     const last = G.seasons[G.seasons.length - 1], lp = placeOf(last)[c];
@@ -994,9 +1177,10 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
       '<dl class="kv"><dt>Seasons played</dt><dd>' + done.length + '</dd>' +
       '<dt>Seasons in tier 1</dt><dd>' + t1.length + (firstT1 ? ' (first in ' + firstT1.year + ', ' + (firstT1.year - first.year) + ' years after entry)' : '') + '</dd>' +
       '<dt>Highest tier</dt><dd>' + (tiers.length ? 'Tier ' + Math.min(...tiers) : '—') + '</dd>' +
-      '<dt>Tier-1 titles</dt><dd>' + list(titles) + '</dd><dt>Table championships</dt><dd>' + (wins.length ? wins.length + ' · ' + list(wins) : '—') + '</dd>' +
+      '<dt>World Poker Championships</dt><dd>' + (titles.length ? titles.length + ' · ' + list(titles) : '—') + '</dd><dt>Tier and table wins</dt><dd>' + (wins.length ? wins.length + ' · ' + list(wins) : '—') + '</dd>' +
+      '<dt>Relegation tables and heads-ups</dt><dd>' + (rels.length ? rels.length + ' (survived ' + relsUp.length + ') · ' + list(rels.map(x => x.year)) : '—') + '</dd>' +
       '<dt>Seasons on hiatus</dt><dd>' + hiatus + '</dd><dt>Times left the pyramid</dt><dd>' + lefts + '</dd>' +
-      '<dt>Chips now</dt><dd>' + (lp ? fmt(last.played ? last.tiers[lp.t][lp.j].c1[lp.pos] : last.c0[c]) + ' (' + last.year + (last.played ? ', end of season' : ', start of season') + ')' : 'not in the pyramid (' + last.year + ')') + '</dd>' +
+      '<dt>Chips now</dt><dd>' + (lp ? fmt(last.played ? last.tiers[lp.t][lp.j].c1[lp.k] : last.c0[c]) + ' (' + last.year + (last.played ? ', end of season' : ', start of season') + ')' : 'not in the pyramid (' + last.year + ')') + '</dd>' +
       '<dt>Best ever</dt><dd>' + (bestY ? fmt(best) + ' (' + bestY + ')' : '—') + '</dd></dl></div>';
     // a small "now" card
     h += '<div class="panel"><h3>Now · ' + last.year + '</h3><span class="note">' + (lp
@@ -1010,7 +1194,8 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
         if (!x.in) return '<tr class="z-out"><td class="num">' + x.year + '</td><td colspan="8">' + (x.waiting ? 'Hiatus · not in the pyramid yet (no income)' : 'Out of the pyramid · hiatus, no income') + '</td></tr>';
         const nx = x.next ? NEXT[x.next] : null;
         return '<tr class="' + (x.next === 'up' ? 'z-up' : x.next === 'down' ? 'z-down' : '') + '"><td class="num">' + x.year + '</td>' +
-          '<td>' + x.tier + ' · ' + esc(x.div[style]) + '</td><td class="r num">' + (x.finish ? ord(x.finish) + ' of ' + x.p.n : '') + '</td>' +
+          '<td>' + x.tier + ' · ' + esc(x.div[style]) + '</td><td class="r num">' + (x.finish ? ord(x.finish) + ' of ' + x.p.n : '') +
+          (x.wpc ? ' <span class="tag" style="background:var(--gold);color:#000">WORLD CHAMPION</span>' : '') + (x.rel ? '<br><small class="dim">' + esc(relText(x.rel)) + '</small>' : '') + '</td>' +
           '<td>' + (ARRIVED[x.arrived] || x.arrived) + '</td><td class="r num">' + fmt(x.carried) + '</td><td class="r num">' + (x.income ? '+' + fmt(x.income) : '<span class="dim">0 · hiatus</span>') + '</td>' +
           '<td class="r num">' + (x.end != null ? fmt(x.end) : '') + '</td><td class="dim" title="Step 7 adds managers">—</td>' +
           '<td>' + (nx ? '<span class="mv ' + nx[0] + '">' + nx[1] + '</span>' : (x.played ? '' : '<span class="dim">not played yet</span>')) + '</td></tr>';
@@ -1018,7 +1203,7 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     return h;
   }
 
-  PP.history = { results, team, teamHistory, placeOf, moveOf };
+  PP.history = { results, team, teamHistory, placeOf, moveOf, relOf };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* Poker Pyramid, the map home screen (build step 5).
@@ -1045,11 +1230,11 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     return { land: W.land.map(a => one(a, W.q)), lakes: (W.lakes || []).map(a => one(a, W.q)), lines: W.lines.map(a => one(a, W.q)) };
   }
 
-  /** Look A colours: tiers 1-4 dark to light blue, tier 5 down to the deepest tier dark to bright green (t is 1-based) */
+  /** Look A colours (step 4b): the poker league, tiers 1-5, dark to light blue; tier 6 down to the deepest tier dark to bright green (t is 1-based) */
   function tierColor(t, deep) {
-    const blue = ['#0b2a5e', '#1c4f9e', '#3779c8', '#6ea6e3'];
-    if (t <= 4) return blue[t - 1];
-    const n = Math.max(1, deep - 4), f = n === 1 ? 1 : (t - 5) / (n - 1);
+    const blue = ['#0a2257', '#17468f', '#2c6cc0', '#5596dd', '#8dbef0'];
+    if (t <= 5) return blue[t - 1];
+    const n = Math.max(1, deep - 5), f = n === 1 ? 1 : (t - 6) / (n - 1);
     return 'hsl(' + (150 - 50 * f).toFixed(0) + ',' + (55 + 35 * f).toFixed(0) + '%,' + (24 + 28 * f).toFixed(0) + '%)';
   }
 
@@ -1349,24 +1534,25 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     $('summary').innerHTML = '<span><b>' + nTeams + '</b> teams</span><span><b>' + B + '</b> tiers</span><span><b>' + nTables + '</b> tables</span>' +
       (ev.newTier ? '<span><b style="color:var(--gold)">A new tier opened this season</b></span>' : '') +
       '<span>New: ' + list(ev.joined, '') + '</span><span>Back: ' + list(ev.returned, '') + '</span><span>Left last off-season: ' + list(ev.left, '') + '</span>' +
-      '<span class="legend">' + (S.played ? '1–6 = finish · ▲ goes up · ▼ goes down · ✕ busted with no income next year, leaves' : 'Season not played yet: chips shown are this season\'s starting stacks (carried over + this year\'s income)') + '</span>';
+      '<span class="legend">' + (S.played ? 'number = finish (in the poker league, tiers 1–5, the place in the whole tier) · ▲ goes up · ▼ goes down · ✕ busted with no income next year, leaves' : 'Season not played yet: chips shown are this season\'s starting stacks (carried over + this year\'s income)') + '</span>';
     let h = '';
     S.tiers.forEach((tables, t) => {
       const n = tables.reduce((a, tb) => a + tb.seat.length, 0);
-      h += '<section class="tier"><h2>Tier ' + (t + 1) + ' <span>· ' + tables.length + (tables.length === 1 ? ' table' : ' tables') + ' · ' + n + ' teams' + (t === B - 1 && B > 1 ? ' · bottom tier' : '') + '</span></h2><div class="tables">';
+      const lg = t < PP.LT ? ' · ' + esc(tables[0].names.tier) + (S.played && S.league[t] ? ' · ' + (t === 0 ? '🏆 World Poker Champion: ' : 'winner: ') + esc(teamName(S.league[t].champion)) : '') : '';
+      h += '<section class="tier"><h2>Tier ' + (t + 1) + lg + ' <span>· ' + tables.length + (tables.length === 1 ? ' table' : ' tables') + ' · ' + n + ' teams' + (t === B - 1 && B > 1 ? ' · bottom tier' : '') + '</span></h2><div class="tables">';
       tables.forEach(tb => {
         const order = tb.finish || tb.seat, chips = tb.c1 || order.map(c => S.c0[c]);
         h += '<div class="tb"><div class="nm"><span>' + esc(tb.names[style]) + '</span><small>' + order.length + ' seats</small></div>';
         order.forEach((c, pos) => {
           let mv = '';
           if (S.played) {
-            const m = S.move ? S.move[c] : (chips[pos] === 0 && D.score(c, S.year + 1) === 0 ? 'left' : pos === 0 && t > 0 ? 'up' : pos >= order.length - 2 && t < B - 1 ? 'down' : 'stay');
+            const m = PP.history.moveOf(G, S, c, PP.history.placeOf(S)[c]);
             mv = m === 'up' ? '<span class="mv up">▲</span>' : m === 'down' ? '<span class="mv down">▼</span>' : m === 'left' ? '<span class="mv left">✕</span>' : '<span></span>';
           } else mv = '<span></span>';
           const a = S.arrival[c], tag = a === 'new' ? '<span class="tag new">NEW</span>' : a === 'returned' ? '<span class="tag ret">BACK</span>' : '';
           const cl = D.clubs[c];
           h += '<div class="row' + (c === sel ? ' sel' : '') + '" data-c="' + c + '" title="' + esc(cl.name + ' · ' + cl.sport + ' · ' + cl.town + ', ' + cl.state + ' · ' + cl.region + ' · income ' + S.income[c]) + '">' +
-            '<span class="f">' + (S.played ? pos + 1 : '') + '</span><span class="t"><img src="' + PP.logoUrl(cl.id) + '" alt=""><i>' + SPORT[cl.sport] + '</i>' + esc(cl.name) + tag + '</span>' +
+            '<span class="f">' + (S.played ? PP.history.placeOf(S)[c].pos + 1 : '') + '</span><span class="t"><img src="' + PP.logoUrl(cl.id) + '" alt=""><i>' + SPORT[cl.sport] + '</i>' + esc(cl.name) + tag + '</span>' +
             '<span class="c' + (chips[pos] === 0 ? ' z' : '') + '">' + fmt(chips[pos]) + '</span>' + mv + '</div>';
         });
         h += '</div>';
