@@ -1,0 +1,5757 @@
+{
+ "count": 1150,
+ "format": "webp",
+ "logos": {
+  "bkb-atlanta-hawks": {
+   "file": "bkb-atlanta-hawks.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-austin-spurs": {
+   "file": "bkb-austin-spurs.webp",
+   "h": 87,
+   "w": 96
+  },
+  "bkb-boston-celtics": {
+   "file": "bkb-boston-celtics.webp",
+   "h": 96,
+   "w": 86
+  },
+  "bkb-brampton-honey-badgers": {
+   "file": "bkb-brampton-honey-badgers.webp",
+   "h": 81,
+   "w": 96
+  },
+  "bkb-brooklyn-nets": {
+   "file": "bkb-brooklyn-nets.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-calgary-surge": {
+   "file": "bkb-calgary-surge.webp",
+   "h": 96,
+   "w": 56
+  },
+  "bkb-capital-city-go-go": {
+   "file": "bkb-capital-city-go-go.webp",
+   "h": 46,
+   "w": 96
+  },
+  "bkb-charlotte-hornets": {
+   "file": "bkb-charlotte-hornets.webp",
+   "h": 93,
+   "w": 96
+  },
+  "bkb-chicago-bulls": {
+   "file": "bkb-chicago-bulls.webp",
+   "h": 96,
+   "w": 95
+  },
+  "bkb-cleveland-cavaliers": {
+   "file": "bkb-cleveland-cavaliers.webp",
+   "h": 83,
+   "w": 96
+  },
+  "bkb-cleveland-charge": {
+   "file": "bkb-cleveland-charge.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-college-park-skyhawks": {
+   "file": "bkb-college-park-skyhawks.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-dallas-mavericks": {
+   "file": "bkb-dallas-mavericks.webp",
+   "h": 96,
+   "w": 92
+  },
+  "bkb-delaware-blue-coats": {
+   "file": "bkb-delaware-blue-coats.webp",
+   "h": 96,
+   "w": 72
+  },
+  "bkb-denver-nuggets": {
+   "file": "bkb-denver-nuggets.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-detroit-pistons": {
+   "file": "bkb-detroit-pistons.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-edmonton-stingers": {
+   "file": "bkb-edmonton-stingers.webp",
+   "h": 87,
+   "w": 96
+  },
+  "bkb-golden-state-warriors": {
+   "file": "bkb-golden-state-warriors.webp",
+   "h": 54,
+   "w": 96
+  },
+  "bkb-grand-rapids-gold": {
+   "file": "bkb-grand-rapids-gold.webp",
+   "h": 51,
+   "w": 96
+  },
+  "bkb-greensboro-swarm": {
+   "file": "bkb-greensboro-swarm.webp",
+   "h": 78,
+   "w": 96
+  },
+  "bkb-houston-rockets": {
+   "file": "bkb-houston-rockets.webp",
+   "h": 96,
+   "w": 72
+  },
+  "bkb-indiana-pacers": {
+   "file": "bkb-indiana-pacers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-iowa-wolves": {
+   "file": "bkb-iowa-wolves.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-long-island-nets": {
+   "file": "bkb-long-island-nets.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-los-angeles-clippers": {
+   "file": "bkb-los-angeles-clippers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-los-angeles-lakers": {
+   "file": "bkb-los-angeles-lakers.webp",
+   "h": 59,
+   "w": 96
+  },
+  "bkb-maine-celtics": {
+   "file": "bkb-maine-celtics.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-memphis-grizzlies": {
+   "file": "bkb-memphis-grizzlies.webp",
+   "h": 90,
+   "w": 96
+  },
+  "bkb-memphis-hustle": {
+   "file": "bkb-memphis-hustle.webp",
+   "h": 90,
+   "w": 96
+  },
+  "bkb-mexico-city-capitanes": {
+   "file": "bkb-mexico-city-capitanes.webp",
+   "h": 80,
+   "w": 96
+  },
+  "bkb-miami-heat": {
+   "file": "bkb-miami-heat.webp",
+   "h": 96,
+   "w": 86
+  },
+  "bkb-milwaukee-bucks": {
+   "file": "bkb-milwaukee-bucks.webp",
+   "h": 96,
+   "w": 76
+  },
+  "bkb-minnesota-timberwolves": {
+   "file": "bkb-minnesota-timberwolves.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-montreal-alliance": {
+   "file": "bkb-montreal-alliance.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-motor-city-cruise": {
+   "file": "bkb-motor-city-cruise.webp",
+   "h": 81,
+   "w": 96
+  },
+  "bkb-new-orleans-pelicans": {
+   "file": "bkb-new-orleans-pelicans.webp",
+   "h": 50,
+   "w": 96
+  },
+  "bkb-new-york-knicks": {
+   "file": "bkb-new-york-knicks.webp",
+   "h": 78,
+   "w": 96
+  },
+  "bkb-niagara-river-lions": {
+   "file": "bkb-niagara-river-lions.webp",
+   "h": 75,
+   "w": 96
+  },
+  "bkb-oklahoma-city-blue": {
+   "file": "bkb-oklahoma-city-blue.webp",
+   "h": 54,
+   "w": 96
+  },
+  "bkb-oklahoma-city-thunder": {
+   "file": "bkb-oklahoma-city-thunder.webp",
+   "h": 89,
+   "w": 96
+  },
+  "bkb-orlando-magic": {
+   "file": "bkb-orlando-magic.webp",
+   "h": 81,
+   "w": 96
+  },
+  "bkb-osceola-magic": {
+   "file": "bkb-osceola-magic.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-ottawa-blackjacks": {
+   "file": "bkb-ottawa-blackjacks.webp",
+   "h": 80,
+   "w": 96
+  },
+  "bkb-philadelphia-76ers": {
+   "file": "bkb-philadelphia-76ers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-phoenix-suns": {
+   "file": "bkb-phoenix-suns.webp",
+   "h": 96,
+   "w": 95
+  },
+  "bkb-portland-trail-blazers": {
+   "file": "bkb-portland-trail-blazers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-raptors-905": {
+   "file": "bkb-raptors-905.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-rio-grande-valley-vipers": {
+   "file": "bkb-rio-grande-valley-vipers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-rip-city-remix": {
+   "file": "bkb-rip-city-remix.webp",
+   "h": 93,
+   "w": 96
+  },
+  "bkb-sacramento-kings": {
+   "file": "bkb-sacramento-kings.webp",
+   "h": 96,
+   "w": 84
+  },
+  "bkb-salt-lake-city-stars": {
+   "file": "bkb-salt-lake-city-stars.webp",
+   "h": 79,
+   "w": 96
+  },
+  "bkb-san-antonio-spurs": {
+   "file": "bkb-san-antonio-spurs.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-san-diego-clippers": {
+   "file": "bkb-san-diego-clippers.webp",
+   "h": 96,
+   "w": 92
+  },
+  "bkb-santa-cruz-warriors": {
+   "file": "bkb-santa-cruz-warriors.webp",
+   "h": 96,
+   "w": 87
+  },
+  "bkb-saskatoon-mamba": {
+   "file": "bkb-saskatoon-mamba.webp",
+   "h": 96,
+   "w": 88
+  },
+  "bkb-scarborough-shooting-stars": {
+   "file": "bkb-scarborough-shooting-stars.webp",
+   "h": 57,
+   "w": 96
+  },
+  "bkb-sioux-falls-skyforce": {
+   "file": "bkb-sioux-falls-skyforce.webp",
+   "h": 54,
+   "w": 96
+  },
+  "bkb-stockton-kings": {
+   "file": "bkb-stockton-kings.webp",
+   "h": 64,
+   "w": 96
+  },
+  "bkb-texas-legends": {
+   "file": "bkb-texas-legends.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-toronto-raptors": {
+   "file": "bkb-toronto-raptors.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-utah-jazz": {
+   "file": "bkb-utah-jazz.webp",
+   "h": 65,
+   "w": 96
+  },
+  "bkb-valley-suns": {
+   "file": "bkb-valley-suns.webp",
+   "h": 96,
+   "w": 92
+  },
+  "bkb-vancouver-bandits": {
+   "file": "bkb-vancouver-bandits.webp",
+   "h": 70,
+   "w": 96
+  },
+  "bkb-washington-wizards": {
+   "file": "bkb-washington-wizards.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bkb-westchester-knicks": {
+   "file": "bkb-westchester-knicks.webp",
+   "h": 80,
+   "w": 96
+  },
+  "bkb-windy-city-bulls": {
+   "file": "bkb-windy-city-bulls.webp",
+   "h": 70,
+   "w": 96
+  },
+  "bkb-winnipeg-sea-bears": {
+   "file": "bkb-winnipeg-sea-bears.webp",
+   "h": 87,
+   "w": 96
+  },
+  "bkb-wisconsin-herd": {
+   "file": "bkb-wisconsin-herd.webp",
+   "h": 96,
+   "w": 86
+  },
+  "bsb-aberdeen-ironbirds": {
+   "file": "bsb-aberdeen-ironbirds.webp",
+   "h": 59,
+   "w": 96
+  },
+  "bsb-akron-rubberducks": {
+   "file": "bsb-akron-rubberducks.webp",
+   "h": 50,
+   "w": 96
+  },
+  "bsb-albuquerque-isotopes": {
+   "file": "bsb-albuquerque-isotopes.webp",
+   "h": 95,
+   "w": 96
+  },
+  "bsb-alpine-cowboys": {
+   "file": "bsb-alpine-cowboys.webp",
+   "h": 96,
+   "w": 94
+  },
+  "bsb-altoona-curve": {
+   "file": "bsb-altoona-curve.webp",
+   "h": 87,
+   "w": 96
+  },
+  "bsb-amarillo-sod-poodles": {
+   "file": "bsb-amarillo-sod-poodles.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-arizona-diamondbacks": {
+   "file": "bsb-arizona-diamondbacks.webp",
+   "h": 81,
+   "w": 96
+  },
+  "bsb-arkansas-travelers": {
+   "file": "bsb-arkansas-travelers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-asheville-tourists": {
+   "file": "bsb-asheville-tourists.webp",
+   "h": 78,
+   "w": 96
+  },
+  "bsb-athletics": {
+   "file": "bsb-athletics.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-atlanta-braves": {
+   "file": "bsb-atlanta-braves.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-augusta-greenjackets": {
+   "file": "bsb-augusta-greenjackets.webp",
+   "h": 62,
+   "w": 96
+  },
+  "bsb-bakersfield-train-robbers": {
+   "file": "bsb-bakersfield-train-robbers.webp",
+   "h": 53,
+   "w": 96
+  },
+  "bsb-baltimore-orioles": {
+   "file": "bsb-baltimore-orioles.webp",
+   "h": 54,
+   "w": 96
+  },
+  "bsb-beloit-sky-carp": {
+   "file": "bsb-beloit-sky-carp.webp",
+   "h": 96,
+   "w": 93
+  },
+  "bsb-billings-mustangs": {
+   "file": "bsb-billings-mustangs.webp",
+   "h": 54,
+   "w": 96
+  },
+  "bsb-biloxi-shuckers": {
+   "file": "bsb-biloxi-shuckers.webp",
+   "h": 66,
+   "w": 96
+  },
+  "bsb-binghamton-rumble-ponies": {
+   "file": "bsb-binghamton-rumble-ponies.webp",
+   "h": 96,
+   "w": 94
+  },
+  "bsb-birmingham-barons": {
+   "file": "bsb-birmingham-barons.webp",
+   "h": 60,
+   "w": 96
+  },
+  "bsb-blackwell-flycatchers": {
+   "file": "bsb-blackwell-flycatchers.webp",
+   "h": 72,
+   "w": 96
+  },
+  "bsb-boise-hawks": {
+   "file": "bsb-boise-hawks.webp",
+   "h": 61,
+   "w": 96
+  },
+  "bsb-boston-red-sox": {
+   "file": "bsb-boston-red-sox.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-bowling-green-hot-rods": {
+   "file": "bsb-bowling-green-hot-rods.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-bradenton-marauders": {
+   "file": "bsb-bradenton-marauders.webp",
+   "h": 54,
+   "w": 96
+  },
+  "bsb-brockton-rox": {
+   "file": "bsb-brockton-rox.webp",
+   "h": 92,
+   "w": 96
+  },
+  "bsb-brooklyn-cyclones": {
+   "file": "bsb-brooklyn-cyclones.webp",
+   "h": 62,
+   "w": 96
+  },
+  "bsb-buffalo-bisons": {
+   "file": "bsb-buffalo-bisons.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-cedar-rapids-kernels": {
+   "file": "bsb-cedar-rapids-kernels.webp",
+   "h": 77,
+   "w": 96
+  },
+  "bsb-charleston-dirty-birds": {
+   "file": "bsb-charleston-dirty-birds.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-charleston-riverdogs": {
+   "file": "bsb-charleston-riverdogs.webp",
+   "h": 85,
+   "w": 96
+  },
+  "bsb-charlotte-knights": {
+   "file": "bsb-charlotte-knights.webp",
+   "h": 94,
+   "w": 96
+  },
+  "bsb-chattanooga-lookouts": {
+   "file": "bsb-chattanooga-lookouts.webp",
+   "h": 50,
+   "w": 96
+  },
+  "bsb-chesapeake-baysox": {
+   "file": "bsb-chesapeake-baysox.webp",
+   "h": 96,
+   "w": 81
+  },
+  "bsb-chicago-cubs": {
+   "file": "bsb-chicago-cubs.webp",
+   "h": 96,
+   "w": 95
+  },
+  "bsb-chicago-dogs": {
+   "file": "bsb-chicago-dogs.webp",
+   "h": 92,
+   "w": 96
+  },
+  "bsb-chicago-white-sox": {
+   "file": "bsb-chicago-white-sox.webp",
+   "h": 96,
+   "w": 69
+  },
+  "bsb-cincinnati-reds": {
+   "file": "bsb-cincinnati-reds.webp",
+   "h": 66,
+   "w": 96
+  },
+  "bsb-clearwater-threshers": {
+   "file": "bsb-clearwater-threshers.webp",
+   "h": 50,
+   "w": 96
+  },
+  "bsb-cleburne-railroaders": {
+   "file": "bsb-cleburne-railroaders.webp",
+   "h": 76,
+   "w": 96
+  },
+  "bsb-cleveland-guardians": {
+   "file": "bsb-cleveland-guardians.webp",
+   "h": 50,
+   "w": 96
+  },
+  "bsb-colorado-rockies": {
+   "file": "bsb-colorado-rockies.webp",
+   "h": 64,
+   "w": 96
+  },
+  "bsb-columbia-fireflies": {
+   "file": "bsb-columbia-fireflies.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-columbus-clingstones": {
+   "file": "bsb-columbus-clingstones.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-columbus-clippers": {
+   "file": "bsb-columbus-clippers.webp",
+   "h": 44,
+   "w": 96
+  },
+  "bsb-corpus-christi-hooks": {
+   "file": "bsb-corpus-christi-hooks.webp",
+   "h": 50,
+   "w": 96
+  },
+  "bsb-dayton-dragons": {
+   "file": "bsb-dayton-dragons.webp",
+   "h": 50,
+   "w": 96
+  },
+  "bsb-daytona-tortugas": {
+   "file": "bsb-daytona-tortugas.webp",
+   "h": 57,
+   "w": 96
+  },
+  "bsb-delmarva-shorebirds": {
+   "file": "bsb-delmarva-shorebirds.webp",
+   "h": 72,
+   "w": 96
+  },
+  "bsb-detroit-tigers": {
+   "file": "bsb-detroit-tigers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-down-east-bird-dawgs": {
+   "file": "bsb-down-east-bird-dawgs.webp",
+   "h": 79,
+   "w": 96
+  },
+  "bsb-dublin-leprechauns": {
+   "file": "bsb-dublin-leprechauns.webp",
+   "h": 47,
+   "w": 96
+  },
+  "bsb-dunedin-blue-jays": {
+   "file": "bsb-dunedin-blue-jays.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-durham-bulls": {
+   "file": "bsb-durham-bulls.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-el-paso-chihuahuas": {
+   "file": "bsb-el-paso-chihuahuas.webp",
+   "h": 96,
+   "w": 92
+  },
+  "bsb-erie-seawolves": {
+   "file": "bsb-erie-seawolves.webp",
+   "h": 80,
+   "w": 96
+  },
+  "bsb-eugene-emeralds": {
+   "file": "bsb-eugene-emeralds.webp",
+   "h": 54,
+   "w": 96
+  },
+  "bsb-evansville-otters": {
+   "file": "bsb-evansville-otters.webp",
+   "h": 70,
+   "w": 96
+  },
+  "bsb-everett-aquasox": {
+   "file": "bsb-everett-aquasox.webp",
+   "h": 50,
+   "w": 96
+  },
+  "bsb-fargo-moorhead-redhawks": {
+   "file": "bsb-fargo-moorhead-redhawks.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-fayetteville-woodpeckers": {
+   "file": "bsb-fayetteville-woodpeckers.webp",
+   "h": 78,
+   "w": 96
+  },
+  "bsb-florence-y-alls": {
+   "file": "bsb-florence-y-alls.webp",
+   "h": 65,
+   "w": 96
+  },
+  "bsb-fort-myers-mighty-mussels": {
+   "file": "bsb-fort-myers-mighty-mussels.webp",
+   "h": 66,
+   "w": 96
+  },
+  "bsb-fort-wayne-tincaps": {
+   "file": "bsb-fort-wayne-tincaps.webp",
+   "h": 96,
+   "w": 86
+  },
+  "bsb-frederick-keys": {
+   "file": "bsb-frederick-keys.webp",
+   "h": 50,
+   "w": 96
+  },
+  "bsb-fredericksburg-nationals": {
+   "file": "bsb-fredericksburg-nationals.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-fresno-grizzlies": {
+   "file": "bsb-fresno-grizzlies.webp",
+   "h": 69,
+   "w": 96
+  },
+  "bsb-frisco-roughriders": {
+   "file": "bsb-frisco-roughriders.webp",
+   "h": 96,
+   "w": 78
+  },
+  "bsb-garden-city-wind": {
+   "file": "bsb-garden-city-wind.webp",
+   "h": 50,
+   "w": 96
+  },
+  "bsb-gary-southshore-railcats": {
+   "file": "bsb-gary-southshore-railcats.webp",
+   "h": 64,
+   "w": 96
+  },
+  "bsb-gastonia-ghost-peppers": {
+   "file": "bsb-gastonia-ghost-peppers.webp",
+   "h": 96,
+   "w": 82
+  },
+  "bsb-gateway-grizzlies": {
+   "file": "bsb-gateway-grizzlies.webp",
+   "h": 79,
+   "w": 96
+  },
+  "bsb-glacier-range-riders": {
+   "file": "bsb-glacier-range-riders.webp",
+   "h": 96,
+   "w": 92
+  },
+  "bsb-great-falls-voyagers": {
+   "file": "bsb-great-falls-voyagers.webp",
+   "h": 62,
+   "w": 96
+  },
+  "bsb-great-lakes-loons": {
+   "file": "bsb-great-lakes-loons.webp",
+   "h": 50,
+   "w": 96
+  },
+  "bsb-greensboro-grasshoppers": {
+   "file": "bsb-greensboro-grasshoppers.webp",
+   "h": 81,
+   "w": 96
+  },
+  "bsb-greenville-drive": {
+   "file": "bsb-greenville-drive.webp",
+   "h": 61,
+   "w": 96
+  },
+  "bsb-gwinnett-stripers": {
+   "file": "bsb-gwinnett-stripers.webp",
+   "h": 37,
+   "w": 96
+  },
+  "bsb-hagerstown-flying-boxcars": {
+   "file": "bsb-hagerstown-flying-boxcars.webp",
+   "h": 76,
+   "w": 96
+  },
+  "bsb-harrisburg-senators": {
+   "file": "bsb-harrisburg-senators.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-hartford-yard-goats": {
+   "file": "bsb-hartford-yard-goats.webp",
+   "h": 96,
+   "w": 88
+  },
+  "bsb-hickory-crawdads": {
+   "file": "bsb-hickory-crawdads.webp",
+   "h": 69,
+   "w": 96
+  },
+  "bsb-high-point-rockers": {
+   "file": "bsb-high-point-rockers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-hill-city-howlers": {
+   "file": "bsb-hill-city-howlers.webp",
+   "h": 47,
+   "w": 96
+  },
+  "bsb-hillsboro-hops": {
+   "file": "bsb-hillsboro-hops.webp",
+   "h": 54,
+   "w": 96
+  },
+  "bsb-houston-astros": {
+   "file": "bsb-houston-astros.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-hub-city-spartanburgers": {
+   "file": "bsb-hub-city-spartanburgers.webp",
+   "h": 82,
+   "w": 96
+  },
+  "bsb-hudson-valley-renegades": {
+   "file": "bsb-hudson-valley-renegades.webp",
+   "h": 50,
+   "w": 96
+  },
+  "bsb-idaho-falls-chukars": {
+   "file": "bsb-idaho-falls-chukars.webp",
+   "h": 54,
+   "w": 96
+  },
+  "bsb-indianapolis-indians": {
+   "file": "bsb-indianapolis-indians.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-inland-empire-66ers": {
+   "file": "bsb-inland-empire-66ers.webp",
+   "h": 57,
+   "w": 96
+  },
+  "bsb-iowa-cubs": {
+   "file": "bsb-iowa-cubs.webp",
+   "h": 95,
+   "w": 96
+  },
+  "bsb-jacksonville-jumbo-shrimp": {
+   "file": "bsb-jacksonville-jumbo-shrimp.webp",
+   "h": 60,
+   "w": 96
+  },
+  "bsb-jersey-shore-blueclaws": {
+   "file": "bsb-jersey-shore-blueclaws.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-joliet-slammers": {
+   "file": "bsb-joliet-slammers.webp",
+   "h": 66,
+   "w": 96
+  },
+  "bsb-jupiter-hammerheads": {
+   "file": "bsb-jupiter-hammerheads.webp",
+   "h": 96,
+   "w": 89
+  },
+  "bsb-kane-county-cougars": {
+   "file": "bsb-kane-county-cougars.webp",
+   "h": 84,
+   "w": 96
+  },
+  "bsb-kannapolis-cannon-ballers": {
+   "file": "bsb-kannapolis-cannon-ballers.webp",
+   "h": 96,
+   "w": 84
+  },
+  "bsb-kansas-city-monarchs": {
+   "file": "bsb-kansas-city-monarchs.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-kansas-city-royals": {
+   "file": "bsb-kansas-city-royals.webp",
+   "h": 96,
+   "w": 62
+  },
+  "bsb-knoxville-smokies": {
+   "file": "bsb-knoxville-smokies.webp",
+   "h": 62,
+   "w": 96
+  },
+  "bsb-lake-country-dockhounds": {
+   "file": "bsb-lake-country-dockhounds.webp",
+   "h": 80,
+   "w": 96
+  },
+  "bsb-lake-county-captains": {
+   "file": "bsb-lake-county-captains.webp",
+   "h": 78,
+   "w": 96
+  },
+  "bsb-lake-elsinore-storm": {
+   "file": "bsb-lake-elsinore-storm.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-lake-erie-crushers": {
+   "file": "bsb-lake-erie-crushers.webp",
+   "h": 79,
+   "w": 96
+  },
+  "bsb-lakeland-flying-tigers": {
+   "file": "bsb-lakeland-flying-tigers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-lancaster-stormers": {
+   "file": "bsb-lancaster-stormers.webp",
+   "h": 74,
+   "w": 96
+  },
+  "bsb-lansing-lugnuts": {
+   "file": "bsb-lansing-lugnuts.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-las-vegas-aviators": {
+   "file": "bsb-las-vegas-aviators.webp",
+   "h": 96,
+   "w": 73
+  },
+  "bsb-lehigh-valley-ironpigs": {
+   "file": "bsb-lehigh-valley-ironpigs.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-lexington-legends": {
+   "file": "bsb-lexington-legends.webp",
+   "h": 96,
+   "w": 92
+  },
+  "bsb-lincoln-saltdogs": {
+   "file": "bsb-lincoln-saltdogs.webp",
+   "h": 96,
+   "w": 91
+  },
+  "bsb-long-island-ducks": {
+   "file": "bsb-long-island-ducks.webp",
+   "h": 75,
+   "w": 96
+  },
+  "bsb-los-angeles-angels": {
+   "file": "bsb-los-angeles-angels.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-los-angeles-dodgers": {
+   "file": "bsb-los-angeles-dodgers.webp",
+   "h": 96,
+   "w": 93
+  },
+  "bsb-louisville-bats": {
+   "file": "bsb-louisville-bats.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-malone-border-hounds": {
+   "file": "bsb-malone-border-hounds.webp",
+   "h": 93,
+   "w": 96
+  },
+  "bsb-martinez-sturgeon": {
+   "file": "bsb-martinez-sturgeon.webp",
+   "h": 86,
+   "w": 96
+  },
+  "bsb-memphis-redbirds": {
+   "file": "bsb-memphis-redbirds.webp",
+   "h": 50,
+   "w": 96
+  },
+  "bsb-miami-marlins": {
+   "file": "bsb-miami-marlins.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-midland-rockhounds": {
+   "file": "bsb-midland-rockhounds.webp",
+   "h": 86,
+   "w": 96
+  },
+  "bsb-milwaukee-brewers": {
+   "file": "bsb-milwaukee-brewers.webp",
+   "h": 54,
+   "w": 96
+  },
+  "bsb-milwaukee-milkmen": {
+   "file": "bsb-milwaukee-milkmen.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-minnesota-twins": {
+   "file": "bsb-minnesota-twins.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-mississippi-mud-monsters": {
+   "file": "bsb-mississippi-mud-monsters.webp",
+   "h": 72,
+   "w": 96
+  },
+  "bsb-missoula-paddleheads": {
+   "file": "bsb-missoula-paddleheads.webp",
+   "h": 63,
+   "w": 96
+  },
+  "bsb-montgomery-biscuits": {
+   "file": "bsb-montgomery-biscuits.webp",
+   "h": 88,
+   "w": 96
+  },
+  "bsb-myrtle-beach-pelicans": {
+   "file": "bsb-myrtle-beach-pelicans.webp",
+   "h": 84,
+   "w": 96
+  },
+  "bsb-nashville-sounds": {
+   "file": "bsb-nashville-sounds.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-new-hampshire-fisher-cats": {
+   "file": "bsb-new-hampshire-fisher-cats.webp",
+   "h": 96,
+   "w": 94
+  },
+  "bsb-new-jersey-jackals": {
+   "file": "bsb-new-jersey-jackals.webp",
+   "h": 86,
+   "w": 96
+  },
+  "bsb-new-york-boulders": {
+   "file": "bsb-new-york-boulders.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-new-york-mets": {
+   "file": "bsb-new-york-mets.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-new-york-yankees": {
+   "file": "bsb-new-york-yankees.webp",
+   "h": 96,
+   "w": 86
+  },
+  "bsb-norfolk-tides": {
+   "file": "bsb-norfolk-tides.webp",
+   "h": 84,
+   "w": 96
+  },
+  "bsb-north-county-thunderbirds": {
+   "file": "bsb-north-county-thunderbirds.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-north-platte-80s": {
+   "file": "bsb-north-platte-80s.webp",
+   "h": 60,
+   "w": 96
+  },
+  "bsb-northwest-arkansas-naturals": {
+   "file": "bsb-northwest-arkansas-naturals.webp",
+   "h": 91,
+   "w": 96
+  },
+  "bsb-oakland-ballers": {
+   "file": "bsb-oakland-ballers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-ogden-raptors": {
+   "file": "bsb-ogden-raptors.webp",
+   "h": 54,
+   "w": 96
+  },
+  "bsb-oklahoma-city-comets": {
+   "file": "bsb-oklahoma-city-comets.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-omaha-storm-chasers": {
+   "file": "bsb-omaha-storm-chasers.webp",
+   "h": 78,
+   "w": 96
+  },
+  "bsb-ottawa-titans": {
+   "file": "bsb-ottawa-titans.webp",
+   "h": 96,
+   "w": 62
+  },
+  "bsb-ozarks-springbirds": {
+   "file": "bsb-ozarks-springbirds.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-palm-beach-cardinals": {
+   "file": "bsb-palm-beach-cardinals.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-pecos-bills": {
+   "file": "bsb-pecos-bills.webp",
+   "h": 55,
+   "w": 96
+  },
+  "bsb-pensacola-blue-wahoos": {
+   "file": "bsb-pensacola-blue-wahoos.webp",
+   "h": 96,
+   "w": 80
+  },
+  "bsb-peoria-chiefs": {
+   "file": "bsb-peoria-chiefs.webp",
+   "h": 80,
+   "w": 96
+  },
+  "bsb-philadelphia-phillies": {
+   "file": "bsb-philadelphia-phillies.webp",
+   "h": 89,
+   "w": 96
+  },
+  "bsb-pittsburgh-pirates": {
+   "file": "bsb-pittsburgh-pirates.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-portland-sea-dogs": {
+   "file": "bsb-portland-sea-dogs.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-qu-bec-capitales": {
+   "file": "bsb-qu-bec-capitales.webp",
+   "h": 88,
+   "w": 96
+  },
+  "bsb-quad-cities-river-bandits": {
+   "file": "bsb-quad-cities-river-bandits.webp",
+   "h": 74,
+   "w": 96
+  },
+  "bsb-rancho-cucamonga-quakes": {
+   "file": "bsb-rancho-cucamonga-quakes.webp",
+   "h": 75,
+   "w": 96
+  },
+  "bsb-reading-fightin-phils": {
+   "file": "bsb-reading-fightin-phils.webp",
+   "h": 86,
+   "w": 96
+  },
+  "bsb-reno-aces": {
+   "file": "bsb-reno-aces.webp",
+   "h": 96,
+   "w": 95
+  },
+  "bsb-richmond-flying-squirrels": {
+   "file": "bsb-richmond-flying-squirrels.webp",
+   "h": 54,
+   "w": 96
+  },
+  "bsb-rochester-red-wings": {
+   "file": "bsb-rochester-red-wings.webp",
+   "h": 80,
+   "w": 96
+  },
+  "bsb-rocket-city-trash-pandas": {
+   "file": "bsb-rocket-city-trash-pandas.webp",
+   "h": 94,
+   "w": 96
+  },
+  "bsb-rome-emperors": {
+   "file": "bsb-rome-emperors.webp",
+   "h": 96,
+   "w": 75
+  },
+  "bsb-roswell-invaders": {
+   "file": "bsb-roswell-invaders.webp",
+   "h": 92,
+   "w": 96
+  },
+  "bsb-round-rock-express": {
+   "file": "bsb-round-rock-express.webp",
+   "h": 54,
+   "w": 96
+  },
+  "bsb-sacramento-river-cats": {
+   "file": "bsb-sacramento-river-cats.webp",
+   "h": 65,
+   "w": 96
+  },
+  "bsb-salem-ridgeyaks": {
+   "file": "bsb-salem-ridgeyaks.webp",
+   "h": 78,
+   "w": 96
+  },
+  "bsb-salt-lake-bees": {
+   "file": "bsb-salt-lake-bees.webp",
+   "h": 96,
+   "w": 69
+  },
+  "bsb-san-antonio-missions": {
+   "file": "bsb-san-antonio-missions.webp",
+   "h": 60,
+   "w": 96
+  },
+  "bsb-san-diego-padres": {
+   "file": "bsb-san-diego-padres.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-san-francisco-giants": {
+   "file": "bsb-san-francisco-giants.webp",
+   "h": 96,
+   "w": 70
+  },
+  "bsb-san-jose-giants": {
+   "file": "bsb-san-jose-giants.webp",
+   "h": 53,
+   "w": 96
+  },
+  "bsb-san-rafael-pacifics": {
+   "file": "bsb-san-rafael-pacifics.webp",
+   "h": 66,
+   "w": 96
+  },
+  "bsb-santa-fe-fuego": {
+   "file": "bsb-santa-fe-fuego.webp",
+   "h": 96,
+   "w": 79
+  },
+  "bsb-saranac-lake-surge": {
+   "file": "bsb-saranac-lake-surge.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-schaumburg-boomers": {
+   "file": "bsb-schaumburg-boomers.webp",
+   "h": 80,
+   "w": 96
+  },
+  "bsb-scranton-wilkes-barre-railriders": {
+   "file": "bsb-scranton-wilkes-barre-railriders.webp",
+   "h": 70,
+   "w": 96
+  },
+  "bsb-seattle-mariners": {
+   "file": "bsb-seattle-mariners.webp",
+   "h": 88,
+   "w": 96
+  },
+  "bsb-sioux-city-explorers": {
+   "file": "bsb-sioux-city-explorers.webp",
+   "h": 68,
+   "w": 96
+  },
+  "bsb-sioux-falls-canaries": {
+   "file": "bsb-sioux-falls-canaries.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-somerset-patriots": {
+   "file": "bsb-somerset-patriots.webp",
+   "h": 58,
+   "w": 96
+  },
+  "bsb-south-bend-cubs": {
+   "file": "bsb-south-bend-cubs.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-southern-maryland-blue-crabs": {
+   "file": "bsb-southern-maryland-blue-crabs.webp",
+   "h": 58,
+   "w": 96
+  },
+  "bsb-spokane-indians": {
+   "file": "bsb-spokane-indians.webp",
+   "h": 50,
+   "w": 96
+  },
+  "bsb-st-louis-cardinals": {
+   "file": "bsb-st-louis-cardinals.webp",
+   "h": 50,
+   "w": 96
+  },
+  "bsb-st-lucie-mets": {
+   "file": "bsb-st-lucie-mets.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-st-paul-saints": {
+   "file": "bsb-st-paul-saints.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-staten-island-ferryhawks": {
+   "file": "bsb-staten-island-ferryhawks.webp",
+   "h": 70,
+   "w": 96
+  },
+  "bsb-stockton-ports": {
+   "file": "bsb-stockton-ports.webp",
+   "h": 96,
+   "w": 84
+  },
+  "bsb-sugar-land-space-cowboys": {
+   "file": "bsb-sugar-land-space-cowboys.webp",
+   "h": 96,
+   "w": 75
+  },
+  "bsb-sussex-county-miners": {
+   "file": "bsb-sussex-county-miners.webp",
+   "h": 93,
+   "w": 96
+  },
+  "bsb-syracuse-mets": {
+   "file": "bsb-syracuse-mets.webp",
+   "h": 73,
+   "w": 96
+  },
+  "bsb-tacoma-rainiers": {
+   "file": "bsb-tacoma-rainiers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-tampa-bay-rays": {
+   "file": "bsb-tampa-bay-rays.webp",
+   "h": 96,
+   "w": 94
+  },
+  "bsb-tampa-tarpons": {
+   "file": "bsb-tampa-tarpons.webp",
+   "h": 96,
+   "w": 89
+  },
+  "bsb-texas-rangers": {
+   "file": "bsb-texas-rangers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-toledo-mud-hens": {
+   "file": "bsb-toledo-mud-hens.webp",
+   "h": 90,
+   "w": 96
+  },
+  "bsb-toronto-blue-jays": {
+   "file": "bsb-toronto-blue-jays.webp",
+   "h": 50,
+   "w": 96
+  },
+  "bsb-tri-city-dust-devils": {
+   "file": "bsb-tri-city-dust-devils.webp",
+   "h": 95,
+   "w": 96
+  },
+  "bsb-tri-city-valleycats": {
+   "file": "bsb-tri-city-valleycats.webp",
+   "h": 80,
+   "w": 96
+  },
+  "bsb-trinidad-triggers": {
+   "file": "bsb-trinidad-triggers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-trois-rivi-res-aigles": {
+   "file": "bsb-trois-rivi-res-aigles.webp",
+   "h": 80,
+   "w": 96
+  },
+  "bsb-tucson-saguaros": {
+   "file": "bsb-tucson-saguaros.webp",
+   "h": 96,
+   "w": 84
+  },
+  "bsb-tulsa-drillers": {
+   "file": "bsb-tulsa-drillers.webp",
+   "h": 96,
+   "w": 76
+  },
+  "bsb-tupper-lake-riverpigs": {
+   "file": "bsb-tupper-lake-riverpigs.webp",
+   "h": 79,
+   "w": 96
+  },
+  "bsb-vancouver-canadians": {
+   "file": "bsb-vancouver-canadians.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-visalia-rawhide": {
+   "file": "bsb-visalia-rawhide.webp",
+   "h": 49,
+   "w": 96
+  },
+  "bsb-washington-nationals": {
+   "file": "bsb-washington-nationals.webp",
+   "h": 88,
+   "w": 96
+  },
+  "bsb-washington-wild-things": {
+   "file": "bsb-washington-wild-things.webp",
+   "h": 96,
+   "w": 85
+  },
+  "bsb-west-michigan-whitecaps": {
+   "file": "bsb-west-michigan-whitecaps.webp",
+   "h": 64,
+   "w": 96
+  },
+  "bsb-wichita-turbo-tubs": {
+   "file": "bsb-wichita-turbo-tubs.webp",
+   "h": 96,
+   "w": 85
+  },
+  "bsb-wilmington-blue-rocks": {
+   "file": "bsb-wilmington-blue-rocks.webp",
+   "h": 54,
+   "w": 96
+  },
+  "bsb-windy-city-thunderbolts": {
+   "file": "bsb-windy-city-thunderbolts.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-winnipeg-goldeyes": {
+   "file": "bsb-winnipeg-goldeyes.webp",
+   "h": 96,
+   "w": 96
+  },
+  "bsb-winston-salem-dash": {
+   "file": "bsb-winston-salem-dash.webp",
+   "h": 96,
+   "w": 80
+  },
+  "bsb-wisconsin-timber-rattlers": {
+   "file": "bsb-wisconsin-timber-rattlers.webp",
+   "h": 84,
+   "w": 96
+  },
+  "bsb-worcester-red-sox": {
+   "file": "bsb-worcester-red-sox.webp",
+   "h": 80,
+   "w": 96
+  },
+  "bsb-york-revolution": {
+   "file": "bsb-york-revolution.webp",
+   "h": 58,
+   "w": 96
+  },
+  "bsb-yuba-sutter-high-wheelers": {
+   "file": "bsb-yuba-sutter-high-wheelers.webp",
+   "h": 78,
+   "w": 96
+  },
+  "fb-abilene-christian": {
+   "file": "fb-abilene-christian.webp",
+   "h": 72,
+   "w": 96
+  },
+  "fb-adams-state": {
+   "file": "fb-adams-state.webp",
+   "h": 96,
+   "w": 86
+  },
+  "fb-air-force": {
+   "file": "fb-air-force.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-akron": {
+   "file": "fb-akron.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-alabama": {
+   "file": "fb-alabama.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-alabama-aandm": {
+   "file": "fb-alabama-aandm.webp",
+   "h": 96,
+   "w": 85
+  },
+  "fb-alabama-state": {
+   "file": "fb-alabama-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-albany": {
+   "file": "fb-albany.webp",
+   "h": 68,
+   "w": 96
+  },
+  "fb-albany-firebirds": {
+   "file": "fb-albany-firebirds.webp",
+   "h": 68,
+   "w": 96
+  },
+  "fb-albany-state": {
+   "file": "fb-albany-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-albion": {
+   "file": "fb-albion.webp",
+   "h": 72,
+   "w": 96
+  },
+  "fb-alcorn-state": {
+   "file": "fb-alcorn-state.webp",
+   "h": 88,
+   "w": 96
+  },
+  "fb-allegheny": {
+   "file": "fb-allegheny.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-allen": {
+   "file": "fb-allen.webp",
+   "h": 60,
+   "w": 96
+  },
+  "fb-american-international": {
+   "file": "fb-american-international.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-amherst": {
+   "file": "fb-amherst.webp",
+   "h": 96,
+   "w": 72
+  },
+  "fb-anderson": {
+   "file": "fb-anderson.webp",
+   "h": 82,
+   "w": 96
+  },
+  "fb-angelo-state": {
+   "file": "fb-angelo-state.webp",
+   "h": 60,
+   "w": 96
+  },
+  "fb-appalachian-state": {
+   "file": "fb-appalachian-state.webp",
+   "h": 96,
+   "w": 84
+  },
+  "fb-arizona": {
+   "file": "fb-arizona.webp",
+   "h": 89,
+   "w": 96
+  },
+  "fb-arizona-cardinals": {
+   "file": "fb-arizona-cardinals.webp",
+   "h": 87,
+   "w": 96
+  },
+  "fb-arizona-rattlers": {
+   "file": "fb-arizona-rattlers.webp",
+   "h": 79,
+   "w": 96
+  },
+  "fb-arizona-state": {
+   "file": "fb-arizona-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-arkansas": {
+   "file": "fb-arkansas.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-arkansas-monticello": {
+   "file": "fb-arkansas-monticello.webp",
+   "h": 92,
+   "w": 96
+  },
+  "fb-arkansas-pine-bluff": {
+   "file": "fb-arkansas-pine-bluff.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-arkansas-state": {
+   "file": "fb-arkansas-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-arkansas-tech": {
+   "file": "fb-arkansas-tech.webp",
+   "h": 55,
+   "w": 96
+  },
+  "fb-arlington-renegades": {
+   "file": "fb-arlington-renegades.webp",
+   "h": 58,
+   "w": 96
+  },
+  "fb-army": {
+   "file": "fb-army.webp",
+   "h": 96,
+   "w": 82
+  },
+  "fb-ashland": {
+   "file": "fb-ashland.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-assumption": {
+   "file": "fb-assumption.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-atlanta-falcons": {
+   "file": "fb-atlanta-falcons.webp",
+   "h": 91,
+   "w": 96
+  },
+  "fb-auburn": {
+   "file": "fb-auburn.webp",
+   "h": 85,
+   "w": 96
+  },
+  "fb-augustana": {
+   "file": "fb-augustana.webp",
+   "h": 81,
+   "w": 96
+  },
+  "fb-augustana-il": {
+   "file": "fb-augustana-il.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-austin-peay": {
+   "file": "fb-austin-peay.webp",
+   "h": 96,
+   "w": 86
+  },
+  "fb-baldwin-wallace": {
+   "file": "fb-baldwin-wallace.webp",
+   "h": 96,
+   "w": 72
+  },
+  "fb-ball-state": {
+   "file": "fb-ball-state.webp",
+   "h": 96,
+   "w": 70
+  },
+  "fb-baltimore-ravens": {
+   "file": "fb-baltimore-ravens.webp",
+   "h": 47,
+   "w": 96
+  },
+  "fb-barton": {
+   "file": "fb-barton.webp",
+   "h": 70,
+   "w": 96
+  },
+  "fb-bay-area-panthers": {
+   "file": "fb-bay-area-panthers.webp",
+   "h": 50,
+   "w": 96
+  },
+  "fb-baylor": {
+   "file": "fb-baylor.webp",
+   "h": 96,
+   "w": 83
+  },
+  "fb-bc-lions": {
+   "file": "fb-bc-lions.webp",
+   "h": 85,
+   "w": 96
+  },
+  "fb-beaumont-renegades": {
+   "file": "fb-beaumont-renegades.webp",
+   "h": 66,
+   "w": 96
+  },
+  "fb-bemidji-state": {
+   "file": "fb-bemidji-state.webp",
+   "h": 80,
+   "w": 96
+  },
+  "fb-benedict": {
+   "file": "fb-benedict.webp",
+   "h": 96,
+   "w": 84
+  },
+  "fb-bentley": {
+   "file": "fb-bentley.webp",
+   "h": 96,
+   "w": 65
+  },
+  "fb-bethel-mn": {
+   "file": "fb-bethel-mn.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-bethune-cookman": {
+   "file": "fb-bethune-cookman.webp",
+   "h": 96,
+   "w": 92
+  },
+  "fb-billings-outlaws": {
+   "file": "fb-billings-outlaws.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-birmingham-stallions": {
+   "file": "fb-birmingham-stallions.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-black-hills-state": {
+   "file": "fb-black-hills-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-bloomsburg": {
+   "file": "fb-bloomsburg.webp",
+   "h": 47,
+   "w": 96
+  },
+  "fb-bluefield-state": {
+   "file": "fb-bluefield-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-boise-state": {
+   "file": "fb-boise-state.webp",
+   "h": 80,
+   "w": 96
+  },
+  "fb-boston-college": {
+   "file": "fb-boston-college.webp",
+   "h": 87,
+   "w": 96
+  },
+  "fb-bowie-state": {
+   "file": "fb-bowie-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-bowling-green": {
+   "file": "fb-bowling-green.webp",
+   "h": 89,
+   "w": 96
+  },
+  "fb-brown": {
+   "file": "fb-brown.webp",
+   "h": 96,
+   "w": 78
+  },
+  "fb-bryant": {
+   "file": "fb-bryant.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-bucknell": {
+   "file": "fb-bucknell.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-buffalo": {
+   "file": "fb-buffalo.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-buffalo-bills": {
+   "file": "fb-buffalo-bills.webp",
+   "h": 64,
+   "w": 96
+  },
+  "fb-buffalo-destroyers": {
+   "file": "fb-buffalo-destroyers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-butler": {
+   "file": "fb-butler.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-byu": {
+   "file": "fb-byu.webp",
+   "h": 63,
+   "w": 96
+  },
+  "fb-cal-poly": {
+   "file": "fb-cal-poly.webp",
+   "h": 94,
+   "w": 96
+  },
+  "fb-calgary-stampeders": {
+   "file": "fb-calgary-stampeders.webp",
+   "h": 62,
+   "w": 96
+  },
+  "fb-california": {
+   "file": "fb-california.webp",
+   "h": 76,
+   "w": 96
+  },
+  "fb-california-of-pennsylvania": {
+   "file": "fb-california-of-pennsylvania.webp",
+   "h": 79,
+   "w": 96
+  },
+  "fb-campbell": {
+   "file": "fb-campbell.webp",
+   "h": 55,
+   "w": 96
+  },
+  "fb-carnegie-mellon": {
+   "file": "fb-carnegie-mellon.webp",
+   "h": 96,
+   "w": 81
+  },
+  "fb-carolina-panthers": {
+   "file": "fb-carolina-panthers.webp",
+   "h": 52,
+   "w": 96
+  },
+  "fb-carson-newman": {
+   "file": "fb-carson-newman.webp",
+   "h": 68,
+   "w": 96
+  },
+  "fb-catawba": {
+   "file": "fb-catawba.webp",
+   "h": 96,
+   "w": 89
+  },
+  "fb-central-arkansas": {
+   "file": "fb-central-arkansas.webp",
+   "h": 87,
+   "w": 96
+  },
+  "fb-central-connecticut": {
+   "file": "fb-central-connecticut.webp",
+   "h": 87,
+   "w": 96
+  },
+  "fb-central-ia": {
+   "file": "fb-central-ia.webp",
+   "h": 89,
+   "w": 96
+  },
+  "fb-central-michigan": {
+   "file": "fb-central-michigan.webp",
+   "h": 68,
+   "w": 96
+  },
+  "fb-central-missouri": {
+   "file": "fb-central-missouri.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-central-state-marauders": {
+   "file": "fb-central-state-marauders.webp",
+   "h": 96,
+   "w": 68
+  },
+  "fb-central-washington": {
+   "file": "fb-central-washington.webp",
+   "h": 89,
+   "w": 96
+  },
+  "fb-centre": {
+   "file": "fb-centre.webp",
+   "h": 66,
+   "w": 96
+  },
+  "fb-chadron-state": {
+   "file": "fb-chadron-state.webp",
+   "h": 63,
+   "w": 96
+  },
+  "fb-charleston": {
+   "file": "fb-charleston.webp",
+   "h": 96,
+   "w": 83
+  },
+  "fb-charleston-southern": {
+   "file": "fb-charleston-southern.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-charlotte": {
+   "file": "fb-charlotte.webp",
+   "h": 96,
+   "w": 76
+  },
+  "fb-chattanooga": {
+   "file": "fb-chattanooga.webp",
+   "h": 85,
+   "w": 96
+  },
+  "fb-cheyney": {
+   "file": "fb-cheyney.webp",
+   "h": 51,
+   "w": 96
+  },
+  "fb-chicago": {
+   "file": "fb-chicago.webp",
+   "h": 55,
+   "w": 96
+  },
+  "fb-chicago-bears": {
+   "file": "fb-chicago-bears.webp",
+   "h": 95,
+   "w": 96
+  },
+  "fb-chowan": {
+   "file": "fb-chowan.webp",
+   "h": 66,
+   "w": 96
+  },
+  "fb-cincinnati": {
+   "file": "fb-cincinnati.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-cincinnati-bengals": {
+   "file": "fb-cincinnati-bengals.webp",
+   "h": 70,
+   "w": 96
+  },
+  "fb-clarion": {
+   "file": "fb-clarion.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-clark-atlanta": {
+   "file": "fb-clark-atlanta.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-clemson": {
+   "file": "fb-clemson.webp",
+   "h": 92,
+   "w": 96
+  },
+  "fb-cleveland-browns": {
+   "file": "fb-cleveland-browns.webp",
+   "h": 73,
+   "w": 96
+  },
+  "fb-coastal-carolina": {
+   "file": "fb-coastal-carolina.webp",
+   "h": 96,
+   "w": 86
+  },
+  "fb-colgate": {
+   "file": "fb-colgate.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-colorado": {
+   "file": "fb-colorado.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-colorado-mesa": {
+   "file": "fb-colorado-mesa.webp",
+   "h": 60,
+   "w": 96
+  },
+  "fb-colorado-school-of-mines": {
+   "file": "fb-colorado-school-of-mines.webp",
+   "h": 91,
+   "w": 96
+  },
+  "fb-colorado-spartans": {
+   "file": "fb-colorado-spartans.webp",
+   "h": 96,
+   "w": 87
+  },
+  "fb-colorado-state": {
+   "file": "fb-colorado-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-columbia": {
+   "file": "fb-columbia.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-columbus-lions": {
+   "file": "fb-columbus-lions.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-concord-university": {
+   "file": "fb-concord-university.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-concordia-st-paul": {
+   "file": "fb-concordia-st-paul.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-cornell": {
+   "file": "fb-cornell.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-corpus-christi-tritons": {
+   "file": "fb-corpus-christi-tritons.webp",
+   "h": 90,
+   "w": 96
+  },
+  "fb-cortland": {
+   "file": "fb-cortland.webp",
+   "h": 95,
+   "w": 96
+  },
+  "fb-csu-pueblo": {
+   "file": "fb-csu-pueblo.webp",
+   "h": 85,
+   "w": 96
+  },
+  "fb-dakota-bucks": {
+   "file": "fb-dakota-bucks.webp",
+   "h": 78,
+   "w": 96
+  },
+  "fb-dallas-cowboys": {
+   "file": "fb-dallas-cowboys.webp",
+   "h": 91,
+   "w": 96
+  },
+  "fb-dartmouth": {
+   "file": "fb-dartmouth.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-davenport": {
+   "file": "fb-davenport.webp",
+   "h": 76,
+   "w": 96
+  },
+  "fb-davidson": {
+   "file": "fb-davidson.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-dayton": {
+   "file": "fb-dayton.webp",
+   "h": 61,
+   "w": 96
+  },
+  "fb-dc-defenders": {
+   "file": "fb-dc-defenders.webp",
+   "h": 49,
+   "w": 96
+  },
+  "fb-delaware": {
+   "file": "fb-delaware.webp",
+   "h": 64,
+   "w": 96
+  },
+  "fb-delaware-state": {
+   "file": "fb-delaware-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-delaware-valley": {
+   "file": "fb-delaware-valley.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-delta-state": {
+   "file": "fb-delta-state.webp",
+   "h": 75,
+   "w": 96
+  },
+  "fb-denver-broncos": {
+   "file": "fb-denver-broncos.webp",
+   "h": 56,
+   "w": 96
+  },
+  "fb-depauw": {
+   "file": "fb-depauw.webp",
+   "h": 83,
+   "w": 96
+  },
+  "fb-detroit-lions": {
+   "file": "fb-detroit-lions.webp",
+   "h": 74,
+   "w": 96
+  },
+  "fb-drake": {
+   "file": "fb-drake.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-duke": {
+   "file": "fb-duke.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-duke-city-gladiators": {
+   "file": "fb-duke-city-gladiators.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-duquesne": {
+   "file": "fb-duquesne.webp",
+   "h": 96,
+   "w": 86
+  },
+  "fb-east-carolina": {
+   "file": "fb-east-carolina.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-east-central": {
+   "file": "fb-east-central.webp",
+   "h": 68,
+   "w": 96
+  },
+  "fb-east-stroudsburg": {
+   "file": "fb-east-stroudsburg.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-east-tennessee-state": {
+   "file": "fb-east-tennessee-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-eastern-illinois": {
+   "file": "fb-eastern-illinois.webp",
+   "h": 82,
+   "w": 96
+  },
+  "fb-eastern-kentucky": {
+   "file": "fb-eastern-kentucky.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-eastern-michigan": {
+   "file": "fb-eastern-michigan.webp",
+   "h": 96,
+   "w": 84
+  },
+  "fb-eastern-new-mexico": {
+   "file": "fb-eastern-new-mexico.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-eastern-washington": {
+   "file": "fb-eastern-washington.webp",
+   "h": 90,
+   "w": 96
+  },
+  "fb-edinboro": {
+   "file": "fb-edinboro.webp",
+   "h": 96,
+   "w": 86
+  },
+  "fb-edmonton-elks": {
+   "file": "fb-edmonton-elks.webp",
+   "h": 96,
+   "w": 63
+  },
+  "fb-edward-waters": {
+   "file": "fb-edward-waters.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-elizabeth-city-state": {
+   "file": "fb-elizabeth-city-state.webp",
+   "h": 96,
+   "w": 71
+  },
+  "fb-elon": {
+   "file": "fb-elon.webp",
+   "h": 75,
+   "w": 96
+  },
+  "fb-emory-and-henry": {
+   "file": "fb-emory-and-henry.webp",
+   "h": 96,
+   "w": 88
+  },
+  "fb-emporia-state": {
+   "file": "fb-emporia-state.webp",
+   "h": 69,
+   "w": 96
+  },
+  "fb-erskine": {
+   "file": "fb-erskine.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-fairmont-state": {
+   "file": "fb-fairmont-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-fayetteville-state": {
+   "file": "fb-fayetteville-state.webp",
+   "h": 90,
+   "w": 96
+  },
+  "fb-ferris-state": {
+   "file": "fb-ferris-state.webp",
+   "h": 96,
+   "w": 69
+  },
+  "fb-ferrum": {
+   "file": "fb-ferrum.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-findley": {
+   "file": "fb-findley.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-fishers-freight": {
+   "file": "fb-fishers-freight.webp",
+   "h": 73,
+   "w": 96
+  },
+  "fb-fiu": {
+   "file": "fb-fiu.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-florida": {
+   "file": "fb-florida.webp",
+   "h": 72,
+   "w": 96
+  },
+  "fb-florida-aandm": {
+   "file": "fb-florida-aandm.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-florida-atlantic": {
+   "file": "fb-florida-atlantic.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-florida-state": {
+   "file": "fb-florida-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-fordham": {
+   "file": "fb-fordham.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-fort-hays": {
+   "file": "fb-fort-hays.webp",
+   "h": 95,
+   "w": 96
+  },
+  "fb-fort-lewis": {
+   "file": "fb-fort-lewis.webp",
+   "h": 80,
+   "w": 96
+  },
+  "fb-fort-valley-state": {
+   "file": "fb-fort-valley-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-franklin-pierce": {
+   "file": "fb-franklin-pierce.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-fresno-state": {
+   "file": "fb-fresno-state.webp",
+   "h": 69,
+   "w": 96
+  },
+  "fb-frisco-fighters": {
+   "file": "fb-frisco-fighters.webp",
+   "h": 66,
+   "w": 96
+  },
+  "fb-furman": {
+   "file": "fb-furman.webp",
+   "h": 94,
+   "w": 96
+  },
+  "fb-gannon": {
+   "file": "fb-gannon.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-gardner-webb": {
+   "file": "fb-gardner-webb.webp",
+   "h": 88,
+   "w": 96
+  },
+  "fb-georgetown": {
+   "file": "fb-georgetown.webp",
+   "h": 64,
+   "w": 96
+  },
+  "fb-georgia": {
+   "file": "fb-georgia.webp",
+   "h": 63,
+   "w": 96
+  },
+  "fb-georgia-southern": {
+   "file": "fb-georgia-southern.webp",
+   "h": 57,
+   "w": 96
+  },
+  "fb-georgia-state": {
+   "file": "fb-georgia-state.webp",
+   "h": 79,
+   "w": 96
+  },
+  "fb-georgia-tech": {
+   "file": "fb-georgia-tech.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-glenville-state": {
+   "file": "fb-glenville-state.webp",
+   "h": 96,
+   "w": 91
+  },
+  "fb-grambling-state": {
+   "file": "fb-grambling-state.webp",
+   "h": 61,
+   "w": 96
+  },
+  "fb-grand-valley-state": {
+   "file": "fb-grand-valley-state.webp",
+   "h": 73,
+   "w": 96
+  },
+  "fb-green-bay-blizzard": {
+   "file": "fb-green-bay-blizzard.webp",
+   "h": 92,
+   "w": 96
+  },
+  "fb-green-bay-packers": {
+   "file": "fb-green-bay-packers.webp",
+   "h": 68,
+   "w": 96
+  },
+  "fb-grove-city": {
+   "file": "fb-grove-city.webp",
+   "h": 96,
+   "w": 73
+  },
+  "fb-hamilton-tiger-cats": {
+   "file": "fb-hamilton-tiger-cats.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-hampden-sydney": {
+   "file": "fb-hampden-sydney.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-hampton": {
+   "file": "fb-hampton.webp",
+   "h": 70,
+   "w": 96
+  },
+  "fb-hardin-simmons": {
+   "file": "fb-hardin-simmons.webp",
+   "h": 67,
+   "w": 96
+  },
+  "fb-harding": {
+   "file": "fb-harding.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-harvard": {
+   "file": "fb-harvard.webp",
+   "h": 96,
+   "w": 79
+  },
+  "fb-hawaii": {
+   "file": "fb-hawaii.webp",
+   "h": 72,
+   "w": 96
+  },
+  "fb-henderson-state": {
+   "file": "fb-henderson-state.webp",
+   "h": 55,
+   "w": 96
+  },
+  "fb-hillsdale": {
+   "file": "fb-hillsdale.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-holy-cross": {
+   "file": "fb-holy-cross.webp",
+   "h": 96,
+   "w": 82
+  },
+  "fb-houston": {
+   "file": "fb-houston.webp",
+   "h": 91,
+   "w": 96
+  },
+  "fb-houston-christian": {
+   "file": "fb-houston-christian.webp",
+   "h": 96,
+   "w": 93
+  },
+  "fb-houston-roughnecks": {
+   "file": "fb-houston-roughnecks.webp",
+   "h": 84,
+   "w": 96
+  },
+  "fb-houston-texans": {
+   "file": "fb-houston-texans.webp",
+   "h": 87,
+   "w": 96
+  },
+  "fb-howard": {
+   "file": "fb-howard.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-idaho": {
+   "file": "fb-idaho.webp",
+   "h": 96,
+   "w": 86
+  },
+  "fb-idaho-horsemen": {
+   "file": "fb-idaho-horsemen.webp",
+   "h": 85,
+   "w": 96
+  },
+  "fb-idaho-state": {
+   "file": "fb-idaho-state.webp",
+   "h": 93,
+   "w": 96
+  },
+  "fb-illinois": {
+   "file": "fb-illinois.webp",
+   "h": 96,
+   "w": 67
+  },
+  "fb-illinois-state": {
+   "file": "fb-illinois-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-incarnate-word": {
+   "file": "fb-incarnate-word.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-indiana": {
+   "file": "fb-indiana.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-indiana-of-pennsylvania-iup": {
+   "file": "fb-indiana-of-pennsylvania-iup.webp",
+   "h": 96,
+   "w": 89
+  },
+  "fb-indiana-state": {
+   "file": "fb-indiana-state.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-indianapolis": {
+   "file": "fb-indianapolis.webp",
+   "h": 77,
+   "w": 96
+  },
+  "fb-indianapolis-colts": {
+   "file": "fb-indianapolis-colts.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-iowa": {
+   "file": "fb-iowa.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-iowa-barnstormers": {
+   "file": "fb-iowa-barnstormers.webp",
+   "h": 57,
+   "w": 96
+  },
+  "fb-iowa-state": {
+   "file": "fb-iowa-state.webp",
+   "h": 66,
+   "w": 96
+  },
+  "fb-ithaca": {
+   "file": "fb-ithaca.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-jackson-state": {
+   "file": "fb-jackson-state.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-jacksonville-jaguars": {
+   "file": "fb-jacksonville-jaguars.webp",
+   "h": 72,
+   "w": 96
+  },
+  "fb-jacksonville-sharks": {
+   "file": "fb-jacksonville-sharks.webp",
+   "h": 73,
+   "w": 96
+  },
+  "fb-jacksonville-state": {
+   "file": "fb-jacksonville-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-james-madison": {
+   "file": "fb-james-madison.webp",
+   "h": 91,
+   "w": 96
+  },
+  "fb-johns-hopkins": {
+   "file": "fb-johns-hopkins.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-johnson-c-smith": {
+   "file": "fb-johnson-c-smith.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-kansas": {
+   "file": "fb-kansas.webp",
+   "h": 85,
+   "w": 96
+  },
+  "fb-kansas-city-chiefs": {
+   "file": "fb-kansas-city-chiefs.webp",
+   "h": 64,
+   "w": 96
+  },
+  "fb-kansas-state": {
+   "file": "fb-kansas-state.webp",
+   "h": 71,
+   "w": 96
+  },
+  "fb-kennesaw-state": {
+   "file": "fb-kennesaw-state.webp",
+   "h": 90,
+   "w": 96
+  },
+  "fb-kent-state": {
+   "file": "fb-kent-state.webp",
+   "h": 63,
+   "w": 96
+  },
+  "fb-kentucky": {
+   "file": "fb-kentucky.webp",
+   "h": 79,
+   "w": 96
+  },
+  "fb-kentucky-state": {
+   "file": "fb-kentucky-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-kentucky-wesleyan": {
+   "file": "fb-kentucky-wesleyan.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-kutztown": {
+   "file": "fb-kutztown.webp",
+   "h": 86,
+   "w": 96
+  },
+  "fb-lafayette": {
+   "file": "fb-lafayette.webp",
+   "h": 96,
+   "w": 81
+  },
+  "fb-lake-erie": {
+   "file": "fb-lake-erie.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-lamar": {
+   "file": "fb-lamar.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-lane-dragons": {
+   "file": "fb-lane-dragons.webp",
+   "h": 75,
+   "w": 96
+  },
+  "fb-las-vegas-raiders": {
+   "file": "fb-las-vegas-raiders.webp",
+   "h": 96,
+   "w": 90
+  },
+  "fb-lehigh": {
+   "file": "fb-lehigh.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-lenoir-rhyne": {
+   "file": "fb-lenoir-rhyne.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-liberty": {
+   "file": "fb-liberty.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-lincoln-mo": {
+   "file": "fb-lincoln-mo.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-lincoln-pa": {
+   "file": "fb-lincoln-pa.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-lindenwood": {
+   "file": "fb-lindenwood.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-linfield": {
+   "file": "fb-linfield.webp",
+   "h": 96,
+   "w": 92
+  },
+  "fb-liu": {
+   "file": "fb-liu.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-livingstone": {
+   "file": "fb-livingstone.webp",
+   "h": 89,
+   "w": 96
+  },
+  "fb-lock-haven": {
+   "file": "fb-lock-haven.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-los-angeles-chargers": {
+   "file": "fb-los-angeles-chargers.webp",
+   "h": 42,
+   "w": 96
+  },
+  "fb-los-angeles-rams": {
+   "file": "fb-los-angeles-rams.webp",
+   "h": 69,
+   "w": 96
+  },
+  "fb-louisiana": {
+   "file": "fb-louisiana.webp",
+   "h": 47,
+   "w": 96
+  },
+  "fb-louisiana-monroe": {
+   "file": "fb-louisiana-monroe.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-louisiana-tech": {
+   "file": "fb-louisiana-tech.webp",
+   "h": 56,
+   "w": 96
+  },
+  "fb-louisville": {
+   "file": "fb-louisville.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-lsu": {
+   "file": "fb-lsu.webp",
+   "h": 94,
+   "w": 96
+  },
+  "fb-lycoming": {
+   "file": "fb-lycoming.webp",
+   "h": 58,
+   "w": 96
+  },
+  "fb-maine": {
+   "file": "fb-maine.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-marist": {
+   "file": "fb-marist.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-mars-hill": {
+   "file": "fb-mars-hill.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-marshall": {
+   "file": "fb-marshall.webp",
+   "h": 64,
+   "w": 96
+  },
+  "fb-mary-hardin-baylor": {
+   "file": "fb-mary-hardin-baylor.webp",
+   "h": 90,
+   "w": 96
+  },
+  "fb-mary-marauders": {
+   "file": "fb-mary-marauders.webp",
+   "h": 96,
+   "w": 86
+  },
+  "fb-maryland": {
+   "file": "fb-maryland.webp",
+   "h": 96,
+   "w": 88
+  },
+  "fb-massachusetts-pirates": {
+   "file": "fb-massachusetts-pirates.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-mckendree": {
+   "file": "fb-mckendree.webp",
+   "h": 44,
+   "w": 96
+  },
+  "fb-mcneese": {
+   "file": "fb-mcneese.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-memphis": {
+   "file": "fb-memphis.webp",
+   "h": 59,
+   "w": 96
+  },
+  "fb-memphis-showboats": {
+   "file": "fb-memphis-showboats.webp",
+   "h": 94,
+   "w": 96
+  },
+  "fb-mercer": {
+   "file": "fb-mercer.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-mercyhurst-lakers": {
+   "file": "fb-mercyhurst-lakers.webp",
+   "h": 90,
+   "w": 96
+  },
+  "fb-merrimack": {
+   "file": "fb-merrimack.webp",
+   "h": 75,
+   "w": 96
+  },
+  "fb-miami-dolphins": {
+   "file": "fb-miami-dolphins.webp",
+   "h": 76,
+   "w": 96
+  },
+  "fb-miami-fl": {
+   "file": "fb-miami-fl.webp",
+   "h": 59,
+   "w": 96
+  },
+  "fb-miami-oh": {
+   "file": "fb-miami-oh.webp",
+   "h": 73,
+   "w": 96
+  },
+  "fb-michigan": {
+   "file": "fb-michigan.webp",
+   "h": 69,
+   "w": 96
+  },
+  "fb-michigan-panthers": {
+   "file": "fb-michigan-panthers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-michigan-state": {
+   "file": "fb-michigan-state.webp",
+   "h": 96,
+   "w": 83
+  },
+  "fb-michigan-technological": {
+   "file": "fb-michigan-technological.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-middle-tennessee": {
+   "file": "fb-middle-tennessee.webp",
+   "h": 61,
+   "w": 96
+  },
+  "fb-midwestern-state": {
+   "file": "fb-midwestern-state.webp",
+   "h": 59,
+   "w": 96
+  },
+  "fb-miles-golden-bears": {
+   "file": "fb-miles-golden-bears.webp",
+   "h": 77,
+   "w": 96
+  },
+  "fb-millersville": {
+   "file": "fb-millersville.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-minnesota": {
+   "file": "fb-minnesota.webp",
+   "h": 57,
+   "w": 96
+  },
+  "fb-minnesota-duluth": {
+   "file": "fb-minnesota-duluth.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-minnesota-state": {
+   "file": "fb-minnesota-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-minnesota-state-mankato": {
+   "file": "fb-minnesota-state-mankato.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-minnesota-vikings": {
+   "file": "fb-minnesota-vikings.webp",
+   "h": 96,
+   "w": 78
+  },
+  "fb-mississippi-state": {
+   "file": "fb-mississippi-state.webp",
+   "h": 59,
+   "w": 96
+  },
+  "fb-mississippi-valley-state": {
+   "file": "fb-mississippi-valley-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-missouri": {
+   "file": "fb-missouri.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-missouri-science-and-tech": {
+   "file": "fb-missouri-science-and-tech.webp",
+   "h": 82,
+   "w": 96
+  },
+  "fb-missouri-southern": {
+   "file": "fb-missouri-southern.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-missouri-state": {
+   "file": "fb-missouri-state.webp",
+   "h": 84,
+   "w": 96
+  },
+  "fb-missouri-western-state": {
+   "file": "fb-missouri-western-state.webp",
+   "h": 87,
+   "w": 96
+  },
+  "fb-monmouth": {
+   "file": "fb-monmouth.webp",
+   "h": 74,
+   "w": 96
+  },
+  "fb-montana": {
+   "file": "fb-montana.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-montana-state": {
+   "file": "fb-montana-state.webp",
+   "h": 72,
+   "w": 96
+  },
+  "fb-montreal-alouettes": {
+   "file": "fb-montreal-alouettes.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-morehead-state": {
+   "file": "fb-morehead-state.webp",
+   "h": 95,
+   "w": 96
+  },
+  "fb-morehouse": {
+   "file": "fb-morehouse.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-morgan-state": {
+   "file": "fb-morgan-state.webp",
+   "h": 65,
+   "w": 96
+  },
+  "fb-mount-union": {
+   "file": "fb-mount-union.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-muhlenberg": {
+   "file": "fb-muhlenberg.webp",
+   "h": 73,
+   "w": 96
+  },
+  "fb-murray-state": {
+   "file": "fb-murray-state.webp",
+   "h": 96,
+   "w": 91
+  },
+  "fb-nashville-kats": {
+   "file": "fb-nashville-kats.webp",
+   "h": 83,
+   "w": 96
+  },
+  "fb-navy": {
+   "file": "fb-navy.webp",
+   "h": 96,
+   "w": 78
+  },
+  "fb-nc-state": {
+   "file": "fb-nc-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-nebraska": {
+   "file": "fb-nebraska.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-nebraska-kearney": {
+   "file": "fb-nebraska-kearney.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-nevada": {
+   "file": "fb-nevada.webp",
+   "h": 60,
+   "w": 96
+  },
+  "fb-new-england-patriots": {
+   "file": "fb-new-england-patriots.webp",
+   "h": 47,
+   "w": 96
+  },
+  "fb-new-hampshire": {
+   "file": "fb-new-hampshire.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-new-haven": {
+   "file": "fb-new-haven.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-new-mexico": {
+   "file": "fb-new-mexico.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-new-mexico-highlands": {
+   "file": "fb-new-mexico-highlands.webp",
+   "h": 95,
+   "w": 96
+  },
+  "fb-new-mexico-state": {
+   "file": "fb-new-mexico-state.webp",
+   "h": 80,
+   "w": 96
+  },
+  "fb-new-orleans-saints": {
+   "file": "fb-new-orleans-saints.webp",
+   "h": 96,
+   "w": 79
+  },
+  "fb-new-york-giants": {
+   "file": "fb-new-york-giants.webp",
+   "h": 80,
+   "w": 96
+  },
+  "fb-new-york-jets": {
+   "file": "fb-new-york-jets.webp",
+   "h": 57,
+   "w": 96
+  },
+  "fb-newberry": {
+   "file": "fb-newberry.webp",
+   "h": 77,
+   "w": 96
+  },
+  "fb-nicholls": {
+   "file": "fb-nicholls.webp",
+   "h": 50,
+   "w": 96
+  },
+  "fb-norfolk-state": {
+   "file": "fb-norfolk-state.webp",
+   "h": 96,
+   "w": 85
+  },
+  "fb-north-alabama": {
+   "file": "fb-north-alabama.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-north-carolina": {
+   "file": "fb-north-carolina.webp",
+   "h": 61,
+   "w": 96
+  },
+  "fb-north-carolina-aandt": {
+   "file": "fb-north-carolina-aandt.webp",
+   "h": 96,
+   "w": 79
+  },
+  "fb-north-carolina-central": {
+   "file": "fb-north-carolina-central.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-north-central-il": {
+   "file": "fb-north-central-il.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-north-dakota": {
+   "file": "fb-north-dakota.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-north-dakota-state": {
+   "file": "fb-north-dakota-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-north-greenville": {
+   "file": "fb-north-greenville.webp",
+   "h": 90,
+   "w": 96
+  },
+  "fb-north-texas": {
+   "file": "fb-north-texas.webp",
+   "h": 96,
+   "w": 86
+  },
+  "fb-northeastern-state": {
+   "file": "fb-northeastern-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-northern-arizona": {
+   "file": "fb-northern-arizona.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-northern-arizona-wranglers": {
+   "file": "fb-northern-arizona-wranglers.webp",
+   "h": 96,
+   "w": 78
+  },
+  "fb-northern-colorado": {
+   "file": "fb-northern-colorado.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-northern-illinois": {
+   "file": "fb-northern-illinois.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-northern-iowa": {
+   "file": "fb-northern-iowa.webp",
+   "h": 66,
+   "w": 96
+  },
+  "fb-northern-michigan": {
+   "file": "fb-northern-michigan.webp",
+   "h": 74,
+   "w": 96
+  },
+  "fb-northern-state": {
+   "file": "fb-northern-state.webp",
+   "h": 96,
+   "w": 81
+  },
+  "fb-northwest-missouri-state": {
+   "file": "fb-northwest-missouri-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-northwestern": {
+   "file": "fb-northwestern.webp",
+   "h": 72,
+   "w": 96
+  },
+  "fb-northwestern-oklahoma-state": {
+   "file": "fb-northwestern-oklahoma-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-northwestern-state": {
+   "file": "fb-northwestern-state.webp",
+   "h": 96,
+   "w": 54
+  },
+  "fb-northwood": {
+   "file": "fb-northwood.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-notre-dame": {
+   "file": "fb-notre-dame.webp",
+   "h": 87,
+   "w": 96
+  },
+  "fb-ohio": {
+   "file": "fb-ohio.webp",
+   "h": 65,
+   "w": 96
+  },
+  "fb-ohio-dominican": {
+   "file": "fb-ohio-dominican.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-ohio-state": {
+   "file": "fb-ohio-state.webp",
+   "h": 95,
+   "w": 96
+  },
+  "fb-oklahoma": {
+   "file": "fb-oklahoma.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-oklahoma-baptist": {
+   "file": "fb-oklahoma-baptist.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-oklahoma-state": {
+   "file": "fb-oklahoma-state.webp",
+   "h": 50,
+   "w": 96
+  },
+  "fb-old-dominion": {
+   "file": "fb-old-dominion.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-ole-miss": {
+   "file": "fb-ole-miss.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-omaha-beef": {
+   "file": "fb-omaha-beef.webp",
+   "h": 76,
+   "w": 96
+  },
+  "fb-oregon": {
+   "file": "fb-oregon.webp",
+   "h": 79,
+   "w": 96
+  },
+  "fb-oregon-lightning": {
+   "file": "fb-oregon-lightning.webp",
+   "h": 83,
+   "w": 96
+  },
+  "fb-oregon-state": {
+   "file": "fb-oregon-state.webp",
+   "h": 55,
+   "w": 96
+  },
+  "fb-ottawa-redblacks": {
+   "file": "fb-ottawa-redblacks.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-ouachita-baptist": {
+   "file": "fb-ouachita-baptist.webp",
+   "h": 49,
+   "w": 96
+  },
+  "fb-pace": {
+   "file": "fb-pace.webp",
+   "h": 71,
+   "w": 96
+  },
+  "fb-pacific-lutheran": {
+   "file": "fb-pacific-lutheran.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-penn": {
+   "file": "fb-penn.webp",
+   "h": 96,
+   "w": 79
+  },
+  "fb-penn-state": {
+   "file": "fb-penn-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-philadelphia-eagles": {
+   "file": "fb-philadelphia-eagles.webp",
+   "h": 66,
+   "w": 96
+  },
+  "fb-pittsburg-state": {
+   "file": "fb-pittsburg-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-pittsburgh": {
+   "file": "fb-pittsburgh.webp",
+   "h": 55,
+   "w": 96
+  },
+  "fb-pittsburgh-steelers": {
+   "file": "fb-pittsburgh-steelers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-portland-state": {
+   "file": "fb-portland-state.webp",
+   "h": 89,
+   "w": 96
+  },
+  "fb-post-eagles": {
+   "file": "fb-post-eagles.webp",
+   "h": 81,
+   "w": 96
+  },
+  "fb-prairie-view-aandm": {
+   "file": "fb-prairie-view-aandm.webp",
+   "h": 93,
+   "w": 96
+  },
+  "fb-presbyterian": {
+   "file": "fb-presbyterian.webp",
+   "h": 92,
+   "w": 96
+  },
+  "fb-princeton": {
+   "file": "fb-princeton.webp",
+   "h": 96,
+   "w": 83
+  },
+  "fb-purdue": {
+   "file": "fb-purdue.webp",
+   "h": 51,
+   "w": 96
+  },
+  "fb-quad-city-steamwheelers": {
+   "file": "fb-quad-city-steamwheelers.webp",
+   "h": 46,
+   "w": 96
+  },
+  "fb-quincy": {
+   "file": "fb-quincy.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-rhode-island": {
+   "file": "fb-rhode-island.webp",
+   "h": 96,
+   "w": 89
+  },
+  "fb-rice": {
+   "file": "fb-rice.webp",
+   "h": 96,
+   "w": 80
+  },
+  "fb-richmond": {
+   "file": "fb-richmond.webp",
+   "h": 96,
+   "w": 70
+  },
+  "fb-robert-morris": {
+   "file": "fb-robert-morris.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-roosevelt": {
+   "file": "fb-roosevelt.webp",
+   "h": 96,
+   "w": 69
+  },
+  "fb-rowan": {
+   "file": "fb-rowan.webp",
+   "h": 65,
+   "w": 96
+  },
+  "fb-rutgers": {
+   "file": "fb-rutgers.webp",
+   "h": 85,
+   "w": 96
+  },
+  "fb-sacramento-state": {
+   "file": "fb-sacramento-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-sacred-heart": {
+   "file": "fb-sacred-heart.webp",
+   "h": 96,
+   "w": 93
+  },
+  "fb-saginaw-valley-state": {
+   "file": "fb-saginaw-valley-state.webp",
+   "h": 88,
+   "w": 96
+  },
+  "fb-saint-anselm": {
+   "file": "fb-saint-anselm.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-saint-francis-pa": {
+   "file": "fb-saint-francis-pa.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-saint-john-s-mn": {
+   "file": "fb-saint-john-s-mn.webp",
+   "h": 47,
+   "w": 96
+  },
+  "fb-salina-liberty": {
+   "file": "fb-salina-liberty.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-salisbury": {
+   "file": "fb-salisbury.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-sam-houston": {
+   "file": "fb-sam-houston.webp",
+   "h": 79,
+   "w": 96
+  },
+  "fb-samford": {
+   "file": "fb-samford.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-san-antonio-brahmas": {
+   "file": "fb-san-antonio-brahmas.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-san-antonio-gunslingers": {
+   "file": "fb-san-antonio-gunslingers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-san-diego": {
+   "file": "fb-san-diego.webp",
+   "h": 92,
+   "w": 96
+  },
+  "fb-san-diego-state": {
+   "file": "fb-san-diego-state.webp",
+   "h": 67,
+   "w": 96
+  },
+  "fb-san-diego-strike-force": {
+   "file": "fb-san-diego-strike-force.webp",
+   "h": 96,
+   "w": 88
+  },
+  "fb-san-francisco-49ers": {
+   "file": "fb-san-francisco-49ers.webp",
+   "h": 57,
+   "w": 96
+  },
+  "fb-san-jose-state": {
+   "file": "fb-san-jose-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-saskatchewan-roughriders": {
+   "file": "fb-saskatchewan-roughriders.webp",
+   "h": 50,
+   "w": 96
+  },
+  "fb-savannah-state": {
+   "file": "fb-savannah-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-seattle-seahawks": {
+   "file": "fb-seattle-seahawks.webp",
+   "h": 42,
+   "w": 96
+  },
+  "fb-seton-hill": {
+   "file": "fb-seton-hill.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-sewanee": {
+   "file": "fb-sewanee.webp",
+   "h": 96,
+   "w": 87
+  },
+  "fb-shaw": {
+   "file": "fb-shaw.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-shepherd": {
+   "file": "fb-shepherd.webp",
+   "h": 77,
+   "w": 96
+  },
+  "fb-shippensburg": {
+   "file": "fb-shippensburg.webp",
+   "h": 72,
+   "w": 96
+  },
+  "fb-shorter": {
+   "file": "fb-shorter.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-shreveport-rouxgaroux": {
+   "file": "fb-shreveport-rouxgaroux.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-sioux-city-bandits": {
+   "file": "fb-sioux-city-bandits.webp",
+   "h": 87,
+   "w": 96
+  },
+  "fb-sioux-falls": {
+   "file": "fb-sioux-falls.webp",
+   "h": 96,
+   "w": 95
+  },
+  "fb-sioux-falls-storm": {
+   "file": "fb-sioux-falls-storm.webp",
+   "h": 48,
+   "w": 96
+  },
+  "fb-slippery-rock": {
+   "file": "fb-slippery-rock.webp",
+   "h": 92,
+   "w": 96
+  },
+  "fb-smu": {
+   "file": "fb-smu.webp",
+   "h": 50,
+   "w": 96
+  },
+  "fb-south-alabama": {
+   "file": "fb-south-alabama.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-south-carolina": {
+   "file": "fb-south-carolina.webp",
+   "h": 96,
+   "w": 87
+  },
+  "fb-south-carolina-state": {
+   "file": "fb-south-carolina-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-south-dakota": {
+   "file": "fb-south-dakota.webp",
+   "h": 96,
+   "w": 74
+  },
+  "fb-south-dakota-state": {
+   "file": "fb-south-dakota-state.webp",
+   "h": 73,
+   "w": 96
+  },
+  "fb-south-florida": {
+   "file": "fb-south-florida.webp",
+   "h": 77,
+   "w": 96
+  },
+  "fb-southeast-missouri-state": {
+   "file": "fb-southeast-missouri-state.webp",
+   "h": 59,
+   "w": 96
+  },
+  "fb-southeastern-louisiana": {
+   "file": "fb-southeastern-louisiana.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-southeastern-oklahoma-state": {
+   "file": "fb-southeastern-oklahoma-state.webp",
+   "h": 91,
+   "w": 96
+  },
+  "fb-southern": {
+   "file": "fb-southern.webp",
+   "h": 59,
+   "w": 96
+  },
+  "fb-southern-arkansas": {
+   "file": "fb-southern-arkansas.webp",
+   "h": 96,
+   "w": 92
+  },
+  "fb-southern-connecticut-state": {
+   "file": "fb-southern-connecticut-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-southern-illinois": {
+   "file": "fb-southern-illinois.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-southern-miss": {
+   "file": "fb-southern-miss.webp",
+   "h": 61,
+   "w": 96
+  },
+  "fb-southern-nazarene": {
+   "file": "fb-southern-nazarene.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-southern-utah": {
+   "file": "fb-southern-utah.webp",
+   "h": 59,
+   "w": 96
+  },
+  "fb-southwest-baptist": {
+   "file": "fb-southwest-baptist.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-southwest-kansas-storm": {
+   "file": "fb-southwest-kansas-storm.webp",
+   "h": 94,
+   "w": 96
+  },
+  "fb-southwest-minnesota-state": {
+   "file": "fb-southwest-minnesota-state.webp",
+   "h": 96,
+   "w": 94
+  },
+  "fb-southwestern-oklahoma-state": {
+   "file": "fb-southwestern-oklahoma-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-st-louis-battlehawks": {
+   "file": "fb-st-louis-battlehawks.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-stanford": {
+   "file": "fb-stanford.webp",
+   "h": 96,
+   "w": 63
+  },
+  "fb-stephen-f-austin": {
+   "file": "fb-stephen-f-austin.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-stetson": {
+   "file": "fb-stetson.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-stonehill": {
+   "file": "fb-stonehill.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-stony-brook": {
+   "file": "fb-stony-brook.webp",
+   "h": 50,
+   "w": 96
+  },
+  "fb-sul-ross-state": {
+   "file": "fb-sul-ross-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-susquehanna": {
+   "file": "fb-susquehanna.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-syracuse": {
+   "file": "fb-syracuse.webp",
+   "h": 96,
+   "w": 71
+  },
+  "fb-tampa-bay-buccaneers": {
+   "file": "fb-tampa-bay-buccaneers.webp",
+   "h": 86,
+   "w": 96
+  },
+  "fb-tarleton-state": {
+   "file": "fb-tarleton-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-tcu": {
+   "file": "fb-tcu.webp",
+   "h": 47,
+   "w": 96
+  },
+  "fb-temple": {
+   "file": "fb-temple.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-tennessee": {
+   "file": "fb-tennessee.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-tennessee-state": {
+   "file": "fb-tennessee-state.webp",
+   "h": 89,
+   "w": 96
+  },
+  "fb-tennessee-tech": {
+   "file": "fb-tennessee-tech.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-tennessee-titans": {
+   "file": "fb-tennessee-titans.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-texas": {
+   "file": "fb-texas.webp",
+   "h": 49,
+   "w": 96
+  },
+  "fb-texas-aandm": {
+   "file": "fb-texas-aandm.webp",
+   "h": 94,
+   "w": 96
+  },
+  "fb-texas-aandm-commerce": {
+   "file": "fb-texas-aandm-commerce.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-texas-permian-basin": {
+   "file": "fb-texas-permian-basin.webp",
+   "h": 91,
+   "w": 96
+  },
+  "fb-texas-southern": {
+   "file": "fb-texas-southern.webp",
+   "h": 76,
+   "w": 96
+  },
+  "fb-texas-state": {
+   "file": "fb-texas-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-texas-tech": {
+   "file": "fb-texas-tech.webp",
+   "h": 96,
+   "w": 82
+  },
+  "fb-the-citadel": {
+   "file": "fb-the-citadel.webp",
+   "h": 84,
+   "w": 96
+  },
+  "fb-thiel": {
+   "file": "fb-thiel.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-thomas-more": {
+   "file": "fb-thomas-more.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-tiffin": {
+   "file": "fb-tiffin.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-toledo": {
+   "file": "fb-toledo.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-toronto-argonauts": {
+   "file": "fb-toronto-argonauts.webp",
+   "h": 96,
+   "w": 86
+  },
+  "fb-towson": {
+   "file": "fb-towson.webp",
+   "h": 65,
+   "w": 96
+  },
+  "fb-trinity-tx": {
+   "file": "fb-trinity-tx.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-troy": {
+   "file": "fb-troy.webp",
+   "h": 96,
+   "w": 84
+  },
+  "fb-truman-state": {
+   "file": "fb-truman-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-tucson-sugar-skulls": {
+   "file": "fb-tucson-sugar-skulls.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-tulane": {
+   "file": "fb-tulane.webp",
+   "h": 69,
+   "w": 96
+  },
+  "fb-tulsa": {
+   "file": "fb-tulsa.webp",
+   "h": 77,
+   "w": 96
+  },
+  "fb-tulsa-oilers": {
+   "file": "fb-tulsa-oilers.webp",
+   "h": 55,
+   "w": 96
+  },
+  "fb-tusculum": {
+   "file": "fb-tusculum.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-tuskegee": {
+   "file": "fb-tuskegee.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-uab": {
+   "file": "fb-uab.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-uc-davis": {
+   "file": "fb-uc-davis.webp",
+   "h": 64,
+   "w": 96
+  },
+  "fb-ucf": {
+   "file": "fb-ucf.webp",
+   "h": 77,
+   "w": 96
+  },
+  "fb-ucla": {
+   "file": "fb-ucla.webp",
+   "h": 47,
+   "w": 96
+  },
+  "fb-uconn": {
+   "file": "fb-uconn.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-umass": {
+   "file": "fb-umass.webp",
+   "h": 79,
+   "w": 96
+  },
+  "fb-unc-pembroke": {
+   "file": "fb-unc-pembroke.webp",
+   "h": 96,
+   "w": 93
+  },
+  "fb-union-ny": {
+   "file": "fb-union-ny.webp",
+   "h": 96,
+   "w": 87
+  },
+  "fb-unlv": {
+   "file": "fb-unlv.webp",
+   "h": 60,
+   "w": 96
+  },
+  "fb-upper-iowa": {
+   "file": "fb-upper-iowa.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-usc": {
+   "file": "fb-usc.webp",
+   "h": 96,
+   "w": 64
+  },
+  "fb-ut-martin": {
+   "file": "fb-ut-martin.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-utah": {
+   "file": "fb-utah.webp",
+   "h": 88,
+   "w": 96
+  },
+  "fb-utah-state": {
+   "file": "fb-utah-state.webp",
+   "h": 73,
+   "w": 96
+  },
+  "fb-utah-tech": {
+   "file": "fb-utah-tech.webp",
+   "h": 56,
+   "w": 96
+  },
+  "fb-utep": {
+   "file": "fb-utep.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-utsa": {
+   "file": "fb-utsa.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-uva-wise": {
+   "file": "fb-uva-wise.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-valdosta-state": {
+   "file": "fb-valdosta-state.webp",
+   "h": 77,
+   "w": 96
+  },
+  "fb-valparaiso": {
+   "file": "fb-valparaiso.webp",
+   "h": 96,
+   "w": 91
+  },
+  "fb-vanderbilt": {
+   "file": "fb-vanderbilt.webp",
+   "h": 94,
+   "w": 96
+  },
+  "fb-vegas-knight-hawks": {
+   "file": "fb-vegas-knight-hawks.webp",
+   "h": 65,
+   "w": 96
+  },
+  "fb-villanova": {
+   "file": "fb-villanova.webp",
+   "h": 86,
+   "w": 96
+  },
+  "fb-virginia": {
+   "file": "fb-virginia.webp",
+   "h": 76,
+   "w": 96
+  },
+  "fb-virginia-state": {
+   "file": "fb-virginia-state.webp",
+   "h": 95,
+   "w": 96
+  },
+  "fb-virginia-tech": {
+   "file": "fb-virginia-tech.webp",
+   "h": 46,
+   "w": 96
+  },
+  "fb-virginia-union": {
+   "file": "fb-virginia-union.webp",
+   "h": 58,
+   "w": 96
+  },
+  "fb-vmi": {
+   "file": "fb-vmi.webp",
+   "h": 96,
+   "w": 91
+  },
+  "fb-wabash": {
+   "file": "fb-wabash.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-wagner": {
+   "file": "fb-wagner.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-wake-forest": {
+   "file": "fb-wake-forest.webp",
+   "h": 68,
+   "w": 96
+  },
+  "fb-walsh": {
+   "file": "fb-walsh.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-wartburg": {
+   "file": "fb-wartburg.webp",
+   "h": 81,
+   "w": 96
+  },
+  "fb-washburn": {
+   "file": "fb-washburn.webp",
+   "h": 74,
+   "w": 96
+  },
+  "fb-washington": {
+   "file": "fb-washington.webp",
+   "h": 66,
+   "w": 96
+  },
+  "fb-washington-and-jefferson": {
+   "file": "fb-washington-and-jefferson.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-washington-commanders": {
+   "file": "fb-washington-commanders.webp",
+   "h": 52,
+   "w": 96
+  },
+  "fb-washington-state": {
+   "file": "fb-washington-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-washington-wolfpack": {
+   "file": "fb-washington-wolfpack.webp",
+   "h": 96,
+   "w": 93
+  },
+  "fb-wayne-state": {
+   "file": "fb-wayne-state.webp",
+   "h": 88,
+   "w": 96
+  },
+  "fb-weber-state": {
+   "file": "fb-weber-state.webp",
+   "h": 68,
+   "w": 96
+  },
+  "fb-west-alabama": {
+   "file": "fb-west-alabama.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-west-chester": {
+   "file": "fb-west-chester.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-west-florida": {
+   "file": "fb-west-florida.webp",
+   "h": 96,
+   "w": 89
+  },
+  "fb-west-georgia": {
+   "file": "fb-west-georgia.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-west-liberty": {
+   "file": "fb-west-liberty.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-west-texas-aandm-kingsville": {
+   "file": "fb-west-texas-aandm-kingsville.webp",
+   "h": 71,
+   "w": 96
+  },
+  "fb-west-virginia": {
+   "file": "fb-west-virginia.webp",
+   "h": 96,
+   "w": 94
+  },
+  "fb-west-virginia-state": {
+   "file": "fb-west-virginia-state.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-west-virginia-wesleyan": {
+   "file": "fb-west-virginia-wesleyan.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-western-carolina": {
+   "file": "fb-western-carolina.webp",
+   "h": 54,
+   "w": 96
+  },
+  "fb-western-colorado": {
+   "file": "fb-western-colorado.webp",
+   "h": 61,
+   "w": 96
+  },
+  "fb-western-illinois": {
+   "file": "fb-western-illinois.webp",
+   "h": 93,
+   "w": 96
+  },
+  "fb-western-kentucky": {
+   "file": "fb-western-kentucky.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-western-michigan": {
+   "file": "fb-western-michigan.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-western-new-mexico": {
+   "file": "fb-western-new-mexico.webp",
+   "h": 64,
+   "w": 96
+  },
+  "fb-western-oregon": {
+   "file": "fb-western-oregon.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-westminster-pa": {
+   "file": "fb-westminster-pa.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-wheaton-il": {
+   "file": "fb-wheaton-il.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-wheeling": {
+   "file": "fb-wheeling.webp",
+   "h": 71,
+   "w": 96
+  },
+  "fb-wheeling-miners": {
+   "file": "fb-wheeling-miners.webp",
+   "h": 83,
+   "w": 96
+  },
+  "fb-widener": {
+   "file": "fb-widener.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-william-and-mary": {
+   "file": "fb-william-and-mary.webp",
+   "h": 76,
+   "w": 96
+  },
+  "fb-william-jewell": {
+   "file": "fb-william-jewell.webp",
+   "h": 96,
+   "w": 80
+  },
+  "fb-williams": {
+   "file": "fb-williams.webp",
+   "h": 69,
+   "w": 96
+  },
+  "fb-wingate": {
+   "file": "fb-wingate.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-winnipeg-blue-bombers": {
+   "file": "fb-winnipeg-blue-bombers.webp",
+   "h": 74,
+   "w": 96
+  },
+  "fb-winona-state": {
+   "file": "fb-winona-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-winston-salem-state": {
+   "file": "fb-winston-salem-state.webp",
+   "h": 87,
+   "w": 96
+  },
+  "fb-wisconsin": {
+   "file": "fb-wisconsin.webp",
+   "h": 91,
+   "w": 96
+  },
+  "fb-wisconsin-la-crosse": {
+   "file": "fb-wisconsin-la-crosse.webp",
+   "h": 72,
+   "w": 96
+  },
+  "fb-wisconsin-oshkosh": {
+   "file": "fb-wisconsin-oshkosh.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-wisconsin-river-falls": {
+   "file": "fb-wisconsin-river-falls.webp",
+   "h": 91,
+   "w": 96
+  },
+  "fb-wisconsin-whitewater": {
+   "file": "fb-wisconsin-whitewater.webp",
+   "h": 96,
+   "w": 96
+  },
+  "fb-wittenberg": {
+   "file": "fb-wittenberg.webp",
+   "h": 70,
+   "w": 96
+  },
+  "fb-wofford": {
+   "file": "fb-wofford.webp",
+   "h": 96,
+   "w": 87
+  },
+  "fb-wyoming": {
+   "file": "fb-wyoming.webp",
+   "h": 96,
+   "w": 55
+  },
+  "fb-yale": {
+   "file": "fb-yale.webp",
+   "h": 88,
+   "w": 96
+  },
+  "fb-youngstown-state": {
+   "file": "fb-youngstown-state.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-abbotsford-canucks": {
+   "file": "hky-abbotsford-canucks.webp",
+   "h": 84,
+   "w": 96
+  },
+  "hky-adirondack-thunder": {
+   "file": "hky-adirondack-thunder.webp",
+   "h": 96,
+   "w": 62
+  },
+  "hky-allen-americans": {
+   "file": "hky-allen-americans.webp",
+   "h": 82,
+   "w": 96
+  },
+  "hky-anaheim-ducks": {
+   "file": "hky-anaheim-ducks.webp",
+   "h": 86,
+   "w": 96
+  },
+  "hky-athens-rock-lobsters": {
+   "file": "hky-athens-rock-lobsters.webp",
+   "h": 96,
+   "w": 91
+  },
+  "hky-atlanta-gladiators": {
+   "file": "hky-atlanta-gladiators.webp",
+   "h": 71,
+   "w": 96
+  },
+  "hky-baie-comeau-drakkar": {
+   "file": "hky-baie-comeau-drakkar.webp",
+   "h": 94,
+   "w": 96
+  },
+  "hky-bakersfield-condors": {
+   "file": "hky-bakersfield-condors.webp",
+   "h": 89,
+   "w": 96
+  },
+  "hky-barrie-colts": {
+   "file": "hky-barrie-colts.webp",
+   "h": 84,
+   "w": 96
+  },
+  "hky-belleville-senators": {
+   "file": "hky-belleville-senators.webp",
+   "h": 77,
+   "w": 96
+  },
+  "hky-binghamton-black-bears": {
+   "file": "hky-binghamton-black-bears.webp",
+   "h": 96,
+   "w": 72
+  },
+  "hky-birmingham-bulls": {
+   "file": "hky-birmingham-bulls.webp",
+   "h": 96,
+   "w": 95
+  },
+  "hky-blainville-boisbriand-armada": {
+   "file": "hky-blainville-boisbriand-armada.webp",
+   "h": 96,
+   "w": 94
+  },
+  "hky-bloomington-bison": {
+   "file": "hky-bloomington-bison.webp",
+   "h": 89,
+   "w": 96
+  },
+  "hky-blue-ridge-bobcats": {
+   "file": "hky-blue-ridge-bobcats.webp",
+   "h": 76,
+   "w": 96
+  },
+  "hky-boston-bruins": {
+   "file": "hky-boston-bruins.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-brampton-steelheads": {
+   "file": "hky-brampton-steelheads.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-brandon-wheat-kings": {
+   "file": "hky-brandon-wheat-kings.webp",
+   "h": 74,
+   "w": 96
+  },
+  "hky-brantford-bulldogs": {
+   "file": "hky-brantford-bulldogs.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-buffalo-sabres": {
+   "file": "hky-buffalo-sabres.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-calgary-flames": {
+   "file": "hky-calgary-flames.webp",
+   "h": 82,
+   "w": 96
+  },
+  "hky-calgary-hitmen": {
+   "file": "hky-calgary-hitmen.webp",
+   "h": 69,
+   "w": 96
+  },
+  "hky-calgary-wranglers": {
+   "file": "hky-calgary-wranglers.webp",
+   "h": 76,
+   "w": 96
+  },
+  "hky-cape-breton-eagles": {
+   "file": "hky-cape-breton-eagles.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-carolina-hurricanes": {
+   "file": "hky-carolina-hurricanes.webp",
+   "h": 54,
+   "w": 96
+  },
+  "hky-cedar-rapids-roughriders": {
+   "file": "hky-cedar-rapids-roughriders.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-charlotte-checkers": {
+   "file": "hky-charlotte-checkers.webp",
+   "h": 96,
+   "w": 88
+  },
+  "hky-charlottetown-islanders": {
+   "file": "hky-charlottetown-islanders.webp",
+   "h": 80,
+   "w": 96
+  },
+  "hky-chicago-blackhawks": {
+   "file": "hky-chicago-blackhawks.webp",
+   "h": 83,
+   "w": 96
+  },
+  "hky-chicago-steel": {
+   "file": "hky-chicago-steel.webp",
+   "h": 64,
+   "w": 96
+  },
+  "hky-chicago-wolves": {
+   "file": "hky-chicago-wolves.webp",
+   "h": 92,
+   "w": 96
+  },
+  "hky-chicoutimi-saguen-ens": {
+   "file": "hky-chicoutimi-saguen-ens.webp",
+   "h": 80,
+   "w": 96
+  },
+  "hky-cincinnati-cyclones": {
+   "file": "hky-cincinnati-cyclones.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-cleveland-monsters": {
+   "file": "hky-cleveland-monsters.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-coachella-valley-firebirds": {
+   "file": "hky-coachella-valley-firebirds.webp",
+   "h": 96,
+   "w": 91
+  },
+  "hky-colorado-avalanche": {
+   "file": "hky-colorado-avalanche.webp",
+   "h": 79,
+   "w": 96
+  },
+  "hky-colorado-eagles": {
+   "file": "hky-colorado-eagles.webp",
+   "h": 82,
+   "w": 96
+  },
+  "hky-columbus-blue-jackets": {
+   "file": "hky-columbus-blue-jackets.webp",
+   "h": 83,
+   "w": 96
+  },
+  "hky-columbus-river-dragons": {
+   "file": "hky-columbus-river-dragons.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-dallas-stars": {
+   "file": "hky-dallas-stars.webp",
+   "h": 79,
+   "w": 96
+  },
+  "hky-danbury-hat-tricks": {
+   "file": "hky-danbury-hat-tricks.webp",
+   "h": 93,
+   "w": 96
+  },
+  "hky-des-moines-buccaneers": {
+   "file": "hky-des-moines-buccaneers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-detroit-red-wings": {
+   "file": "hky-detroit-red-wings.webp",
+   "h": 71,
+   "w": 96
+  },
+  "hky-drummondville-voltigeurs": {
+   "file": "hky-drummondville-voltigeurs.webp",
+   "h": 83,
+   "w": 96
+  },
+  "hky-dubuque-fighting-saints": {
+   "file": "hky-dubuque-fighting-saints.webp",
+   "h": 96,
+   "w": 75
+  },
+  "hky-edmonton-oil-kings": {
+   "file": "hky-edmonton-oil-kings.webp",
+   "h": 60,
+   "w": 96
+  },
+  "hky-edmonton-oilers": {
+   "file": "hky-edmonton-oilers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-erie-otters": {
+   "file": "hky-erie-otters.webp",
+   "h": 87,
+   "w": 96
+  },
+  "hky-evansville-thunderbolts": {
+   "file": "hky-evansville-thunderbolts.webp",
+   "h": 61,
+   "w": 96
+  },
+  "hky-everett-silvertips": {
+   "file": "hky-everett-silvertips.webp",
+   "h": 72,
+   "w": 96
+  },
+  "hky-fargo-force": {
+   "file": "hky-fargo-force.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-fayetteville-marksmen": {
+   "file": "hky-fayetteville-marksmen.webp",
+   "h": 94,
+   "w": 96
+  },
+  "hky-flint-firebirds": {
+   "file": "hky-flint-firebirds.webp",
+   "h": 67,
+   "w": 96
+  },
+  "hky-florida-everblades": {
+   "file": "hky-florida-everblades.webp",
+   "h": 75,
+   "w": 96
+  },
+  "hky-florida-panthers": {
+   "file": "hky-florida-panthers.webp",
+   "h": 96,
+   "w": 86
+  },
+  "hky-fort-wayne-komets": {
+   "file": "hky-fort-wayne-komets.webp",
+   "h": 57,
+   "w": 96
+  },
+  "hky-fresno-falcons": {
+   "file": "hky-fresno-falcons.webp",
+   "h": 48,
+   "w": 96
+  },
+  "hky-gatineau-olympiques": {
+   "file": "hky-gatineau-olympiques.webp",
+   "h": 96,
+   "w": 60
+  },
+  "hky-grand-rapids-griffins": {
+   "file": "hky-grand-rapids-griffins.webp",
+   "h": 96,
+   "w": 91
+  },
+  "hky-green-bay-gamblers": {
+   "file": "hky-green-bay-gamblers.webp",
+   "h": 80,
+   "w": 96
+  },
+  "hky-greenville-swamp-rabbits": {
+   "file": "hky-greenville-swamp-rabbits.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-guelph-storm": {
+   "file": "hky-guelph-storm.webp",
+   "h": 81,
+   "w": 96
+  },
+  "hky-halifax-mooseheads": {
+   "file": "hky-halifax-mooseheads.webp",
+   "h": 81,
+   "w": 96
+  },
+  "hky-hartford-wolf-pack": {
+   "file": "hky-hartford-wolf-pack.webp",
+   "h": 91,
+   "w": 96
+  },
+  "hky-henderson-silver-knights": {
+   "file": "hky-henderson-silver-knights.webp",
+   "h": 96,
+   "w": 67
+  },
+  "hky-hershey-bears": {
+   "file": "hky-hershey-bears.webp",
+   "h": 83,
+   "w": 96
+  },
+  "hky-huntsville-havoc": {
+   "file": "hky-huntsville-havoc.webp",
+   "h": 54,
+   "w": 96
+  },
+  "hky-idaho-steelheads": {
+   "file": "hky-idaho-steelheads.webp",
+   "h": 73,
+   "w": 96
+  },
+  "hky-indy-fuel": {
+   "file": "hky-indy-fuel.webp",
+   "h": 65,
+   "w": 96
+  },
+  "hky-iowa-wild": {
+   "file": "hky-iowa-wild.webp",
+   "h": 89,
+   "w": 96
+  },
+  "hky-jacksonville-icemen": {
+   "file": "hky-jacksonville-icemen.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-jonqui-re-marquis": {
+   "file": "hky-jonqui-re-marquis.webp",
+   "h": 95,
+   "w": 96
+  },
+  "hky-kalamazoo-wings": {
+   "file": "hky-kalamazoo-wings.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-kamloops-blazers": {
+   "file": "hky-kamloops-blazers.webp",
+   "h": 96,
+   "w": 77
+  },
+  "hky-kansas-city-mavericks": {
+   "file": "hky-kansas-city-mavericks.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-kelowna-rockets": {
+   "file": "hky-kelowna-rockets.webp",
+   "h": 84,
+   "w": 96
+  },
+  "hky-kingston-frontenacs": {
+   "file": "hky-kingston-frontenacs.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-kitchener-rangers": {
+   "file": "hky-kitchener-rangers.webp",
+   "h": 96,
+   "w": 91
+  },
+  "hky-knoxville-ice-bears": {
+   "file": "hky-knoxville-ice-bears.webp",
+   "h": 80,
+   "w": 96
+  },
+  "hky-laval-rocket": {
+   "file": "hky-laval-rocket.webp",
+   "h": 75,
+   "w": 96
+  },
+  "hky-lehigh-valley-phantoms": {
+   "file": "hky-lehigh-valley-phantoms.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-lethbridge-hurricanes": {
+   "file": "hky-lethbridge-hurricanes.webp",
+   "h": 65,
+   "w": 96
+  },
+  "hky-lincoln-stars": {
+   "file": "hky-lincoln-stars.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-london-knights": {
+   "file": "hky-london-knights.webp",
+   "h": 96,
+   "w": 82
+  },
+  "hky-los-angeles-kings": {
+   "file": "hky-los-angeles-kings.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-macon-mayhem": {
+   "file": "hky-macon-mayhem.webp",
+   "h": 96,
+   "w": 82
+  },
+  "hky-madison-capitols": {
+   "file": "hky-madison-capitols.webp",
+   "h": 91,
+   "w": 96
+  },
+  "hky-maine-mariners": {
+   "file": "hky-maine-mariners.webp",
+   "h": 56,
+   "w": 96
+  },
+  "hky-manitoba-moose": {
+   "file": "hky-manitoba-moose.webp",
+   "h": 96,
+   "w": 87
+  },
+  "hky-medicine-hat-tigers": {
+   "file": "hky-medicine-hat-tigers.webp",
+   "h": 81,
+   "w": 96
+  },
+  "hky-milwaukee-admirals": {
+   "file": "hky-milwaukee-admirals.webp",
+   "h": 92,
+   "w": 96
+  },
+  "hky-minnesota-wild": {
+   "file": "hky-minnesota-wild.webp",
+   "h": 62,
+   "w": 96
+  },
+  "hky-moncton-wildcats": {
+   "file": "hky-moncton-wildcats.webp",
+   "h": 66,
+   "w": 96
+  },
+  "hky-monroe-moccasins": {
+   "file": "hky-monroe-moccasins.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-montreal-canadiens": {
+   "file": "hky-montreal-canadiens.webp",
+   "h": 65,
+   "w": 96
+  },
+  "hky-moose-jaw-warriors": {
+   "file": "hky-moose-jaw-warriors.webp",
+   "h": 90,
+   "w": 96
+  },
+  "hky-motor-city-rockers": {
+   "file": "hky-motor-city-rockers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-muskegon-lumberjacks": {
+   "file": "hky-muskegon-lumberjacks.webp",
+   "h": 84,
+   "w": 96
+  },
+  "hky-nashville-predators": {
+   "file": "hky-nashville-predators.webp",
+   "h": 56,
+   "w": 96
+  },
+  "hky-new-jersey-devils": {
+   "file": "hky-new-jersey-devils.webp",
+   "h": 96,
+   "w": 94
+  },
+  "hky-new-york-islanders": {
+   "file": "hky-new-york-islanders.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-new-york-rangers": {
+   "file": "hky-new-york-rangers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-niagara-icedogs": {
+   "file": "hky-niagara-icedogs.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-norfolk-admirals": {
+   "file": "hky-norfolk-admirals.webp",
+   "h": 54,
+   "w": 96
+  },
+  "hky-north-bay-battalion": {
+   "file": "hky-north-bay-battalion.webp",
+   "h": 87,
+   "w": 96
+  },
+  "hky-omaha-lancers": {
+   "file": "hky-omaha-lancers.webp",
+   "h": 96,
+   "w": 69
+  },
+  "hky-ontario-reign": {
+   "file": "hky-ontario-reign.webp",
+   "h": 59,
+   "w": 96
+  },
+  "hky-orlando-solar-bears": {
+   "file": "hky-orlando-solar-bears.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-oshawa-generals": {
+   "file": "hky-oshawa-generals.webp",
+   "h": 48,
+   "w": 96
+  },
+  "hky-ottawa-67-s": {
+   "file": "hky-ottawa-67-s.webp",
+   "h": 96,
+   "w": 88
+  },
+  "hky-ottawa-senators": {
+   "file": "hky-ottawa-senators.webp",
+   "h": 77,
+   "w": 96
+  },
+  "hky-owen-sound-attack": {
+   "file": "hky-owen-sound-attack.webp",
+   "h": 70,
+   "w": 96
+  },
+  "hky-pensacola-ice-flyers": {
+   "file": "hky-pensacola-ice-flyers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-penticton-vees": {
+   "file": "hky-penticton-vees.webp",
+   "h": 90,
+   "w": 96
+  },
+  "hky-peoria-rivermen": {
+   "file": "hky-peoria-rivermen.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-peterborough-petes": {
+   "file": "hky-peterborough-petes.webp",
+   "h": 67,
+   "w": 96
+  },
+  "hky-philadelphia-flyers": {
+   "file": "hky-philadelphia-flyers.webp",
+   "h": 54,
+   "w": 96
+  },
+  "hky-pittsburgh-penguins": {
+   "file": "hky-pittsburgh-penguins.webp",
+   "h": 91,
+   "w": 96
+  },
+  "hky-port-huron-prowlers": {
+   "file": "hky-port-huron-prowlers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-portland-winterhawks": {
+   "file": "hky-portland-winterhawks.webp",
+   "h": 76,
+   "w": 96
+  },
+  "hky-prince-albert-raiders": {
+   "file": "hky-prince-albert-raiders.webp",
+   "h": 96,
+   "w": 56
+  },
+  "hky-prince-george-cougars": {
+   "file": "hky-prince-george-cougars.webp",
+   "h": 96,
+   "w": 84
+  },
+  "hky-providence-bruins": {
+   "file": "hky-providence-bruins.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-qu-bec-national": {
+   "file": "hky-qu-bec-national.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-quad-city-storm": {
+   "file": "hky-quad-city-storm.webp",
+   "h": 58,
+   "w": 96
+  },
+  "hky-quebec-remparts": {
+   "file": "hky-quebec-remparts.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-rapid-city-rush": {
+   "file": "hky-rapid-city-rush.webp",
+   "h": 75,
+   "w": 96
+  },
+  "hky-reading-royals": {
+   "file": "hky-reading-royals.webp",
+   "h": 96,
+   "w": 67
+  },
+  "hky-red-deer-rebels": {
+   "file": "hky-red-deer-rebels.webp",
+   "h": 91,
+   "w": 96
+  },
+  "hky-regina-pats": {
+   "file": "hky-regina-pats.webp",
+   "h": 68,
+   "w": 96
+  },
+  "hky-rimouski-oc-anic": {
+   "file": "hky-rimouski-oc-anic.webp",
+   "h": 96,
+   "w": 91
+  },
+  "hky-rivi-re-du-loup-3l": {
+   "file": "hky-rivi-re-du-loup-3l.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-roanoke-rail-yard-dawgs": {
+   "file": "hky-roanoke-rail-yard-dawgs.webp",
+   "h": 81,
+   "w": 96
+  },
+  "hky-rochester-americans": {
+   "file": "hky-rochester-americans.webp",
+   "h": 65,
+   "w": 96
+  },
+  "hky-rockford-icehogs": {
+   "file": "hky-rockford-icehogs.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-rouyn-noranda-huskies": {
+   "file": "hky-rouyn-noranda-huskies.webp",
+   "h": 96,
+   "w": 92
+  },
+  "hky-saginaw-spirit": {
+   "file": "hky-saginaw-spirit.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-saint-georges-cool-fm-103-5": {
+   "file": "hky-saint-georges-cool-fm-103-5.webp",
+   "h": 75,
+   "w": 96
+  },
+  "hky-saint-hyacinthe-bataillon": {
+   "file": "hky-saint-hyacinthe-bataillon.webp",
+   "h": 96,
+   "w": 86
+  },
+  "hky-saint-john-sea-dogs": {
+   "file": "hky-saint-john-sea-dogs.webp",
+   "h": 56,
+   "w": 96
+  },
+  "hky-san-diego-gulls": {
+   "file": "hky-san-diego-gulls.webp",
+   "h": 96,
+   "w": 92
+  },
+  "hky-san-jose-barracuda": {
+   "file": "hky-san-jose-barracuda.webp",
+   "h": 80,
+   "w": 96
+  },
+  "hky-san-jose-sharks": {
+   "file": "hky-san-jose-sharks.webp",
+   "h": 81,
+   "w": 96
+  },
+  "hky-sarnia-sting": {
+   "file": "hky-sarnia-sting.webp",
+   "h": 84,
+   "w": 96
+  },
+  "hky-saskatoon-blades": {
+   "file": "hky-saskatoon-blades.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-sault-ste-marie-greyhounds": {
+   "file": "hky-sault-ste-marie-greyhounds.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-savannah-ghost-pirates": {
+   "file": "hky-savannah-ghost-pirates.webp",
+   "h": 77,
+   "w": 96
+  },
+  "hky-seattle-kraken": {
+   "file": "hky-seattle-kraken.webp",
+   "h": 96,
+   "w": 76
+  },
+  "hky-seattle-thunderbirds": {
+   "file": "hky-seattle-thunderbirds.webp",
+   "h": 69,
+   "w": 96
+  },
+  "hky-shawinigan-cataractes": {
+   "file": "hky-shawinigan-cataractes.webp",
+   "h": 82,
+   "w": 96
+  },
+  "hky-sherbrooke-phoenix": {
+   "file": "hky-sherbrooke-phoenix.webp",
+   "h": 96,
+   "w": 89
+  },
+  "hky-sioux-city-musketeers": {
+   "file": "hky-sioux-city-musketeers.webp",
+   "h": 96,
+   "w": 92
+  },
+  "hky-sioux-falls-stampede": {
+   "file": "hky-sioux-falls-stampede.webp",
+   "h": 63,
+   "w": 96
+  },
+  "hky-sorel-tracy-perviers": {
+   "file": "hky-sorel-tracy-perviers.webp",
+   "h": 96,
+   "w": 95
+  },
+  "hky-south-carolina-stingrays": {
+   "file": "hky-south-carolina-stingrays.webp",
+   "h": 72,
+   "w": 96
+  },
+  "hky-spokane-chiefs": {
+   "file": "hky-spokane-chiefs.webp",
+   "h": 65,
+   "w": 96
+  },
+  "hky-springfield-thunderbirds": {
+   "file": "hky-springfield-thunderbirds.webp",
+   "h": 63,
+   "w": 96
+  },
+  "hky-st-louis-blues": {
+   "file": "hky-st-louis-blues.webp",
+   "h": 76,
+   "w": 96
+  },
+  "hky-stockton-thunder": {
+   "file": "hky-stockton-thunder.webp",
+   "h": 96,
+   "w": 90
+  },
+  "hky-sudbury-wolves": {
+   "file": "hky-sudbury-wolves.webp",
+   "h": 96,
+   "w": 91
+  },
+  "hky-swift-current-broncos": {
+   "file": "hky-swift-current-broncos.webp",
+   "h": 92,
+   "w": 96
+  },
+  "hky-syracuse-crunch": {
+   "file": "hky-syracuse-crunch.webp",
+   "h": 65,
+   "w": 96
+  },
+  "hky-tahoe-knight-monsters": {
+   "file": "hky-tahoe-knight-monsters.webp",
+   "h": 85,
+   "w": 96
+  },
+  "hky-tampa-bay-lightning": {
+   "file": "hky-tampa-bay-lightning.webp",
+   "h": 89,
+   "w": 96
+  },
+  "hky-texas-stars": {
+   "file": "hky-texas-stars.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-thetford-assurancia": {
+   "file": "hky-thetford-assurancia.webp",
+   "h": 65,
+   "w": 96
+  },
+  "hky-toledo-walleye": {
+   "file": "hky-toledo-walleye.webp",
+   "h": 83,
+   "w": 96
+  },
+  "hky-toronto-maple-leafs": {
+   "file": "hky-toronto-maple-leafs.webp",
+   "h": 96,
+   "w": 86
+  },
+  "hky-toronto-marlies": {
+   "file": "hky-toronto-marlies.webp",
+   "h": 96,
+   "w": 85
+  },
+  "hky-tri-city-americans": {
+   "file": "hky-tri-city-americans.webp",
+   "h": 56,
+   "w": 96
+  },
+  "hky-tri-city-storm": {
+   "file": "hky-tri-city-storm.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-trois-rivi-res-lions": {
+   "file": "hky-trois-rivi-res-lions.webp",
+   "h": 88,
+   "w": 96
+  },
+  "hky-tucson-roadrunners": {
+   "file": "hky-tucson-roadrunners.webp",
+   "h": 72,
+   "w": 96
+  },
+  "hky-tulsa-oilers": {
+   "file": "hky-tulsa-oilers.webp",
+   "h": 90,
+   "w": 96
+  },
+  "hky-twin-city-thunderbirds": {
+   "file": "hky-twin-city-thunderbirds.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-usa-hockey-national-team-development-program": {
+   "file": "hky-usa-hockey-national-team-development-program.webp",
+   "h": 96,
+   "w": 61
+  },
+  "hky-utah-mammoth": {
+   "file": "hky-utah-mammoth.webp",
+   "h": 71,
+   "w": 96
+  },
+  "hky-utica-comets": {
+   "file": "hky-utica-comets.webp",
+   "h": 96,
+   "w": 95
+  },
+  "hky-val-d-or-foreurs": {
+   "file": "hky-val-d-or-foreurs.webp",
+   "h": 88,
+   "w": 96
+  },
+  "hky-vancouver-canucks": {
+   "file": "hky-vancouver-canucks.webp",
+   "h": 93,
+   "w": 96
+  },
+  "hky-vancouver-giants": {
+   "file": "hky-vancouver-giants.webp",
+   "h": 74,
+   "w": 96
+  },
+  "hky-vegas-golden-knights": {
+   "file": "hky-vegas-golden-knights.webp",
+   "h": 96,
+   "w": 71
+  },
+  "hky-victoria-royals": {
+   "file": "hky-victoria-royals.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-victoriaville-tigres": {
+   "file": "hky-victoriaville-tigres.webp",
+   "h": 74,
+   "w": 96
+  },
+  "hky-washington-capitals": {
+   "file": "hky-washington-capitals.webp",
+   "h": 71,
+   "w": 96
+  },
+  "hky-waterloo-black-hawks": {
+   "file": "hky-waterloo-black-hawks.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-watertown-wolves": {
+   "file": "hky-watertown-wolves.webp",
+   "h": 78,
+   "w": 96
+  },
+  "hky-wenatchee-wild": {
+   "file": "hky-wenatchee-wild.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-wheeling-nailers": {
+   "file": "hky-wheeling-nailers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-wichita-thunder": {
+   "file": "hky-wichita-thunder.webp",
+   "h": 78,
+   "w": 96
+  },
+  "hky-wilkes-barre-scranton-penguins": {
+   "file": "hky-wilkes-barre-scranton-penguins.webp",
+   "h": 92,
+   "w": 96
+  },
+  "hky-windsor-spitfires": {
+   "file": "hky-windsor-spitfires.webp",
+   "h": 61,
+   "w": 96
+  },
+  "hky-winnipeg-jets": {
+   "file": "hky-winnipeg-jets.webp",
+   "h": 96,
+   "w": 96
+  },
+  "hky-worcester-railers": {
+   "file": "hky-worcester-railers.webp",
+   "h": 82,
+   "w": 96
+  },
+  "hky-youngstown-phantoms": {
+   "file": "hky-youngstown-phantoms.webp",
+   "h": 86,
+   "w": 96
+  },
+  "lax-boston-cannons": {
+   "file": "lax-boston-cannons.webp",
+   "h": 94,
+   "w": 96
+  },
+  "lax-buffalo-bandits": {
+   "file": "lax-buffalo-bandits.webp",
+   "h": 96,
+   "w": 96
+  },
+  "lax-calgary-roughnecks": {
+   "file": "lax-calgary-roughnecks.webp",
+   "h": 83,
+   "w": 96
+  },
+  "lax-california-redwoods": {
+   "file": "lax-california-redwoods.webp",
+   "h": 96,
+   "w": 83
+  },
+  "lax-carolina-chaos": {
+   "file": "lax-carolina-chaos.webp",
+   "h": 96,
+   "w": 65
+  },
+  "lax-colorado-mammoth": {
+   "file": "lax-colorado-mammoth.webp",
+   "h": 73,
+   "w": 96
+  },
+  "lax-denver-outlaws": {
+   "file": "lax-denver-outlaws.webp",
+   "h": 41,
+   "w": 96
+  },
+  "lax-georgia-swarm": {
+   "file": "lax-georgia-swarm.webp",
+   "h": 85,
+   "w": 96
+  },
+  "lax-halifax-thunderbirds": {
+   "file": "lax-halifax-thunderbirds.webp",
+   "h": 96,
+   "w": 96
+  },
+  "lax-las-vegas-desert-dogs": {
+   "file": "lax-las-vegas-desert-dogs.webp",
+   "h": 92,
+   "w": 96
+  },
+  "lax-maryland-whipsnakes": {
+   "file": "lax-maryland-whipsnakes.webp",
+   "h": 96,
+   "w": 96
+  },
+  "lax-new-york-atlas": {
+   "file": "lax-new-york-atlas.webp",
+   "h": 96,
+   "w": 87
+  },
+  "lax-philadelphia-waterdogs": {
+   "file": "lax-philadelphia-waterdogs.webp",
+   "h": 96,
+   "w": 71
+  },
+  "lax-rochester-knighthawks": {
+   "file": "lax-rochester-knighthawks.webp",
+   "h": 96,
+   "w": 96
+  },
+  "lax-san-diego-seals": {
+   "file": "lax-san-diego-seals.webp",
+   "h": 96,
+   "w": 96
+  },
+  "lax-saskatchewan-rush": {
+   "file": "lax-saskatchewan-rush.webp",
+   "h": 51,
+   "w": 96
+  },
+  "lax-toronto-rock": {
+   "file": "lax-toronto-rock.webp",
+   "h": 82,
+   "w": 96
+  },
+  "lax-utah-archers": {
+   "file": "lax-utah-archers.webp",
+   "h": 96,
+   "w": 81
+  },
+  "lax-vancouver-warriors": {
+   "file": "lax-vancouver-warriors.webp",
+   "h": 96,
+   "w": 85
+  },
+  "soc-atl-tico-ottawa": {
+   "file": "soc-atl-tico-ottawa.webp",
+   "h": 96,
+   "w": 78
+  },
+  "soc-atlanta-united-fc": {
+   "file": "soc-atlanta-united-fc.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-austin-fc": {
+   "file": "soc-austin-fc.webp",
+   "h": 96,
+   "w": 74
+  },
+  "soc-av-alta-fc": {
+   "file": "soc-av-alta-fc.webp",
+   "h": 96,
+   "w": 79
+  },
+  "soc-baltimore-blast": {
+   "file": "soc-baltimore-blast.webp",
+   "h": 96,
+   "w": 81
+  },
+  "soc-birmingham-legion-fc": {
+   "file": "soc-birmingham-legion-fc.webp",
+   "h": 96,
+   "w": 74
+  },
+  "soc-cavalry-fc": {
+   "file": "soc-cavalry-fc.webp",
+   "h": 96,
+   "w": 76
+  },
+  "soc-cf-montr-al": {
+   "file": "soc-cf-montr-al.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-charleston-battery": {
+   "file": "soc-charleston-battery.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-charlotte-fc": {
+   "file": "soc-charlotte-fc.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-charlotte-independence": {
+   "file": "soc-charlotte-independence.webp",
+   "h": 96,
+   "w": 86
+  },
+  "soc-chattanooga-red-wolves-sc": {
+   "file": "soc-chattanooga-red-wolves-sc.webp",
+   "h": 96,
+   "w": 65
+  },
+  "soc-chicago-fire-fc": {
+   "file": "soc-chicago-fire-fc.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-colorado-rapids": {
+   "file": "soc-colorado-rapids.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-colorado-springs-switchbacks-fc": {
+   "file": "soc-colorado-springs-switchbacks-fc.webp",
+   "h": 96,
+   "w": 88
+  },
+  "soc-columbus-crew": {
+   "file": "soc-columbus-crew.webp",
+   "h": 54,
+   "w": 96
+  },
+  "soc-corpus-christi-fc": {
+   "file": "soc-corpus-christi-fc.webp",
+   "h": 96,
+   "w": 62
+  },
+  "soc-d-c-united": {
+   "file": "soc-d-c-united.webp",
+   "h": 96,
+   "w": 91
+  },
+  "soc-detroit-city-fc": {
+   "file": "soc-detroit-city-fc.webp",
+   "h": 95,
+   "w": 96
+  },
+  "soc-el-paso-locomotive-fc": {
+   "file": "soc-el-paso-locomotive-fc.webp",
+   "h": 95,
+   "w": 96
+  },
+  "soc-empire-strykers": {
+   "file": "soc-empire-strykers.webp",
+   "h": 96,
+   "w": 93
+  },
+  "soc-fc-cincinnati": {
+   "file": "soc-fc-cincinnati.webp",
+   "h": 96,
+   "w": 93
+  },
+  "soc-fc-dallas": {
+   "file": "soc-fc-dallas.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-fc-naples": {
+   "file": "soc-fc-naples.webp",
+   "h": 96,
+   "w": 72
+  },
+  "soc-fc-tulsa": {
+   "file": "soc-fc-tulsa.webp",
+   "h": 96,
+   "w": 83
+  },
+  "soc-forge-fc": {
+   "file": "soc-forge-fc.webp",
+   "h": 96,
+   "w": 52
+  },
+  "soc-fort-wayne-fc": {
+   "file": "soc-fort-wayne-fc.webp",
+   "h": 96,
+   "w": 82
+  },
+  "soc-forward-madison-fc": {
+   "file": "soc-forward-madison-fc.webp",
+   "h": 96,
+   "w": 56
+  },
+  "soc-greenville-triumph-sc": {
+   "file": "soc-greenville-triumph-sc.webp",
+   "h": 96,
+   "w": 61
+  },
+  "soc-hartford-athletic": {
+   "file": "soc-hartford-athletic.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-hfx-wanderers-fc": {
+   "file": "soc-hfx-wanderers-fc.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-houston-dynamo-fc": {
+   "file": "soc-houston-dynamo-fc.webp",
+   "h": 96,
+   "w": 78
+  },
+  "soc-indy-eleven": {
+   "file": "soc-indy-eleven.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-inter-miami-cf": {
+   "file": "soc-inter-miami-cf.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-inter-toronto-fc": {
+   "file": "soc-inter-toronto-fc.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-kansas-city-comets": {
+   "file": "soc-kansas-city-comets.webp",
+   "h": 96,
+   "w": 84
+  },
+  "soc-la-galaxy": {
+   "file": "soc-la-galaxy.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-las-vegas-lights-fc": {
+   "file": "soc-las-vegas-lights-fc.webp",
+   "h": 96,
+   "w": 53
+  },
+  "soc-lexington-sc": {
+   "file": "soc-lexington-sc.webp",
+   "h": 96,
+   "w": 59
+  },
+  "soc-los-angeles-fc": {
+   "file": "soc-los-angeles-fc.webp",
+   "h": 96,
+   "w": 70
+  },
+  "soc-loudoun-united-fc": {
+   "file": "soc-loudoun-united-fc.webp",
+   "h": 96,
+   "w": 71
+  },
+  "soc-louisville-city-fc": {
+   "file": "soc-louisville-city-fc.webp",
+   "h": 96,
+   "w": 72
+  },
+  "soc-miami-fc": {
+   "file": "soc-miami-fc.webp",
+   "h": 96,
+   "w": 76
+  },
+  "soc-milwaukee-wave": {
+   "file": "soc-milwaukee-wave.webp",
+   "h": 36,
+   "w": 96
+  },
+  "soc-minnesota-united-fc": {
+   "file": "soc-minnesota-united-fc.webp",
+   "h": 96,
+   "w": 61
+  },
+  "soc-monterey-bay-fc": {
+   "file": "soc-monterey-bay-fc.webp",
+   "h": 96,
+   "w": 70
+  },
+  "soc-nashville-sc": {
+   "file": "soc-nashville-sc.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-new-england-revolution": {
+   "file": "soc-new-england-revolution.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-new-mexico-united": {
+   "file": "soc-new-mexico-united.webp",
+   "h": 96,
+   "w": 76
+  },
+  "soc-new-york-city-fc": {
+   "file": "soc-new-york-city-fc.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-new-york-cosmos": {
+   "file": "soc-new-york-cosmos.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-new-york-red-bulls": {
+   "file": "soc-new-york-red-bulls.webp",
+   "h": 78,
+   "w": 96
+  },
+  "soc-oakland-roots-sc": {
+   "file": "soc-oakland-roots-sc.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-one-knoxville-sc": {
+   "file": "soc-one-knoxville-sc.webp",
+   "h": 96,
+   "w": 77
+  },
+  "soc-orange-county-sc": {
+   "file": "soc-orange-county-sc.webp",
+   "h": 96,
+   "w": 59
+  },
+  "soc-orlando-city-sc": {
+   "file": "soc-orlando-city-sc.webp",
+   "h": 96,
+   "w": 84
+  },
+  "soc-pacific-fc": {
+   "file": "soc-pacific-fc.webp",
+   "h": 96,
+   "w": 48
+  },
+  "soc-philadelphia-union": {
+   "file": "soc-philadelphia-union.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-phoenix-rising-fc": {
+   "file": "soc-phoenix-rising-fc.webp",
+   "h": 96,
+   "w": 67
+  },
+  "soc-pittsburgh-riverhounds-sc": {
+   "file": "soc-pittsburgh-riverhounds-sc.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-portland-hearts-of-pine": {
+   "file": "soc-portland-hearts-of-pine.webp",
+   "h": 96,
+   "w": 81
+  },
+  "soc-portland-timbers": {
+   "file": "soc-portland-timbers.webp",
+   "h": 96,
+   "w": 92
+  },
+  "soc-real-salt-lake": {
+   "file": "soc-real-salt-lake.webp",
+   "h": 96,
+   "w": 71
+  },
+  "soc-rhode-island-fc": {
+   "file": "soc-rhode-island-fc.webp",
+   "h": 96,
+   "w": 94
+  },
+  "soc-richmond-kickers": {
+   "file": "soc-richmond-kickers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-sacramento-republic-fc": {
+   "file": "soc-sacramento-republic-fc.webp",
+   "h": 96,
+   "w": 81
+  },
+  "soc-san-antonio-fc": {
+   "file": "soc-san-antonio-fc.webp",
+   "h": 96,
+   "w": 82
+  },
+  "soc-san-diego-fc": {
+   "file": "soc-san-diego-fc.webp",
+   "h": 96,
+   "w": 73
+  },
+  "soc-san-diego-sockers": {
+   "file": "soc-san-diego-sockers.webp",
+   "h": 96,
+   "w": 85
+  },
+  "soc-san-jose-earthquakes": {
+   "file": "soc-san-jose-earthquakes.webp",
+   "h": 96,
+   "w": 77
+  },
+  "soc-sarasota-paradise": {
+   "file": "soc-sarasota-paradise.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-seattle-sounders-fc": {
+   "file": "soc-seattle-sounders-fc.webp",
+   "h": 96,
+   "w": 65
+  },
+  "soc-spokane-velocity-fc": {
+   "file": "soc-spokane-velocity-fc.webp",
+   "h": 96,
+   "w": 83
+  },
+  "soc-sporting-kansas-city": {
+   "file": "soc-sporting-kansas-city.webp",
+   "h": 96,
+   "w": 85
+  },
+  "soc-st-louis-ambush": {
+   "file": "soc-st-louis-ambush.webp",
+   "h": 48,
+   "w": 96
+  },
+  "soc-st-louis-city-sc": {
+   "file": "soc-st-louis-city-sc.webp",
+   "h": 96,
+   "w": 73
+  },
+  "soc-tacoma-stars": {
+   "file": "soc-tacoma-stars.webp",
+   "h": 47,
+   "w": 96
+  },
+  "soc-tampa-bay-rowdies": {
+   "file": "soc-tampa-bay-rowdies.webp",
+   "h": 75,
+   "w": 96
+  },
+  "soc-toronto-fc": {
+   "file": "soc-toronto-fc.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-union-omaha": {
+   "file": "soc-union-omaha.webp",
+   "h": 96,
+   "w": 59
+  },
+  "soc-utica-city-fc": {
+   "file": "soc-utica-city-fc.webp",
+   "h": 96,
+   "w": 96
+  },
+  "soc-vancouver-fc": {
+   "file": "soc-vancouver-fc.webp",
+   "h": 58,
+   "w": 96
+  },
+  "soc-vancouver-whitecaps-fc": {
+   "file": "soc-vancouver-whitecaps-fc.webp",
+   "h": 96,
+   "w": 74
+  },
+  "soc-westchester-sc": {
+   "file": "soc-westchester-sc.webp",
+   "h": 96,
+   "w": 96
+  },
+  "ult-atlanta-hustle": {
+   "file": "ult-atlanta-hustle.webp",
+   "h": 96,
+   "w": 77
+  },
+  "ult-austin-sol": {
+   "file": "ult-austin-sol.webp",
+   "h": 96,
+   "w": 96
+  },
+  "ult-boston-glory": {
+   "file": "ult-boston-glory.webp",
+   "h": 76,
+   "w": 96
+  },
+  "ult-carolina-flyers": {
+   "file": "ult-carolina-flyers.webp",
+   "h": 64,
+   "w": 96
+  },
+  "ult-chicago-union": {
+   "file": "ult-chicago-union.webp",
+   "h": 88,
+   "w": 96
+  },
+  "ult-colorado-apex": {
+   "file": "ult-colorado-apex.webp",
+   "h": 96,
+   "w": 96
+  },
+  "ult-dc-breeze": {
+   "file": "ult-dc-breeze.webp",
+   "h": 96,
+   "w": 96
+  },
+  "ult-houston-havoc": {
+   "file": "ult-houston-havoc.webp",
+   "h": 96,
+   "w": 96
+  },
+  "ult-indianapolis-alleycats": {
+   "file": "ult-indianapolis-alleycats.webp",
+   "h": 50,
+   "w": 96
+  },
+  "ult-madison-radicals": {
+   "file": "ult-madison-radicals.webp",
+   "h": 96,
+   "w": 96
+  },
+  "ult-minnesota-wind-chill": {
+   "file": "ult-minnesota-wind-chill.webp",
+   "h": 96,
+   "w": 96
+  },
+  "ult-montreal-royal": {
+   "file": "ult-montreal-royal.webp",
+   "h": 96,
+   "w": 96
+  },
+  "ult-new-york-empire": {
+   "file": "ult-new-york-empire.webp",
+   "h": 96,
+   "w": 86
+  },
+  "ult-oakland-spiders": {
+   "file": "ult-oakland-spiders.webp",
+   "h": 94,
+   "w": 96
+  },
+  "ult-oregon-steel": {
+   "file": "ult-oregon-steel.webp",
+   "h": 96,
+   "w": 96
+  },
+  "ult-philadelphia-phoenix": {
+   "file": "ult-philadelphia-phoenix.webp",
+   "h": 90,
+   "w": 96
+  },
+  "ult-pittsburgh-thunderbirds": {
+   "file": "ult-pittsburgh-thunderbirds.webp",
+   "h": 96,
+   "w": 96
+  },
+  "ult-salt-lake-shred": {
+   "file": "ult-salt-lake-shred.webp",
+   "h": 81,
+   "w": 96
+  },
+  "ult-san-diego-growlers": {
+   "file": "ult-san-diego-growlers.webp",
+   "h": 96,
+   "w": 96
+  },
+  "ult-seattle-cascades": {
+   "file": "ult-seattle-cascades.webp",
+   "h": 96,
+   "w": 81
+  },
+  "ult-toronto-rush": {
+   "file": "ult-toronto-rush.webp",
+   "h": 94,
+   "w": 96
+  },
+  "ult-vegas-bighorns": {
+   "file": "ult-vegas-bighorns.webp",
+   "h": 93,
+   "w": 96
+  }
+ },
+ "size": 96
+}
