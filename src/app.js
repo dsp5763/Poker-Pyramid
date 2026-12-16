@@ -38,7 +38,10 @@
     $('yr').textContent = S.year;
     $('prev').disabled = view === 0; $('next').disabled = last;
     $('play').disabled = !last || S.played || working;
-    $('go').disabled = !last || S.year >= D.y1 || working; $('all').disabled = !last || (S.year >= D.y1 && S.played) || working;
+    // step 8b: when 2025 has been played in a standard game, Next season offers endless mode; in endless mode the long run plays 10 seasons
+    const offerEndless = !G.endless && S.year >= D.y1 && S.played;
+    $('go').textContent = offerEndless ? 'Play on past ' + D.y1 + '…' : 'Next season →'; $('all').textContent = G.endless ? 'Play 10 seasons' : 'Play to ' + D.y1;
+    $('go').disabled = !last || (S.year >= PP.lastYear(G) && !offerEndless) || working; $('all').disabled = !last || (S.year >= PP.lastYear(G) && S.played) || working;
     const nTeams = Object.keys(S.c0).length, nTables = S.tiers.reduce((a, t) => a + t.length, 0), ev = S.events;
     const list = (a, cls) => a.length ? a.slice(0, 6).map(c => '<span class="' + cls + '">' + esc(teamName(c)) + '</span>').join(', ') + (a.length > 6 ? ' and ' + (a.length - 6) + ' more' : '') : 'none';
     $('summary').innerHTML = '<span><b>' + nTeams + '</b> teams</span><span><b>' + B + '</b> tiers</span><span><b>' + nTables + '</b> tables</span>' +

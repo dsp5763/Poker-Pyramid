@@ -227,7 +227,7 @@
         let txt = 'Your team sat out this season.';
         if (pl) {
           const lg = S.league && S.league[pl.t], tb = S.tiers[pl.t][pl.j], of = lg ? lg.order.length : tb.finish.length, pos = (lg ? lg.order.indexOf(my) : tb.finish.indexOf(my)) + 1;
-          const f = S.fate[my], leaves = G.chips[my] === 0 && D.score(my, S.year + 1) === 0 && S.year < D.y1;
+          const f = S.fate[my], leaves = G.chips[my] === 0 && D.score(my, S.year + 1) === 0 && S.year < D.y1;   // (never after 2025: nobody leaves in endless mode)
           txt = '<b>' + S.year + ' is over.</b> ' + esc(nm(my)) + ' finished <b>' + ord(pos) + ' of ' + of + '</b> in tier ' + (pl.t + 1) + ' (' + esc(lg ? tb.names.tier : tb.names.mix) + ').' +
             (pl.t === 0 && pos === 1 ? ' <b class="gold">World Poker Champions!</b>' : '') +
             (leaves ? ' <b class="down">Out of chips with no income next season: the team leaves the pyramid.</b>' : f === 'up' ? ' <b class="up">▲ Promoted to tier ' + pl.t + '.</b>' : f === 'down' ? ' <b class="down">▼ Relegated to tier ' + (pl.t + 2) + '.</b>' : ' Stays in tier ' + (pl.t + 1) + '.') +
@@ -239,7 +239,8 @@
         return;
       }
       if (phase === 'wait') { el.innerHTML = '<div class="dim waitmsg">' + (busy ? 'The other tables are playing…' : '') + '</div>'; return; }
-      el.innerHTML = '<div class="dim waitmsg">' + (G.my == null ? 'You have no team yet: start a new game.' : last(G).played && last(G).year >= D.y1 ? 'The game is over: ' + D.y1 + ' was the last season.' : last(G).played ? 'This season is over. Press <b>Next season →</b>, then <b>Play season</b> to sit at your table.' : 'Press <b>Play season</b> to sit down at your table.') + '</div>';
+      el.innerHTML = '<div class="dim waitmsg">' + (G.my == null ? 'You have no team yet: start a new game.' : last(G).played && last(G).year >= PP.lastYear(G) ? 'The game is over: ' + D.y1 + ' was the last season. <button id="w-endless">Play on past ' + D.y1 + '…</button>' : last(G).played ? 'This season is over. Press <b>Next season →</b>, then <b>Play season</b> to sit at your table.' : 'Press <b>Play season</b> to sit down at your table.') + '</div>';
+      const we = $('w-endless'); if (we) we.onclick = offerEndless;   // step 8b
     }
     let asPick = '';
     function animCtrl(rep) {
@@ -324,12 +325,13 @@
     }
 
     /* ---------------- the computer's seasons: one, or on to 2025 with progress and a Stop button ---------------- */
-    function* seasonsGen(G, many) {
+    function* seasonsGen(G, many, upTo) {
       for (;;) {
         const S = last(G);
         if (!S.played) { if (G.my != null && !(S.year in G.auto)) G.auto[S.year] = ''; yield* PP.seasonSteps(G, true); }
         yield { season: S.year };
         if (!PP.advance(G)) return;
+        if (G.year > upTo) { yield { season: G.year, next: true }; return; }   // step 8b: endless mode plays 10 seasons at a time
         if (offersWait(G)) { yield { season: G.year, offers: true }; return; }   // step 7b (owner): playing on stops for your job offers
         if (!many) { yield { season: G.year, next: true }; return; }
       }
@@ -342,22 +344,35 @@
     /** if offers wait, open the Job offers screen (and report it so the caller stops) */
     function offerCheck() { const G = ctx.G(); if (!offersWait(G)) return false; ctx.showMain('off'); return true; }
     function computerSeason() { runSeasons(false, true); }
-    function nextSeason() { if (busy || offerCheck()) return; runSeasons(false, false); }
+    function nextSeason() { if (busy || offerCheck()) return; if (canEndless()) { offerEndless(); return; } runSeasons(false, false); }
+    /* ---------------- step 8b: endless mode, offered when 2025 has been played (owner, 16 Dec 2026: offered then, not at the start) ---------------- */
+    function canEndless() { const G = ctx.G(); return !G.endless && last(G).year >= D.y1 && last(G).played; }
+    function offerEndless() {
+      if (!canEndless()) return;
+      dialog('<h2>Play on past ' + D.y1 + '?</h2><p>' + D.y1 + ' is the last season with real team ratings. In <b>endless mode</b> you can carry on for as long as you like.</p>' +
+        '<ul><li>Each season\'s income is <b>prize money for the season before</b>: ' + PP.PRIZE_TOP.toLocaleString() + ' chips for the World Poker Champion, sliding smoothly down to ' + PP.PRIZE_BOTTOM + ' for last place in the bottom tier. Every table\'s winner earns its tier\'s top prize.</li>' +
+        '<li>Plus a <b>legacy</b>, fixed when ' + D.y1 + ' ends: half the team\'s average yearly income up to ' + D.y1 + ', plus 5 × its team reputation. The history part falls a point a year, from 100% in ' + (D.y1 + 1) + ' to 10% in ' + (D.y1 + 91) + '; then the reputation part falls the same way, to 10% in ' + (D.y1 + 181) + '. Both stay at 10% for good.</li>' +
+        '<li>No team leaves the pyramid and no new teams join: the ' + D.N.toLocaleString() + ' teams play on. A team out of the pyramid in ' + D.y1 + ' comes back in ' + (D.y1 + 1) + ', in the bottom tier.</li>' +
+        '<li>Team goals come from the chips a team brings, against its tier.</li>' +
+        '<li>Loading a saved game replays every season from ' + D.y0 + ', so it takes longer the further you go.</li></ul>' +
+        '<p><button class="main" id="e-yes">Play on</button> <button data-x>Not now</button></p>');
+      $('e-yes').onclick = () => { ctx.G().endless = true; closeDlg(); autosave(); ctx.render(); bar(); };
+    }
     function playToEnd() { if (busy || offerCheck()) return; runSeasons(true, false); }
     function runSeasons(many, justThis) {
       if (busy) return;
-      const G = ctx.G(), y0 = last(G).year, n = D.y1 - y0 + 1; stopAsked = false; resetSeason(); lastHand = null; phase = 'idle';
+      const G = ctx.G(), y0 = last(G).year, n = G.endless ? 10 : D.y1 - y0 + 1, upTo = y0 + n - 1; stopAsked = false; resetSeason(); lastHand = null; phase = 'idle';
       const S0 = last(G); let drawn = 0;
       if (justThis) { if (G.my != null && !(S0.year in G.auto)) G.auto[S0.year] = ''; drive(PP.seasonSteps(G, true), { tick: v => { if (v.tier !== undefined) prog('Playing ' + S0.year + ': tier ' + (v.tier + 1) + ' of ' + S0.tiers.length, (v.tier + 1) / S0.tiers.length); }, done: () => { prog(null); ctx.render(); autosave(); } }); return; }
-      drive(seasonsGen(G, many), {
+      drive(seasonsGen(G, many, many ? upTo : Infinity), {
         tick: v => {
           const S = last(G), k = S.year - y0;
-          if (v.tier !== undefined) prog((many ? 'Playing to ' + D.y1 + ': ' : 'Playing ') + S.year + ', tier ' + (v.tier + 1) + ' of ' + S.tiers.length + (many ? ' · season ' + (k + 1) + ' of ' + n : ''), many ? (k + (v.tier + 1) / S.tiers.length) / n : (v.tier + 1) / S.tiers.length, many);
+          if (v.tier !== undefined) prog((many ? 'Playing to ' + upTo + ': ' : 'Playing ') + S.year + ', tier ' + (v.tier + 1) + ' of ' + S.tiers.length + (many ? ' · season ' + (k + 1) + ' of ' + n : ''), many ? (k + (v.tier + 1) / S.tiers.length) / n : (v.tier + 1) / S.tiers.length, many);
           if (v.season !== undefined && (!many || performance.now() - drawn > 1500)) { drawn = performance.now(); ctx.render(); if (many && S.played) autosave(); }   // during a long run, redraw the map and pyramid at most every 1.5 s
         },
         stop: v => many && stopAsked && v.season !== undefined,
         stopped: () => { stopAsked = false; ctx.render(); autosave(); },
-        done: () => { prog(null); ctx.render(); autosave(); offerCheck(); }
+        done: () => { prog(null); ctx.render(); autosave(); if (!offerCheck() && canEndless()) offerEndless(); }
       });
     }
 

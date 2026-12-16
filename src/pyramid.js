@@ -63,7 +63,50 @@
     return G;
   }
 
-  function makeSeason(G, y, tiers, arrival, ev) {
+  /* ---------------- step 8b, endless mode (owner, 16 Dec 2026): past the last researched season (2025) there are no scores, so each
+     season's income is prize money for the season just played: 1,000 for the World Poker Champion, sliding smoothly down to 10 for last place
+     in the bottom tier. Each tier covers an equal step on that sliding scale (×0.01^(1/tiers)); a team's place is its place in its tier (the
+     poker league) or at its table (below it), so every table's winner gets its tier's top prize. No team leaves and none joins after 2025. */
+  const PRIZE_TOP = 1000, PRIZE_BOTTOM = 10;
+  /* the second income, legacy (owner, 16 Dec 2026): fixed when 2025 ends, for every team: 5 × its team reputation then (0-100), plus half its
+     average yearly income from its first season to 2025 (hiatus years count as 0). The history part goes first: in full in 2026, then 99%,
+     98% … down to 10% in 2116, while the reputation part stays in full; then the reputation part falls the same way, 99% in 2117 down to 10%
+     in 2206. Both stay at 10% for good after that. */
+  const LEGACY_REP = 5, LEGACY_AVG = 0.5, LEGACY_STEP = 0.01, LEGACY_FLOOR = 0.10;
+  function legacyBase(G) {
+    const D = G.D, rep = [], avg = [];
+    for (let c = 0; c < D.N; c++) {
+      let s = 0, n = 0; for (let y = D.joinYear(c); y <= D.y1; y++) { s += D.score(c, y); n++; }
+      rep.push(LEGACY_REP * PP.mgr.teamRep(G, c)); avg.push(n ? LEGACY_AVG * s / n : 0);
+    }
+    return { rep, avg };
+  }
+  /** the shares of the legacy paid in season y: [history part, reputation part]. History: 1 in 2026 … 0.10 from 2116; reputation: 1 until
+      2116, then 0.99 in 2117 … 0.10 from 2206 */
+  const legacyShare = (D, y) => {
+    const n = y - D.y1 - 1, steps = Math.round((1 - LEGACY_FLOOR) / LEGACY_STEP);   // 90 steps of 1 point
+    return [Math.max(LEGACY_FLOOR, 1 - LEGACY_STEP * n), Math.max(LEGACY_FLOOR, Math.min(1, 1 - LEGACY_STEP * (n - steps)))];
+  };
+  /** team c's legacy income in season y (endless mode only), in whole chips */
+  const legacyIncome = (G, c, y) => !G.legacy || y <= G.D.y1 ? 0 : Math.round(G.legacy.avg[c] * legacyShare(G.D, y)[0] + G.legacy.rep[c] * legacyShare(G.D, y)[1]);
+  function prizeMoney(G, S) {
+    const B = S.tiers.length, out = {}, r = PRIZE_BOTTOM / PRIZE_TOP;
+    const amt = (t, p, n) => Math.round(PRIZE_TOP * Math.pow(r, (t + (n > 1 ? p / (n - 1) : 0)) / B));
+    S.tiers.forEach((tables, t) => {
+      const lg = S.league && S.league[t];
+      tables.forEach(tb => { const order = lg ? lg.order : tb.finish; tb.finish.forEach(c => { out[c] = amt(t, order.indexOf(c), order.length); }); });
+    });
+    return out;
+  }
+  /** the game's last season: 2025 in the standard game, none in endless mode */
+  const lastYear = G => G.endless ? Infinity : G.D.y1;
+  /** a team's income in season y: its researched score up to 2025, then the prize money it was paid for the season before (endless mode) */
+  function income(G, c, y) {
+    if (y <= G.D.y1) return G.D.score(c, y);
+    const S = G.seasons[y - G.D.y0]; return (S && S.year === y && S.income[c]) || 0;
+  }
+
+  function makeSeason(G, y, tiers, arrival, ev, prize) {
     const D = G.D;
     const season = { year: y, played: false, events: ev, arrival, tiers: tiers.map((tables, t) => tables.map(ids => ({ seat: ids.slice(), finish: null, c0: null, c1: null }))) };
     season.tiers.forEach((tables, t) => {
@@ -71,7 +114,7 @@
       tables.forEach((tb, j) => { tb.names = names[j]; });
     });
     season.c0 = {}; for (const tables of tiers) for (const ids of tables) for (const c of ids) season.c0[c] = G.chips[c];
-    season.income = {}; for (const c in season.c0) season.income[c] = D.score(+c, y);
+    season.income = {}; for (const c in season.c0) season.income[c] = prize ? prize[c] || 0 : D.score(+c, y);
     return season;
   }
 
@@ -94,7 +137,7 @@
       score, a whole number), then its team reputation (step 7a; 0-100, to 0.01), then a seeded coin flip. */
   function tieBreak(G, y) {
     const D = G.D, tie = {};
-    for (let c = 0; c < D.N; c++) tie[c] = D.score(c, y) + Math.round(PP.mgr.teamRep(G, c) * 100) / 10001 * 0.99 + PP.hash32(G.seed, 'tie:' + y + ':' + c) / 4294967296 * 1e-6;
+    for (let c = 0; c < D.N; c++) tie[c] = income(G, c, y) + Math.round(PP.mgr.teamRep(G, c) * 100) / 10001 * 0.99 + PP.hash32(G.seed, 'tie:' + y + ':' + c) / 4294967296 * 1e-6;
     return tie;
   }
 
@@ -218,7 +261,8 @@
     const D = G.D, S = G.seasons[G.seasons.length - 1], y = S.year, ny = y + 1;
     if (!S.played) playSeason(G);
     PP.mgr.seasonEnd(G, S);   // step 7a: careers, reputations, sacking, retiring
-    if (ny > D.y1) return false;
+    if (ny > lastYear(G)) return false;
+    const endless = ny > D.y1, prize = endless ? prizeMoney(G, S) : null;   // step 8b: past 2025, prize money instead of scores
     const B = S.tiers.length, L = [], ev = { joined: [], returned: [], left: [], newTier: false }, move = {};
     // 1. movement as playSeason decided it (S.fate): the poker league's winners up and its relegated down; below it, each table's top up and
     // bottom two down (nobody down from the bottom tier). cls orders a tier: stayers, came down, came up, newcomers. fin: place in the tier
@@ -230,13 +274,17 @@
         if (f === 'up') { nt = t - 1; cls = 2; }
         else if (f === 'down') { nt = t + 1; cls = 1; }
         // 2. a busted team with no income next season leaves the pyramid
-        if (G.chips[c] === 0 && D.score(c, ny) === 0) { G.inP[c] = false; G.timesLeft[c]++; ev.left.push(c); move[c] = 'left'; return; }
+        if (!endless && G.chips[c] === 0 && D.score(c, ny) === 0) { G.inP[c] = false; G.timesLeft[c]++; ev.left.push(c); move[c] = 'left'; return; }
         (L[nt] = L[nt] || []).push({ c, cls, fin: pos, from: t });
       });
     }));
     // 3. new and returning teams join the bottom tier (ordered by their score)
     const joiners = [];
     for (let i = 0; i < D.N; i++) if (!G.inP[i] && D.joinYear(i) <= ny && D.score(i, ny) > 0) joiners.push(i);
+    // step 8b (owner, 16 Dec 2026): a team out of the pyramid when 2025 ends comes back in 2026, in the bottom tier, with the bottom prize
+    if (ny === D.y1 + 1) for (let i = 0; i < D.N; i++) if (!G.inP[i] && G.ever[i]) { joiners.push(i); prize[i] = PRIZE_BOTTOM; }
+    if (ny === D.y1 + 1) G.legacy = legacyBase(G);   // the legacy is fixed now, from 2025's reputations (seasonEnd has just updated them)
+    if (endless) for (const c in prize) prize[c] += legacyIncome(G, +c, ny);   // this season's income: prize money plus the legacy
     joiners.sort((a, b) => D.score(b, ny) - D.score(a, ny) || a - b);
     joiners.forEach((c, k) => {
       (G.ever[c] ? ev.returned : ev.joined).push(c);
@@ -284,8 +332,8 @@
     S.move = move;
     // 6. next season: income paid on top of the chips carried over
     G.year = ny; G.played = false;
-    for (let i = 0; i < D.N; i++) if (G.inP[i]) G.chips[i] += D.score(i, ny);
-    G.seasons.push(makeSeason(G, ny, tiers, arrival, ev));
+    for (let i = 0; i < D.N; i++) if (G.inP[i]) G.chips[i] += endless ? prize[i] || 0 : D.score(i, ny);
+    G.seasons.push(makeSeason(G, ny, tiers, arrival, ev, prize));
     return true;
   }
 
@@ -297,14 +345,14 @@
   function saveGame(G, mid) {
     const S = G.seasons[G.seasons.length - 1], log = {};
     for (const k in G.log) log[k] = G.log[k].map(encD).join(' ');
-    return { game: 'poker-pyramid', v: 2, seed: G.seed, my: G.my0 != null ? G.my0 : G.my, jobs: Object.assign({}, G.jobs), year: S.year, played: !!S.played, mid: !!mid && !S.played, auto: Object.assign({}, G.auto), autoRest: Object.assign({}, G.autoRest), log, hash: gameHash(G) };
+    return { game: 'poker-pyramid', v: 2, seed: G.seed, my: G.my0 != null ? G.my0 : G.my, jobs: Object.assign({}, G.jobs), year: S.year, played: !!S.played, mid: !!mid && !S.played, auto: Object.assign({}, G.auto), autoRest: Object.assign({}, G.autoRest), log, hash: gameHash(G), ...(G.endless ? { endless: true } : {}) };
   }
   /** Loading, as a generator (so the page can show progress): yields { G } first, then ticks; it ends where the save was made, or yields
       the { need } the save stopped at (a save made in the middle of your table). */
   function* loadSteps(D, sv) {
     if (sv && sv.game === 'poker-pyramid' && sv.v === 1) throw new Error('This save was made before managers were added (step 7a) and no longer loads. Please start a new game.');
     if (!sv || sv.game !== 'poker-pyramid' || sv.v !== 2) throw new Error('This is not a Poker Pyramid save.');
-    const G = newGame(D, sv.seed); G.my = sv.my; G.jobs = Object.assign({}, sv.jobs || {}); G.auto = Object.assign({}, sv.auto); G.autoRest = Object.assign({}, sv.autoRest);
+    const G = newGame(D, sv.seed); G.my = sv.my; G.jobs = Object.assign({}, sv.jobs || {}); G.auto = Object.assign({}, sv.auto); G.autoRest = Object.assign({}, sv.autoRest); G.endless = !!sv.endless;
     for (const k in sv.log) G.log[k] = sv.log[k] ? sv.log[k].split(' ').map(decD) : [];
     yield { G };
     while (G.year < sv.year) {
@@ -404,6 +452,6 @@
     return out;
   }
 
-  Object.assign(PP, { SEATS, LEAGUE, LT, LEAGUE_SIZE, TOP_TIER_CAP, EARLY_CAP, EARLY_CAP_UNTIL, capFor, REL_CAP, tierSizes, tableCount, newGame, playSeason, seasonSteps, saveGame, loadSteps, encD, decD, advance, gameHash, nameTier, MIX, stubManagerStyle, tieBreak,
+  Object.assign(PP, { SEATS, LEAGUE, LT, LEAGUE_SIZE, TOP_TIER_CAP, EARLY_CAP, EARLY_CAP_UNTIL, capFor, REL_CAP, tierSizes, tableCount, newGame, playSeason, seasonSteps, saveGame, loadSteps, encD, decD, advance, gameHash, nameTier, MIX, stubManagerStyle, tieBreak, prizeMoney, legacyIncome, legacyShare, lastYear, income, PRIZE_TOP, PRIZE_BOTTOM,
     LEAGUE_NAME_SETS, leagueNames: () => LEAGUE_NAME_SETS[LEAGUE_NAME_SET].slice(), setLeagueNames: k => { if (LEAGUE_NAME_SETS[k]) LEAGUE_NAME_SET = k; } });
 })(typeof window !== 'undefined' ? window : globalThis);

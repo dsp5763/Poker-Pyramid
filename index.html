@@ -788,7 +788,10 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
       Returns { name, born, field, fame } (fame 0 and field '' for a made-up name; born is then the manager's own). */
   function one(seed, id, born, band, used, taken) {
     const by = byYear(), order = [band]; for (let k = 1; k < 5; k++) { if (band - k >= 1) order.push(band - k); if (band + k <= 5) order.push(band + k); }
-    for (let w = 5; ; w += 5) {
+    // step 8b: once every real person is used (endless mode, about the 2220s), skip the search: it would find no one, and scanning the whole
+    // list for every new manager made each season about a third slower. The names given are the same either way.
+    let real = 0; for (const B of by.values()) for (const L of B) real += L.length;
+    for (let w = 5; used.size < real; w += 5) {
       const a = Math.max(LO, born - w), b = Math.min(HI, born + w);
       for (const f of order) { const L = listIn(by, used, a, b, f); if (L.length) { const i = L[Math.floor(U(seed, 'mfame' + id) * L.length)]; used.add(i); const r = FAMOUS[i]; taken.add(r[0]); return { name: r[0], born: r[1], field: FIELD[r[2]] || r[2], fame: r[3], i }; } }
       if (a <= LO && b >= HI) break;
@@ -891,14 +894,14 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
   }
   /** the most team c will bid for manager m this off-season */
   function maxBid(G, y, T, c, m) {
-    const spare = Math.max(0, G.chips[c] - floorOf(G, y, T, c)), inc = G.D.score(c, y), q = m.rep / 100;
+    const spare = Math.max(0, G.chips[c] - floorOf(G, y, T, c)), inc = PP.income(G, c, y), q = m.rep / 100;
     // a team with no spare chips has no choice: it may still pay what a brand-new manager would cost (2% of income), to anyone who takes it
     let b = Math.max(Math.floor(Math.min(spare, (CFG.share[0] + CFG.share[1] * q * q) * inc)), noChoice(G, y, c));
     // owner, 16 Dec 2026: below the poker league a team may always keep its own manager for the price he would stay for (his ask), floor or not
     if (m.team === c && T.tier[c] >= PP.LT) b = Math.max(b, Math.min(G.chips[c], ask(m)));
     return b;
   }
-  const noChoice = (G, y, c) => Math.max(0, Math.min(G.chips[c], Math.max(1, Math.round(CFG.brandNew * G.D.score(c, y)))));
+  const noChoice = (G, y, c) => Math.max(0, Math.min(G.chips[c], Math.max(1, Math.round(CFG.brandNew * PP.income(G, c, y)))));
   /** what a team's reputation is worth to manager m, in chips */
   const repWorth = (G, m, c) => G.mg.rep[c] * (CFG.repW[0] + CFG.repW[1] * m.rep / 100);
 
@@ -926,13 +929,15 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     const D = G.D, y = S.year, ids = [], tier = {};
     S.tiers.forEach((tables, t) => tables.forEach(tb => tb.seat.forEach(c => { ids.push(c); tier[c] = t; })));
     const sizes = S.tiers.map(tables => tables.reduce((a, tb) => a + tb.seat.length, 0));
-    const byScore = ids.slice().sort((a, b) => D.score(b, y) - D.score(a, y) || a - b), place = {};
+    // step 8b (owner, 16 Dec 2026): past 2025 there is no researched score, so the goal comes from the chips the team brings (S.c0)
+    const rate = y > D.y1 ? c => S.c0[c] || 0 : c => D.score(c, y);
+    const byScore = ids.slice().sort((a, b) => rate(b) - rate(a) || a - b), place = {};
     let k = 0; sizes.forEach((n, t) => { for (let i = 0; i < n; i++) place[byScore[k++]] = t; });
     const g = {}, B = S.tiers.length;
     for (const c of ids) {
       const t = tier[c], p = place[c];
       let goal = p < t ? 'up' : p > t ? 'stay' : 'top';
-      if (t === 0) { const top = S.tiers[0][0].seat.slice().sort((a, b) => D.score(b, y) - D.score(a, y) || a - b); goal = top.indexOf(c) < 2 ? 'up' : p > 0 ? 'stay' : 'top'; }
+      if (t === 0) { const top = S.tiers[0][0].seat.slice().sort((a, b) => rate(b) - rate(a) || a - b); goal = top.indexOf(c) < 2 ? 'up' : p > 0 ? 'stay' : 'top'; }
       if (goal === 'stay' && t === B - 1) goal = 'top';   // nobody goes down from the bottom tier
       g[c] = goal;
     }
@@ -972,7 +977,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
         startJob(G, you, to, y); delete you.wait; G.my = to; pay[to] = o.pay; taken.add(to);
       } else if (you.team < 0 && you.wait !== undefined && inS.has(you.wait)) {   // your team joins the pyramid: you take it
         const c = you.wait, inc = M.at[c]; if (inc >= 0) endJob(G, M.list[inc], y, 'replaced');
-        startJob(G, you, c, y); delete you.wait; G.my = c; pay[c] = Math.min(ask(you), Math.max(maxBid(G, y, T, c, you), Math.round(CFG.brandNew * D.score(c, y)))); taken.add(c);
+        startJob(G, you, c, y); delete you.wait; G.my = c; pay[c] = Math.min(ask(you), Math.max(maxBid(G, y, T, c, you), Math.round(CFG.brandNew * PP.income(G, c, y)))); taken.add(c);
       } else if (you.team >= 0 && inS.has(you.team)) {
         const c = you.team; pay[c] = Math.min(ask(you), Math.max(0, G.chips[c])); taken.add(c);   // prepOffers already let you go if your team couldn't pay you
       }
@@ -1043,7 +1048,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     const tmark = {};
     for (const c in S.mgr) {
       const cc = +c, m = M.list[S.mgr[c]], [pos, n, grp] = P[cc], t = tierOf[cc];
-      const exp = grp.slice().sort((a, b) => stack(b) - stack(a) || D.score(b, y) - D.score(a, y) || a - b).indexOf(cc);
+      const exp = grp.slice().sort((a, b) => stack(b) - stack(a) || PP.income(G, b, y) - PP.income(G, a, y) || a - b).indexOf(cc);
       const E = n > 1 ? (exp - pos) / (n - 1) : 0;
       const goal = S.goal[cc], fate = S.fate[cc], up = fate === 'up' || (t === 0 && pos === 0);
       const met = goal === 'up' ? pos === 0 : goal === 'stay' ? fate !== 'down' : pos < n / 2;
@@ -1209,7 +1214,50 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     return G;
   }
 
-  function makeSeason(G, y, tiers, arrival, ev) {
+  /* ---------------- step 8b, endless mode (owner, 16 Dec 2026): past the last researched season (2025) there are no scores, so each
+     season's income is prize money for the season just played: 1,000 for the World Poker Champion, sliding smoothly down to 10 for last place
+     in the bottom tier. Each tier covers an equal step on that sliding scale (×0.01^(1/tiers)); a team's place is its place in its tier (the
+     poker league) or at its table (below it), so every table's winner gets its tier's top prize. No team leaves and none joins after 2025. */
+  const PRIZE_TOP = 1000, PRIZE_BOTTOM = 10;
+  /* the second income, legacy (owner, 16 Dec 2026): fixed when 2025 ends, for every team: 5 × its team reputation then (0-100), plus half its
+     average yearly income from its first season to 2025 (hiatus years count as 0). The history part goes first: in full in 2026, then 99%,
+     98% … down to 10% in 2116, while the reputation part stays in full; then the reputation part falls the same way, 99% in 2117 down to 10%
+     in 2206. Both stay at 10% for good after that. */
+  const LEGACY_REP = 5, LEGACY_AVG = 0.5, LEGACY_STEP = 0.01, LEGACY_FLOOR = 0.10;
+  function legacyBase(G) {
+    const D = G.D, rep = [], avg = [];
+    for (let c = 0; c < D.N; c++) {
+      let s = 0, n = 0; for (let y = D.joinYear(c); y <= D.y1; y++) { s += D.score(c, y); n++; }
+      rep.push(LEGACY_REP * PP.mgr.teamRep(G, c)); avg.push(n ? LEGACY_AVG * s / n : 0);
+    }
+    return { rep, avg };
+  }
+  /** the shares of the legacy paid in season y: [history part, reputation part]. History: 1 in 2026 … 0.10 from 2116; reputation: 1 until
+      2116, then 0.99 in 2117 … 0.10 from 2206 */
+  const legacyShare = (D, y) => {
+    const n = y - D.y1 - 1, steps = Math.round((1 - LEGACY_FLOOR) / LEGACY_STEP);   // 90 steps of 1 point
+    return [Math.max(LEGACY_FLOOR, 1 - LEGACY_STEP * n), Math.max(LEGACY_FLOOR, Math.min(1, 1 - LEGACY_STEP * (n - steps)))];
+  };
+  /** team c's legacy income in season y (endless mode only), in whole chips */
+  const legacyIncome = (G, c, y) => !G.legacy || y <= G.D.y1 ? 0 : Math.round(G.legacy.avg[c] * legacyShare(G.D, y)[0] + G.legacy.rep[c] * legacyShare(G.D, y)[1]);
+  function prizeMoney(G, S) {
+    const B = S.tiers.length, out = {}, r = PRIZE_BOTTOM / PRIZE_TOP;
+    const amt = (t, p, n) => Math.round(PRIZE_TOP * Math.pow(r, (t + (n > 1 ? p / (n - 1) : 0)) / B));
+    S.tiers.forEach((tables, t) => {
+      const lg = S.league && S.league[t];
+      tables.forEach(tb => { const order = lg ? lg.order : tb.finish; tb.finish.forEach(c => { out[c] = amt(t, order.indexOf(c), order.length); }); });
+    });
+    return out;
+  }
+  /** the game's last season: 2025 in the standard game, none in endless mode */
+  const lastYear = G => G.endless ? Infinity : G.D.y1;
+  /** a team's income in season y: its researched score up to 2025, then the prize money it was paid for the season before (endless mode) */
+  function income(G, c, y) {
+    if (y <= G.D.y1) return G.D.score(c, y);
+    const S = G.seasons[y - G.D.y0]; return (S && S.year === y && S.income[c]) || 0;
+  }
+
+  function makeSeason(G, y, tiers, arrival, ev, prize) {
     const D = G.D;
     const season = { year: y, played: false, events: ev, arrival, tiers: tiers.map((tables, t) => tables.map(ids => ({ seat: ids.slice(), finish: null, c0: null, c1: null }))) };
     season.tiers.forEach((tables, t) => {
@@ -1217,7 +1265,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
       tables.forEach((tb, j) => { tb.names = names[j]; });
     });
     season.c0 = {}; for (const tables of tiers) for (const ids of tables) for (const c of ids) season.c0[c] = G.chips[c];
-    season.income = {}; for (const c in season.c0) season.income[c] = D.score(+c, y);
+    season.income = {}; for (const c in season.c0) season.income[c] = prize ? prize[c] || 0 : D.score(+c, y);
     return season;
   }
 
@@ -1240,7 +1288,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
       score, a whole number), then its team reputation (step 7a; 0-100, to 0.01), then a seeded coin flip. */
   function tieBreak(G, y) {
     const D = G.D, tie = {};
-    for (let c = 0; c < D.N; c++) tie[c] = D.score(c, y) + Math.round(PP.mgr.teamRep(G, c) * 100) / 10001 * 0.99 + PP.hash32(G.seed, 'tie:' + y + ':' + c) / 4294967296 * 1e-6;
+    for (let c = 0; c < D.N; c++) tie[c] = income(G, c, y) + Math.round(PP.mgr.teamRep(G, c) * 100) / 10001 * 0.99 + PP.hash32(G.seed, 'tie:' + y + ':' + c) / 4294967296 * 1e-6;
     return tie;
   }
 
@@ -1364,7 +1412,8 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     const D = G.D, S = G.seasons[G.seasons.length - 1], y = S.year, ny = y + 1;
     if (!S.played) playSeason(G);
     PP.mgr.seasonEnd(G, S);   // step 7a: careers, reputations, sacking, retiring
-    if (ny > D.y1) return false;
+    if (ny > lastYear(G)) return false;
+    const endless = ny > D.y1, prize = endless ? prizeMoney(G, S) : null;   // step 8b: past 2025, prize money instead of scores
     const B = S.tiers.length, L = [], ev = { joined: [], returned: [], left: [], newTier: false }, move = {};
     // 1. movement as playSeason decided it (S.fate): the poker league's winners up and its relegated down; below it, each table's top up and
     // bottom two down (nobody down from the bottom tier). cls orders a tier: stayers, came down, came up, newcomers. fin: place in the tier
@@ -1376,13 +1425,17 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
         if (f === 'up') { nt = t - 1; cls = 2; }
         else if (f === 'down') { nt = t + 1; cls = 1; }
         // 2. a busted team with no income next season leaves the pyramid
-        if (G.chips[c] === 0 && D.score(c, ny) === 0) { G.inP[c] = false; G.timesLeft[c]++; ev.left.push(c); move[c] = 'left'; return; }
+        if (!endless && G.chips[c] === 0 && D.score(c, ny) === 0) { G.inP[c] = false; G.timesLeft[c]++; ev.left.push(c); move[c] = 'left'; return; }
         (L[nt] = L[nt] || []).push({ c, cls, fin: pos, from: t });
       });
     }));
     // 3. new and returning teams join the bottom tier (ordered by their score)
     const joiners = [];
     for (let i = 0; i < D.N; i++) if (!G.inP[i] && D.joinYear(i) <= ny && D.score(i, ny) > 0) joiners.push(i);
+    // step 8b (owner, 16 Dec 2026): a team out of the pyramid when 2025 ends comes back in 2026, in the bottom tier, with the bottom prize
+    if (ny === D.y1 + 1) for (let i = 0; i < D.N; i++) if (!G.inP[i] && G.ever[i]) { joiners.push(i); prize[i] = PRIZE_BOTTOM; }
+    if (ny === D.y1 + 1) G.legacy = legacyBase(G);   // the legacy is fixed now, from 2025's reputations (seasonEnd has just updated them)
+    if (endless) for (const c in prize) prize[c] += legacyIncome(G, +c, ny);   // this season's income: prize money plus the legacy
     joiners.sort((a, b) => D.score(b, ny) - D.score(a, ny) || a - b);
     joiners.forEach((c, k) => {
       (G.ever[c] ? ev.returned : ev.joined).push(c);
@@ -1430,8 +1483,8 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     S.move = move;
     // 6. next season: income paid on top of the chips carried over
     G.year = ny; G.played = false;
-    for (let i = 0; i < D.N; i++) if (G.inP[i]) G.chips[i] += D.score(i, ny);
-    G.seasons.push(makeSeason(G, ny, tiers, arrival, ev));
+    for (let i = 0; i < D.N; i++) if (G.inP[i]) G.chips[i] += endless ? prize[i] || 0 : D.score(i, ny);
+    G.seasons.push(makeSeason(G, ny, tiers, arrival, ev, prize));
     return true;
   }
 
@@ -1443,14 +1496,14 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
   function saveGame(G, mid) {
     const S = G.seasons[G.seasons.length - 1], log = {};
     for (const k in G.log) log[k] = G.log[k].map(encD).join(' ');
-    return { game: 'poker-pyramid', v: 2, seed: G.seed, my: G.my0 != null ? G.my0 : G.my, jobs: Object.assign({}, G.jobs), year: S.year, played: !!S.played, mid: !!mid && !S.played, auto: Object.assign({}, G.auto), autoRest: Object.assign({}, G.autoRest), log, hash: gameHash(G) };
+    return { game: 'poker-pyramid', v: 2, seed: G.seed, my: G.my0 != null ? G.my0 : G.my, jobs: Object.assign({}, G.jobs), year: S.year, played: !!S.played, mid: !!mid && !S.played, auto: Object.assign({}, G.auto), autoRest: Object.assign({}, G.autoRest), log, hash: gameHash(G), ...(G.endless ? { endless: true } : {}) };
   }
   /** Loading, as a generator (so the page can show progress): yields { G } first, then ticks; it ends where the save was made, or yields
       the { need } the save stopped at (a save made in the middle of your table). */
   function* loadSteps(D, sv) {
     if (sv && sv.game === 'poker-pyramid' && sv.v === 1) throw new Error('This save was made before managers were added (step 7a) and no longer loads. Please start a new game.');
     if (!sv || sv.game !== 'poker-pyramid' || sv.v !== 2) throw new Error('This is not a Poker Pyramid save.');
-    const G = newGame(D, sv.seed); G.my = sv.my; G.jobs = Object.assign({}, sv.jobs || {}); G.auto = Object.assign({}, sv.auto); G.autoRest = Object.assign({}, sv.autoRest);
+    const G = newGame(D, sv.seed); G.my = sv.my; G.jobs = Object.assign({}, sv.jobs || {}); G.auto = Object.assign({}, sv.auto); G.autoRest = Object.assign({}, sv.autoRest); G.endless = !!sv.endless;
     for (const k in sv.log) G.log[k] = sv.log[k] ? sv.log[k].split(' ').map(decD) : [];
     yield { G };
     while (G.year < sv.year) {
@@ -1550,7 +1603,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     return out;
   }
 
-  Object.assign(PP, { SEATS, LEAGUE, LT, LEAGUE_SIZE, TOP_TIER_CAP, EARLY_CAP, EARLY_CAP_UNTIL, capFor, REL_CAP, tierSizes, tableCount, newGame, playSeason, seasonSteps, saveGame, loadSteps, encD, decD, advance, gameHash, nameTier, MIX, stubManagerStyle, tieBreak,
+  Object.assign(PP, { SEATS, LEAGUE, LT, LEAGUE_SIZE, TOP_TIER_CAP, EARLY_CAP, EARLY_CAP_UNTIL, capFor, REL_CAP, tierSizes, tableCount, newGame, playSeason, seasonSteps, saveGame, loadSteps, encD, decD, advance, gameHash, nameTier, MIX, stubManagerStyle, tieBreak, prizeMoney, legacyIncome, legacyShare, lastYear, income, PRIZE_TOP, PRIZE_BOTTOM,
     LEAGUE_NAME_SETS, leagueNames: () => LEAGUE_NAME_SETS[LEAGUE_NAME_SET].slice(), setLeagueNames: k => { if (LEAGUE_NAME_SETS[k]) LEAGUE_NAME_SET = k; } });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -1588,9 +1641,9 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     if (!S.played) return null;
     if (S.move && S.move[c] !== undefined) return S.move[c];
     const D = G.D, B = S.tiers.length;
-    if (S.year >= D.y1) return null;
+    if (S.year >= PP.lastYear(G)) return null;
     const chips = (S.tiers[p.t][p.j].c1 || [])[p.k];
-    if (chips === 0 && D.score(c, S.year + 1) === 0) return 'left';
+    if (S.year < D.y1 && chips === 0 && D.score(c, S.year + 1) === 0) return 'left';   // step 8b: nobody leaves after 2025
     if (S.fate && S.fate[c]) return S.fate[c];
     return p.pos === 0 && p.t > 0 ? 'up' : p.pos >= p.n - 2 && p.t < B - 1 ? 'down' : 'stay';
   }
@@ -1649,7 +1702,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     const nTeams = Object.keys(S.c0).length;
     h += '<div class="legend" style="margin:4px 0 8px">' + (S.played
       ? '<b>' + nTeams + '</b> teams · <span class="up">▲ ' + up + ' up</span> · <span class="down">▼ ' + down + ' down</span> · ✕ ' + left + ' left the pyramid · new ' + ev.joined.length + ' · back ' + ev.returned.length +
-        (ev.newTier ? ' · <b style="color:var(--gold)">a new tier opened</b>' : '') + (S.year >= D.y1 ? ' · last season of the game, so nothing is decided after it' : '')
+        (ev.newTier ? ' · <b style="color:var(--gold)">a new tier opened</b>' : '') + (S.year >= PP.lastYear(G) ? ' · last season of the game, so nothing is decided after it' : '') + (S.year > D.y1 ? ' · endless mode: income is prize money for the season before' : '')
       : 'This season is not played yet. Start = chips carried over plus this year\'s income. Press <b>Play season</b> on the Pyramid screen.') + '</div>';
     return h + bodies.join('') + '</div>';
   }
@@ -1698,7 +1751,8 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     const NT = Math.max(2, ...hist.filter(x => x.in).map(x => x.tier));
     const W = 1000, L = 64, R = 46, Tp = 8, BH = 54, PAD = 7, CH = 64, GAP = 18;
     const bandsEnd = Tp + NT * BH, chipTop = bandsEnd + GAP, H = chipTop + CH + 24;
-    const y0 = D.y0, y1 = D.y1, xs = y => L + (y - y0) / (y1 + 1 - y0) * (W - L - R);
+    const y0 = D.y0, y1 = Math.max(D.y1, G.seasons[G.seasons.length - 1].year), xs =   // step 8b: the axis grows in endless mode
+      y => L + (y - y0) / (y1 + 1 - y0) * (W - L - R);
     const top = t => Tp + (t - 1) * BH;
     let g = '';
     for (let t = 1; t <= NT; t++) {
@@ -1708,8 +1762,9 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
         '<text x="' + (W - R + 6) + '" y="' + (top(t) + PAD + 3) + '" style="font-size:9px">1st</text><text x="' + (W - R + 6) + '" y="' + (top(t) + BH - PAD + 3) + '" style="font-size:9px">last</text>';
     }
     g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + bandsEnd + '" y2="' + bandsEnd + '" style="stroke:var(--line)"/>';
-    for (let y = 1920; y <= y1; y += 10) g += '<line x1="' + xs(y).toFixed(1) + '" x2="' + xs(y).toFixed(1) + '" y1="' + Tp + '" y2="' + (chipTop + CH) + '" style="stroke:var(--line)" opacity="' + (y % 20 ? 0.3 : 0.7) + '"/>' +
-      (y % 20 ? '' : '<text x="' + xs(y).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + y + '</text>');
+    const lab = y1 - y0 > 150 ? 40 : 20;   // label every 20 years, every 40 on a long endless game
+    for (let y = 1920; y <= y1; y += 10) g += '<line x1="' + xs(y).toFixed(1) + '" x2="' + xs(y).toFixed(1) + '" y1="' + Tp + '" y2="' + (chipTop + CH) + '" style="stroke:var(--line)" opacity="' + (y % lab ? 0.3 : 0.7) + '"/>' +
+      ((y - 1920) % lab ? '' : '<text x="' + xs(y).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + y + '</text>');
     // position line (one step per season; a gap where the team is out) and dots
     let path = '', dots = '', open = false, maxChips = 1, chipPath = '', chipOpen = false;
     for (const x of hist) if (x.in && x.end != null) maxChips = Math.max(maxChips, x.end);
@@ -2580,7 +2635,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
         let txt = 'Your team sat out this season.';
         if (pl) {
           const lg = S.league && S.league[pl.t], tb = S.tiers[pl.t][pl.j], of = lg ? lg.order.length : tb.finish.length, pos = (lg ? lg.order.indexOf(my) : tb.finish.indexOf(my)) + 1;
-          const f = S.fate[my], leaves = G.chips[my] === 0 && D.score(my, S.year + 1) === 0 && S.year < D.y1;
+          const f = S.fate[my], leaves = G.chips[my] === 0 && D.score(my, S.year + 1) === 0 && S.year < D.y1;   // (never after 2025: nobody leaves in endless mode)
           txt = '<b>' + S.year + ' is over.</b> ' + esc(nm(my)) + ' finished <b>' + ord(pos) + ' of ' + of + '</b> in tier ' + (pl.t + 1) + ' (' + esc(lg ? tb.names.tier : tb.names.mix) + ').' +
             (pl.t === 0 && pos === 1 ? ' <b class="gold">World Poker Champions!</b>' : '') +
             (leaves ? ' <b class="down">Out of chips with no income next season: the team leaves the pyramid.</b>' : f === 'up' ? ' <b class="up">▲ Promoted to tier ' + pl.t + '.</b>' : f === 'down' ? ' <b class="down">▼ Relegated to tier ' + (pl.t + 2) + '.</b>' : ' Stays in tier ' + (pl.t + 1) + '.') +
@@ -2592,7 +2647,8 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
         return;
       }
       if (phase === 'wait') { el.innerHTML = '<div class="dim waitmsg">' + (busy ? 'The other tables are playing…' : '') + '</div>'; return; }
-      el.innerHTML = '<div class="dim waitmsg">' + (G.my == null ? 'You have no team yet: start a new game.' : last(G).played && last(G).year >= D.y1 ? 'The game is over: ' + D.y1 + ' was the last season.' : last(G).played ? 'This season is over. Press <b>Next season →</b>, then <b>Play season</b> to sit at your table.' : 'Press <b>Play season</b> to sit down at your table.') + '</div>';
+      el.innerHTML = '<div class="dim waitmsg">' + (G.my == null ? 'You have no team yet: start a new game.' : last(G).played && last(G).year >= PP.lastYear(G) ? 'The game is over: ' + D.y1 + ' was the last season. <button id="w-endless">Play on past ' + D.y1 + '…</button>' : last(G).played ? 'This season is over. Press <b>Next season →</b>, then <b>Play season</b> to sit at your table.' : 'Press <b>Play season</b> to sit down at your table.') + '</div>';
+      const we = $('w-endless'); if (we) we.onclick = offerEndless;   // step 8b
     }
     let asPick = '';
     function animCtrl(rep) {
@@ -2677,12 +2733,13 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     }
 
     /* ---------------- the computer's seasons: one, or on to 2025 with progress and a Stop button ---------------- */
-    function* seasonsGen(G, many) {
+    function* seasonsGen(G, many, upTo) {
       for (;;) {
         const S = last(G);
         if (!S.played) { if (G.my != null && !(S.year in G.auto)) G.auto[S.year] = ''; yield* PP.seasonSteps(G, true); }
         yield { season: S.year };
         if (!PP.advance(G)) return;
+        if (G.year > upTo) { yield { season: G.year, next: true }; return; }   // step 8b: endless mode plays 10 seasons at a time
         if (offersWait(G)) { yield { season: G.year, offers: true }; return; }   // step 7b (owner): playing on stops for your job offers
         if (!many) { yield { season: G.year, next: true }; return; }
       }
@@ -2695,22 +2752,35 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     /** if offers wait, open the Job offers screen (and report it so the caller stops) */
     function offerCheck() { const G = ctx.G(); if (!offersWait(G)) return false; ctx.showMain('off'); return true; }
     function computerSeason() { runSeasons(false, true); }
-    function nextSeason() { if (busy || offerCheck()) return; runSeasons(false, false); }
+    function nextSeason() { if (busy || offerCheck()) return; if (canEndless()) { offerEndless(); return; } runSeasons(false, false); }
+    /* ---------------- step 8b: endless mode, offered when 2025 has been played (owner, 16 Dec 2026: offered then, not at the start) ---------------- */
+    function canEndless() { const G = ctx.G(); return !G.endless && last(G).year >= D.y1 && last(G).played; }
+    function offerEndless() {
+      if (!canEndless()) return;
+      dialog('<h2>Play on past ' + D.y1 + '?</h2><p>' + D.y1 + ' is the last season with real team ratings. In <b>endless mode</b> you can carry on for as long as you like.</p>' +
+        '<ul><li>Each season\'s income is <b>prize money for the season before</b>: ' + PP.PRIZE_TOP.toLocaleString() + ' chips for the World Poker Champion, sliding smoothly down to ' + PP.PRIZE_BOTTOM + ' for last place in the bottom tier. Every table\'s winner earns its tier\'s top prize.</li>' +
+        '<li>Plus a <b>legacy</b>, fixed when ' + D.y1 + ' ends: half the team\'s average yearly income up to ' + D.y1 + ', plus 5 × its team reputation. The history part falls a point a year, from 100% in ' + (D.y1 + 1) + ' to 10% in ' + (D.y1 + 91) + '; then the reputation part falls the same way, to 10% in ' + (D.y1 + 181) + '. Both stay at 10% for good.</li>' +
+        '<li>No team leaves the pyramid and no new teams join: the ' + D.N.toLocaleString() + ' teams play on. A team out of the pyramid in ' + D.y1 + ' comes back in ' + (D.y1 + 1) + ', in the bottom tier.</li>' +
+        '<li>Team goals come from the chips a team brings, against its tier.</li>' +
+        '<li>Loading a saved game replays every season from ' + D.y0 + ', so it takes longer the further you go.</li></ul>' +
+        '<p><button class="main" id="e-yes">Play on</button> <button data-x>Not now</button></p>');
+      $('e-yes').onclick = () => { ctx.G().endless = true; closeDlg(); autosave(); ctx.render(); bar(); };
+    }
     function playToEnd() { if (busy || offerCheck()) return; runSeasons(true, false); }
     function runSeasons(many, justThis) {
       if (busy) return;
-      const G = ctx.G(), y0 = last(G).year, n = D.y1 - y0 + 1; stopAsked = false; resetSeason(); lastHand = null; phase = 'idle';
+      const G = ctx.G(), y0 = last(G).year, n = G.endless ? 10 : D.y1 - y0 + 1, upTo = y0 + n - 1; stopAsked = false; resetSeason(); lastHand = null; phase = 'idle';
       const S0 = last(G); let drawn = 0;
       if (justThis) { if (G.my != null && !(S0.year in G.auto)) G.auto[S0.year] = ''; drive(PP.seasonSteps(G, true), { tick: v => { if (v.tier !== undefined) prog('Playing ' + S0.year + ': tier ' + (v.tier + 1) + ' of ' + S0.tiers.length, (v.tier + 1) / S0.tiers.length); }, done: () => { prog(null); ctx.render(); autosave(); } }); return; }
-      drive(seasonsGen(G, many), {
+      drive(seasonsGen(G, many, many ? upTo : Infinity), {
         tick: v => {
           const S = last(G), k = S.year - y0;
-          if (v.tier !== undefined) prog((many ? 'Playing to ' + D.y1 + ': ' : 'Playing ') + S.year + ', tier ' + (v.tier + 1) + ' of ' + S.tiers.length + (many ? ' · season ' + (k + 1) + ' of ' + n : ''), many ? (k + (v.tier + 1) / S.tiers.length) / n : (v.tier + 1) / S.tiers.length, many);
+          if (v.tier !== undefined) prog((many ? 'Playing to ' + upTo + ': ' : 'Playing ') + S.year + ', tier ' + (v.tier + 1) + ' of ' + S.tiers.length + (many ? ' · season ' + (k + 1) + ' of ' + n : ''), many ? (k + (v.tier + 1) / S.tiers.length) / n : (v.tier + 1) / S.tiers.length, many);
           if (v.season !== undefined && (!many || performance.now() - drawn > 1500)) { drawn = performance.now(); ctx.render(); if (many && S.played) autosave(); }   // during a long run, redraw the map and pyramid at most every 1.5 s
         },
         stop: v => many && stopAsked && v.season !== undefined,
         stopped: () => { stopAsked = false; ctx.render(); autosave(); },
-        done: () => { prog(null); ctx.render(); autosave(); offerCheck(); }
+        done: () => { prog(null); ctx.render(); autosave(); if (!offerCheck() && canEndless()) offerEndless(); }
       });
     }
 
@@ -2822,7 +2892,10 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     $('yr').textContent = S.year;
     $('prev').disabled = view === 0; $('next').disabled = last;
     $('play').disabled = !last || S.played || working;
-    $('go').disabled = !last || S.year >= D.y1 || working; $('all').disabled = !last || (S.year >= D.y1 && S.played) || working;
+    // step 8b: when 2025 has been played in a standard game, Next season offers endless mode; in endless mode the long run plays 10 seasons
+    const offerEndless = !G.endless && S.year >= D.y1 && S.played;
+    $('go').textContent = offerEndless ? 'Play on past ' + D.y1 + '…' : 'Next season →'; $('all').textContent = G.endless ? 'Play 10 seasons' : 'Play to ' + D.y1;
+    $('go').disabled = !last || (S.year >= PP.lastYear(G) && !offerEndless) || working; $('all').disabled = !last || (S.year >= PP.lastYear(G) && S.played) || working;
     const nTeams = Object.keys(S.c0).length, nTables = S.tiers.reduce((a, t) => a + t.length, 0), ev = S.events;
     const list = (a, cls) => a.length ? a.slice(0, 6).map(c => '<span class="' + cls + '">' + esc(teamName(c)) + '</span>').join(', ') + (a.length > 6 ? ' and ' + (a.length - 6) + ' more' : '') : 'none';
     $('summary').innerHTML = '<span><b>' + nTeams + '</b> teams</span><span><b>' + B + '</b> tiers</span><span><b>' + nTables + '</b> tables</span>' +
