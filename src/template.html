@@ -61,19 +61,53 @@ td.tn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}dl.kv dt{color:var(--dim)}dl.kv dd{margin:0}
 .empty{margin:16px;color:var(--dim)}.tb table.res{margin-top:2px}
 @media (max-width:600px){.tables{grid-template-columns:1fr}header{gap:8px}}
+/* step 6: your table */
+#prog{flex-basis:100%;gap:10px;color:var(--dim);font-size:13px}#prog .pbar{flex:1;max-width:420px;height:8px;background:#ffffff14;border-radius:4px;overflow:hidden}#prog .pbar i{display:block;height:100%;background:var(--gold)}
+#tscr{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,24vw,520px);height:calc(100vh - var(--hh,60px))}
+.tmain{display:flex;flex-direction:column;min-height:0}#oval{position:relative;flex:1;min-height:360px;margin:10px 16px 0}
+.felt{position:absolute;left:9%;right:9%;top:12%;bottom:12%;border-radius:50%/50%;background:radial-gradient(ellipse at center,#24704f 0%,#17503a 70%,#103626 100%);border:10px solid #3a2a1c;box-shadow:inset 0 0 40px #0008,0 6px 24px #0009}
+.seat{position:absolute;transform:translate(-50%,-50%);width:150px;text-align:center;background:#0b100ee6;border:1px solid var(--line);border-radius:10px;padding:6px 6px 4px;transition:box-shadow .2s,opacity .2s;cursor:pointer}
+.seat.me{border-color:var(--gold)}.seat.fold{opacity:.45}.seat.lit{box-shadow:0 0 0 2px var(--gold),0 0 18px #e7c35a88}.seat.win{box-shadow:0 0 0 2px var(--up),0 0 22px #5fd08aaa}
+.seat .lg{position:relative;height:40px}.seat .lg img{max-width:40px;max-height:40px}.dealer{position:absolute;right:6px;top:0;background:#fff;color:#000;border-radius:50%;width:20px;height:20px;font:700 12px/20px system-ui}
+.seat .nm{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seat .ch{font-weight:700;font-variant-numeric:tabular-nums}.seat .hc{height:34px;margin-top:2px}.seat .ac{font-size:12px;color:var(--gold);min-height:16px}
+.bet{position:absolute;transform:translate(-50%,-50%);background:#000a;border:1px solid var(--gold);color:var(--gold);border-radius:12px;padding:1px 8px;font-size:12px;font-variant-numeric:tabular-nums}
+.mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}.mid .st{color:var(--dim);font-size:13px}.mid .board{margin:6px 0;white-space:nowrap}.mid .pot{font-size:16px;font-weight:700}.mid .win{color:var(--up)}
+.cd{display:inline-block;width:24px;height:34px;border-radius:4px;background:#f4f1e8;color:#111;font:700 13px/18px system-ui;margin:0 2px;vertical-align:middle;box-shadow:0 1px 2px #0008}.cd i{display:block;font-style:normal;line-height:12px}
+.cd.red{color:#c21d1d}.cd.b{background:repeating-linear-gradient(45deg,#7b2230 0 4px,#5c1823 4px 8px);border:1px solid #ddd}.cd.e{background:#ffffff10;box-shadow:none;border:1px dashed #ffffff30}
+.mid .cd{width:44px;height:62px;font-size:20px;line-height:30px}.mid .cd i{line-height:22px;font-size:22px}.cd.big{width:52px;height:74px;font-size:24px;line-height:36px}.cd.big i{font-size:26px;line-height:26px}
+#tbar{border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;min-height:110px}
+.mycards{display:flex;gap:4px;align-items:center}.mycards .dim{margin-left:8px;font-size:12px}
+.acts{display:flex;flex-direction:column;gap:8px}.acts .row1,.acts .row2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.acts button{padding:8px 14px}.acts .row2 button{padding:4px 10px;font-size:13px}button.bad{background:#5a2b2b;border-color:#7a3d3d}button.allin{background:#6a5520;border-color:#8a7030}
+.raise{display:flex;gap:6px;align-items:center}.raise input[type=range]{width:180px}.raise input[type=number]{width:90px}
+.over{font-size:16px;max-width:900px}.gold{color:var(--gold)}.waitmsg{font-size:15px}
+#tinfo{border-left:1px solid var(--line);overflow:auto;padding:10px 14px}#tinfo h3{color:var(--gold);font-size:14px;margin:14px 0 6px}
+.ti-team{display:flex;gap:10px;align-items:center}.ti-team img{max-width:48px;max-height:48px}
+ul.notes{margin:0;padding-left:18px}ul.notes li{margin:3px 0}ul.notes li.new{color:var(--gold)}
+.hlog{font-size:12px;max-height:40vh;overflow:auto;color:var(--dim)}.hlog div{padding:1px 0}
+.hsel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.hsel select{max-width:100%}
+.hlist{font-size:13px}.hrow{display:grid;grid-template-columns:70px 70px 70px 1fr;gap:6px;align-items:center;padding:3px 4px;border-radius:5px;cursor:pointer}.hrow:hover{background:#ffffff12}.hrow.on{background:#e7c35a33}
+.hrow .cd{width:20px;height:28px;font-size:11px;line-height:14px;margin:0 1px}
+#dlg{position:fixed;inset:0;background:#000b;z-index:20;display:flex;align-items:center;justify-content:center}#dlg[hidden]{display:none!important}
+.dlgbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 22px;max-width:620px;width:92%}.dlgbox h2{color:var(--gold);margin:0 0 8px}.dlgbox hr{border:0;border-top:1px solid var(--line)}
+.dlgbox img{max-width:28px;max-height:28px;vertical-align:middle}a.btn{display:inline-block;background:#2b5a40;border:1px solid #3d7a57;color:var(--ink);border-radius:6px;padding:6px 10px;text-decoration:none}
+@media (max-width:900px){#tscr{display:block;height:auto}#oval{height:62vh}.seat{width:96px;padding:3px}.seat .lg{height:24px}.seat .lg img{max-width:24px;max-height:24px}.seat .nm{font-size:10px}.mid .cd{width:30px;height:42px;font-size:14px;line-height:20px}.mid .cd i{font-size:14px;line-height:16px}#tinfo{border:0}}
 </style>
 <header>
   <h1>Poker Pyramid</h1>
   <div class="grp"><button id="prev" title="Previous season">◀</button><div class="yr" id="yr">1920</div><button id="next" title="Next season">▶</button></div>
-  <div class="grp tabs"><button id="s-pyr" class="on">Pyramid</button><button id="s-res">Results</button><button id="s-team">Team history</button></div>
+  <div class="grp tabs"><button id="s-pyr" class="on">Pyramid</button><button id="s-res">Results</button><button id="s-team">Team history</button><button id="s-tbl">Your table</button><button id="s-hands">My hands</button></div>
   <div class="grp"><button class="main" id="play">Play season</button><button id="go">Next season →</button><button id="all">Play to 2025</button></div>
   <div class="grp"><label for="names">Division names</label><select id="names"><option value="mix">Mix (proposal)</option><option value="regions">Regions</option><option value="leagues">Invented leagues</option><option value="places">States and towns</option></select></div>
   <div class="grp"><input id="find" placeholder="Find a team or town" size="18" list="teamlist"><datalist id="teamlist"></datalist></div>
-  <div class="grp"><label for="seed">Seed</label><input id="seed" size="10"><button id="new">New game</button></div>
+  <div class="grp"><span class="dim" title="The same seed and the same choices always play the same game">Seed <span id="seed"></span></span><button id="save">Save</button><button id="load">Load</button><button id="new">New game</button></div>
+  <div class="grp" id="prog" hidden></div>
 </header>
 <nav id="tabs"><button data-tab="map" class="on">Map</button><button data-tab="pyr">Pyramid</button></nav>
 <div id="home"><section id="mapcol"><div id="map"></div></section>
 <aside id="side"><div id="summary"></div><main id="pyr"></main><main id="hist" hidden></main></aside></div>
+<section id="tscr" hidden><div class="tmain"><div id="oval"></div><div id="tbar"></div></div><aside id="tinfo"></aside></section>
+<div id="dlg" hidden></div>
 <script>/*@data*/</script>
 <script>/*@include rng.js*/</script>
 <script>/*@include core.js*/</script>
@@ -81,4 +115,5 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
 <script>/*@include pyramid.js*/</script>
 <script>/*@include history.js*/</script>
 <script>/*@include map.js*/</script>
+<script>/*@include table.js*/</script>
 <script>/*@include app.js*/</script>

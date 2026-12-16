@@ -1,7 +1,7 @@
 /* node tests/pyramid.test.js : runs 1920-2025 and checks the pyramid rules every season, and that a seed replays exactly. */
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-for (const f of ['rng.js', 'core.js', 'pyramid.js', 'holdem.js']) {
+for (const f of ['rng.js', 'core.js', 'pyramid.js', 'holdem.js', 'table.js', 'app.js', 'history.js', 'map.js']) {
   const src = fs.readFileSync(path.join(root, 'src', f), 'utf8');
   if (/Math\.random\s*\(/.test(src)) throw new Error('Math.random found in ' + f);
 }

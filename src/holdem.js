@@ -253,7 +253,14 @@
      seats: [{ id, chips, k (style line), kn (this hand's numbers), x (situation), kr (the Prodigy's read of a person), human (p, v, H) -> [action, to] or null }]
      btn: the button's index in seats. cards: 2 per seat in seat order, then the five board cards. o: { T settings, bb, du (rolls), er (Optimal's boards), seen }.
      Changes each seat's chips; returns the hand H (hist: [id, action, chips in this street, street], board, pot). */
+  /** step 6: one hand as a generator, so it can pause at a person's decision (his seat's human hook may be a generator that yields { need }).
+      playHand runs it straight through (a person's hook must then answer at once, as the tests' scripted seats do). */
   function playHand(o, seats, btn, cards) {
+    const g = playHandG(o, seats, btn, cards), x = g.next();
+    if (!x.done) throw new Error('holdem: playHand cannot wait for a decision; use playSession or session');
+    return x.value;
+  }
+  function* playHandG(o, seats, btn, cards) {
     const n = seats.length, T = o.T, bb = o.bb, sb = Math.max(1, Math.round(bb * T.sb));
     let c = 0; for (const p of seats) { p.hole = [cards[c++], cards[c++]]; p.c0 = p.chips; p.in = 0; p.street = 0; p.fold = false; p.all = false; p.seen = false; p.won = 0; p.acted = false; }
     const board = cards.slice(c, c + 5);
@@ -278,7 +285,8 @@
             const toCall = cur - p.street, pot = seats.reduce((a, q) => a + q.in, 0), others = live().length - 1;
             const minTo = Math.min(p.street + p.chips, cur + minR), maxTo = p.street + p.chips;
             const v = { street: st, toCall, pot, stack: p.chips, bb, nOpp: others, minTo, maxTo, cur, mine: p.street, pos: n > 1 ? ((i - btn - 1 + n) % n) / (n - 1) : 1, raises, agg: H.lastAgg };
-            let d = p.human ? p.human(p, v, H) : null;
+            let d = null;
+            if (p.human) { const r = p.human(p, v, H); d = r && typeof r.next === 'function' ? yield* r : r; }
             if (d && o.seen) o.seen(p, st, d[0]);
             if (!d) { v.s = tStrength(p.hole, H.shown); d = tDecide(T, p.kn || p.k, v, o.du(), p, H, o.er); }
             let [a, amt] = d;
@@ -335,9 +343,15 @@
      when the person must decide, { done: false, need: { id, hn, street, hole, board, pot, toCall, stack, minTo, maxTo, canCheck, canRaise, bb, nOpp, chips } }:
      add his decision to dec and call again (the whole session is played again from the start, so nothing is saved until it is over). */
   function playSession(o) {
-    try { return runSession(o); } catch (e) { if (e && e.need) return { done: false, need: e.need }; throw e; }
+    const g = runSession(o); let x = g.next();
+    while (!x.done) { if (x.value.need) return { done: false, need: x.value.need }; x = g.next(); }
+    return x.value;
   }
-  function runSession(o) {
+  /** step 6: the same session as a generator. It yields { need } when the person must decide (send his decision back with next(d), where
+      d is { a, to } or a shortcut { auto: 'hand' | 'session', as }), and { tick } after each round when o.ticks is set. No replaying from the start.
+      o.live (an object) is kept up to date: moves, broke, open tables, teams left, the hand number. o.recordFor: record only hands that team sits in. */
+  const session = o => runSession(o);
+  function* runSession(o) {
     const T = Object.assign({}, SETTINGS, o.settings || {}), seed = o.seed >>> 0, key = String(o.key || 'table'), MAXS = T.seatsMax;
     // step 4b: o.tables (several starting tables, a multi-table tournament) or o.seats (one table, as before)
     const groups = o.tables || [o.seats], multi = groups.length > 1, S = [], byId = {};
@@ -354,7 +368,7 @@
     const jit = (mgr, salt) => f => hash32(seed, 'tj:' + mgr + salt + ':' + f) / 2147483648 - 1;
     const base = {}, wild = {}, tilt = {}, rd = {};
     for (const s of S) { const m = s.mgr !== undefined ? s.mgr : s.id; base[s.id] = styleLine(s.style, jit(m, ''), T.jitter); s.mgr = m; tilt[s.id] = 0; rd[s.id] = [0, 0]; }
-    const asLine = o.as && STYLES[o.as] ? styleLine(o.as, null, 0) : null;
+    let asLine = o.as && STYLES[o.as] ? styleLine(o.as, null, 0) : null, autoAll = false, autoHand = -1;
     const lineFor = (s, level) => {   // the Wildcard: a new common style at every level (owner, 15 Dec 2026)
       const b = base[s.id]; if (!b.wild) return b;
       const w = wild[s.id] || (wild[s.id] = {}); if (w[level]) return w[level];
@@ -366,17 +380,28 @@
     let hn = 0, curTable = 0;
     const humanFor = id => {
       if (!mine.has(id)) return null;
-      return (p, v, H) => {
-        if (di < dec.length) { const d = dec[di++]; return [d.a, d.to || 0]; }
-        if (o.auto) { if (asLine) p.kn = tNow(asLine, p.x); return null; }
-        const chips = {}; for (const s of S) chips[s.id] = s.chips;
-        for (const q of H.seats) chips[q.id] = q.chips;
-        throw { need: { id, hn, table: curTable, street: v.street, hole: p.hole.slice(), board: H.shown.slice(), pot: v.pot, toCall: Math.min(v.toCall, v.stack), stack: v.stack, minTo: v.minTo, maxTo: v.maxTo, canCheck: v.toCall <= 0, canRaise: v.maxTo > v.cur && v.stack > v.toCall, bb: H.bb, sb: H.sb, nOpp: v.nOpp, chips, used: di } };
+      return function* (p, v, H) {
+        for (;;) {
+          if (autoAll || autoHand === hn) { if (asLine) p.kn = tNow(asLine, p.x); return null; }
+          let d;
+          if (di < dec.length) d = dec[di++];
+          else if (o.auto) { autoAll = true; continue; }
+          else {
+            const chips = {}; for (const s of S) chips[s.id] = s.chips;
+            for (const q of H.seats) chips[q.id] = q.chips;
+            d = yield { need: { id, hn, table: curTable, street: v.street, hole: p.hole.slice(), board: H.shown.slice(), pot: v.pot, toCall: Math.min(v.toCall, v.stack), stack: v.stack, minTo: v.minTo, maxTo: v.maxTo, canCheck: v.toCall <= 0, canRaise: v.maxTo > v.cur && v.stack > v.toCall, bb: H.bb, sb: H.sb, nOpp: v.nOpp, chips, used: di,
+              level, btn: H.seats[H.btn].id, hist: H.hist.map(a => a.slice()), seats: H.seats.map(q => ({ id: q.id, c0: q.c0, chips: q.chips, in: q.in, fold: q.fold, all: q.all, style: q.k.wildAs ? 'Wildcard (' + q.k.wildAs + ')' : q.k.name })) } };
+            if (!d) throw new Error('holdem: no decision given');
+          }
+          if (d.auto) { if (d.auto === 'hand') autoHand = hn; else autoAll = true; if (d.as !== undefined) asLine = d.as && STYLES[d.as] ? styleLine(d.as, null, 0) : null; continue; }
+          return [d.a, d.to || 0];
+        }
       };
     };
     const aliveAt = tb => tb.ids.filter(id => byId[id].chips > 0);
     const moves = [], broke = [];
     let finalTable = multi ? null : ids.slice();
+    const live = o.live || {}; live.moves = moves; live.broke = broke; live.tableOf = id => { const tb = tables.find(tb => !tb.broken && tb.ids.indexOf(id) >= 0); return tb ? tb.j : -1; };
     /** the team that would post the big blind in this table's next hand: the one moved when tables are balanced (real tournament practice) */
     const nextBB = tb => {
       const al = aliveAt(tb); if (al.length < 3) return al[al.length - 1];
@@ -399,12 +424,14 @@
         if (cnt(big) - cnt(small) < 2) break;
         moveTo(nextBB(big), big, small, 'balance');
       }
-      if (!finalTable && open.length === 1) finalTable = aliveAt(open[0]);
+      if (!finalTable && open.length === 1) { finalTable = aliveAt(open[0]); live.finalAt = hn; }
     }
     let level = -1, bb = 0, h = 2166136261;
     const busts = [], record = o.record ? [] : null, total = S.reduce((a, s) => a + s.chips, 0);
+    live.record = record;
     for (;;) {
       const aliveAll = S.filter(s => s.chips > 0);
+      live.left = aliveAll.length; live.open = tables.filter(tb => !tb.broken).length; live.final = !!finalTable; live.hn = hn;
       if (aliveAll.length <= 1 || hn >= T.maxHands) break;
       hn++;
       const lvNow = Math.min(T.blinds.length - 1, Math.floor((hn - 1) / T.levelHands));
@@ -427,7 +454,7 @@
         });
         const need = 2 * seats.length + 5, deck = []; for (let i = 0; i < 52; i++) deck.push(i);
         for (let i = 0; i < need; i++) { const j = i + Math.floor(tb.cd() * (52 - i)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
-        const H = playHand({ T, bb, du: tb.du, er: tb.er, seen }, seats, bi, deck.slice(0, need));
+        const H = yield* playHandG({ T, bb, du: tb.du, er: tb.er, seen }, seats, bi, deck.slice(0, need));
         for (const p of seats) {
           byId[p.id].chips = p.chips;
           const t = p.k.tilt; if (tilt[p.id] > 0) tilt[p.id]--; if (t && p.in - p.won >= t.big * bb) tilt[p.id] = t.hands;
@@ -441,7 +468,7 @@
           if (!p.fold && seats.filter(q => !q.fold).length > 1) { z.showdowns++; if (p.won > 0) z.sdWon++; }
         }
         h = hashStep(h, (multi ? tb.j + '/' : '') + hn + '|' + tb.btnId + '|' + bb + '|' + H.board.join(',') + '|' + seats.map(p => p.id + ':' + p.hole.join(',') + ':' + p.chips).join(';') + '|' + H.hist.map(a => a.join(':')).join(';'));
-        if (record) record.push({ hn, table: tb.j, level, bb: H.bb, sb: H.sb, btn: tb.btnId, board: H.board.slice(), hist: H.hist.map(a => a.slice()),
+        if (record && (o.recordFor === undefined || seats.some(p => p.id === o.recordFor))) record.push({ hn, table: tb.j, level, bb: H.bb, sb: H.sb, btn: tb.btnId, board: H.board.slice(), hist: H.hist.map(a => a.slice()),
           seats: seats.map(p => ({ id: p.id, c0: p.c0, hole: p.hole.slice(), cat: p.cat, hand: HAND_NAMES[p.cat], seen: p.seen, in: p.in, won: p.won, fold: p.fold, chips: p.chips, style: p.k.wildAs ? 'Wildcard (' + p.k.wildAs + ')' : p.k.name })) });
       }
       // two or more out in one round (at one table or several): the smaller stack at the start of the hand finishes lower; then the tie-break (o.tie, higher stays up)
@@ -449,6 +476,7 @@
       for (const l of lost) busts.push({ id: l.p.id, hand: hn, table: l.table });
       const now = S.reduce((a, s) => a + s.chips, 0); if (now !== total) throw new Error('holdem: chips changed in hand ' + hn + ' (' + total + ' -> ' + now + ')');
       if (multi) balance();
+      if (o.ticks) yield { tick: hn };
     }
     const still = S.filter(s => s.chips > 0).sort((x, y) => y.chips - x.chips || tieOf(y.id) - tieOf(x.id) || ids.indexOf(x.id) - ids.indexOf(y.id));
     const order = still.map(s => s.id).concat(busts.slice().reverse().map(b => b.id));
@@ -456,7 +484,7 @@
     return { done: true, order, chips, hands: hn, btn: tables[0].btnId, busts, hash: h >>> 0, record, used: di, moves, broke, finalTable };
   }
 
-  const api = { SETTINGS, STYLES, SHARES, COMMON, HAND_NAMES, pickStyle, playSession, playHand, bestAny, catOf, rankName: v => HAND_NAMES[catOf(v)],
+  const api = { SETTINGS, STYLES, SHARES, COMMON, HAND_NAMES, pickStyle, playSession, session, playHand, bestAny, catOf, rankName: v => HAND_NAMES[catOf(v)],
     internals: { tDecide, tStrength, tNow, styleLine, eqPre, eqPost } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else { root.PP = root.PP || {}; root.PP.holdem = api; }

@@ -29,7 +29,7 @@
   /* ---------------- a new game: the 1920 placement ---------------- */
   function newGame(D, seed) {
     const y = D.y0, N = D.N;
-    const G = { D, seed: seed >>> 0, year: y, played: false, chips: new Array(N).fill(0), inP: new Array(N).fill(false),
+    const G = { D, seed: seed >>> 0, my: null, log: {}, auto: {}, autoRest: {}, year: y, played: false, chips: new Array(N).fill(0), inP: new Array(N).fill(false),
       ever: new Array(N).fill(false), timesLeft: new Array(N).fill(0), seasons: [] };
     const active = [];
     for (let i = 0; i < N; i++) if (D.joinYear(i) <= y && D.score(i, y) > 0) active.push(i);
@@ -99,7 +99,36 @@
   }
 
   /** One poker-league tier: a tournament across its starting tables down to one winner, then the relegation (design.md, "The pyramid"). */
-  function playLeagueTier(G, S, t, tie) {
+  /** step 6: a session that may hold the person's team (G.my). Without it, plays straight through. With it, yields the engine's events
+      ({ need } with key, label and live added; { tick }) and keeps the person's decisions in G.log[key] (the save). In a season the
+      computer plays for him (G.auto has the year: its value is the shortcut's style, '' = his manager's), it plays his seat too; after a
+      'season' shortcut (G.autoRest has the year) it plays his later sessions that season. His hands
+      are recorded (S.mine) only in seasons he plays himself. */
+  function* session(G, S, o, label, tk) {
+    const has = G.my != null && (o.tables || [o.seats]).some(g => g.some(s => s.id === G.my && s.chips > 0));
+    if (!has) { if (!tk) return PP.holdem.playSession(o); o.ticks = true; return yield* PP.holdem.session(o); }   // tk: the page wants a tick every round, to stay responsive
+    const key = o.key, own = !(S.year in G.auto), log = G.log[key] || (G.log[key] = []), live = {};
+    const rest = S.year in G.autoRest;
+    Object.assign(o, { mine: [G.my], dec: log.slice(), auto: !own || rest, as: own ? (rest ? G.autoRest[S.year] || undefined : undefined) : G.auto[S.year] || undefined, ticks: true, live });
+    if (own) Object.assign(o, { record: true, recordFor: G.my });
+    const ses = { key, label, live, record: null, res: null };
+    if (own) (S.mine = S.mine || []).push(ses);
+    const g = PP.holdem.session(o); let x = g.next(), back;
+    while (!x.done) {
+      back = undefined;
+      if (x.value.need) {
+        Object.assign(x.value, { key, label, live, ses });
+        back = yield x.value;
+        if (back && back.auto === 'season') { G.autoRest[S.year] = back.as || ''; back = { auto: 'session', as: back.as || '' }; }
+        if (back) log.push(back);
+      } else yield x.value;
+      x = g.next(back);
+    }
+    ses.res = x.value; ses.record = x.value.record;
+    if (!log.length) delete G.log[key];
+    return x.value;
+  }
+  function* playLeagueTier(G, S, t, tie, tk) {
     const D = G.D, tables = S.tiers[t], L = LEAGUE[t], start = {}, sitOut = {}, home = {};
     const groups = tables.map((tb, j) => tb.seat.map(c => {
       start[c] = G.chips[c]; home[c] = j;
@@ -107,7 +136,7 @@
       return { id: c, chips: stake, style: stubManagerStyle(G, c), mgr: c };
     }));
     const key = S.year + '|t' + (t + 1);
-    const res = PP.holdem.playSession(Object.assign({ seed: G.seed, key, tie, settings: { maxHands: TOP_TIER_MAX_HANDS } }, groups.length > 1 ? { tables: groups } : { seats: groups[0] }));
+    const res = yield* session(G, S, Object.assign({ seed: G.seed, key, tie, settings: { maxHands: TOP_TIER_MAX_HANDS } }, groups.length > 1 ? { tables: groups } : { seats: groups[0] }), { kind: 'main', t, name: tables[0].names.tier, tables: groups.length }, tk);
     // a team with no chips at all can't buy in: it counts as out before the first hand (worst tie-break first)
     const none = tables.flatMap(tb => tb.seat).filter(c => !(start[c] > 0)).sort((a, b) => tie[a] - tie[b]);
     const main = res.order.filter(c => start[c] > 0).concat(none.slice().reverse());
@@ -126,7 +155,7 @@
       if (nonBuy.length >= L.down) down = nonBuy.slice(0, L.down);
       else {
         const seats = buyers.map(c => { const st = Math.min(REL_CAP, reserve[c]); rel.stake[c] = st; return { id: c, chips: st, style: stubManagerStyle(G, c), mgr: c }; });
-        const r2 = PP.holdem.playSession({ seed: G.seed, key: key + '|rel', seats, tie, settings: { maxHands: TOP_TIER_MAX_HANDS } });
+        const r2 = yield* session(G, S, { seed: G.seed, key: key + '|rel', seats, tie, settings: { maxHands: TOP_TIER_MAX_HANDS } }, { kind: L.rel, t, name: tables[0].names.tier, down: L.down - nonBuy.length }, tk);
         for (const c of buyers) G.chips[c] = reserve[c] - rel.stake[c] + r2.chips[c];
         rel.played = true; rel.order = r2.order; rel.hands = r2.hands;
         down = nonBuy.concat(r2.order.slice().reverse().slice(0, L.down - nonBuy.length));
@@ -147,18 +176,28 @@
       fixed OTHER_TIER_HANDS hands at its table; finishing order: teams still in by chips (most first, ties by the tie-break), then busted teams
       in the order they busted (last out first). Top goes up, bottom two go down. Chips are conserved (the engine checks every hand; capped
       chips sitting out are untouched). Results only are kept here; step 6 records the hands at the owner's own table. */
+  /** Play the current season straight through (the computer plays the person's team too: the year goes into G.auto). */
   function playSeason(G) {
+    const S = G.seasons[G.seasons.length - 1];
+    if (S.played) return;
+    if (G.my != null && !(S.year in G.auto)) G.auto[S.year] = '';
+    const g = seasonSteps(G); let x = g.next();
+    while (!x.done) { if (x.value.need) throw new Error('playSeason: a decision is needed'); x = g.next(); }
+  }
+  /** step 6: the season as a generator: yields { need } at the person's decisions (send them back with next(d)), and { tick } often, so the
+      page can stay responsive and show progress ({ tick, tier } after each tier). */
+  function* seasonSteps(G, tk) {
     const S = G.seasons[G.seasons.length - 1];
     if (S.played) return;
     const tie = tieBreak(G, S.year), B = S.tiers.length;
     S.league = []; S.fate = {};
-    S.tiers.forEach((tables, t) => {
-      if (t < LT) { playLeagueTier(G, S, t, tie); return; }
-      tables.forEach((tb, j) => {
+    for (let t = 0; t < B; t++) { const tables = S.tiers[t];
+      if (t < LT) { yield* playLeagueTier(G, S, t, tie, tk); yield { tick: 0, tier: t }; continue; }
+      for (let j = 0; j < tables.length; j++) { const tb = tables[j];
         const ids = tb.seat, start = {};
         for (const c of ids) start[c] = G.chips[c];
         const seats = ids.map(c => ({ id: c, chips: G.chips[c], style: stubManagerStyle(G, c), mgr: c }));
-        const res = PP.holdem.playSession({ seed: G.seed, key: S.year + '|t' + (t + 1) + '-' + (j + 1), seats, tie, settings: { maxHands: OTHER_TIER_HANDS } });
+        const res = yield* session(G, S, { seed: G.seed, key: S.year + '|t' + (t + 1) + '-' + (j + 1), seats, tie, settings: { maxHands: OTHER_TIER_HANDS } }, { kind: 'div', t, name: tb.names.mix, hands: OTHER_TIER_HANDS }, tk);
         const none = ids.filter(c => !(start[c] > 0)).sort((a, b) => tie[b] - tie[a]);
         for (const c of ids) G.chips[c] = res.chips[c] || 0;
         tb.finish = res.order.filter(c => start[c] > 0).concat(none);
@@ -167,8 +206,9 @@
         tb.hands = res.hands;
         const n = tb.finish.length;
         tb.finish.forEach((c, pos) => { S.fate[c] = pos === 0 ? 'up' : pos >= n - 2 && t < B - 1 ? 'down' : 'stay'; });
-      });
-    });
+      }
+      yield { tick: 0, tier: t };
+    }
     S.played = true; G.played = true;
   }
 
@@ -245,6 +285,32 @@
     for (let i = 0; i < D.N; i++) if (G.inP[i]) G.chips[i] += D.score(i, ny);
     G.seasons.push(makeSeason(G, ny, tiers, arrival, ev));
     return true;
+  }
+
+  /* ---------------- step 6: saving and loading. A save is the seed, your team and your choices; loading plays the game again from them ---------------- */
+  const ENC = { fold: 'f', check: 'x', call: 'c', allin: 'a' }, DECN = { f: 'fold', x: 'check', c: 'call', a: 'allin' };
+  const encD = d => d.auto ? (d.auto === 'hand' ? 'H' : 'S') + ':' + (d.as || '') : d.a === 'raise' ? 'r' + d.to : ENC[d.a];
+  const decD = e => e[0] === 'H' || e[0] === 'S' ? { auto: e[0] === 'H' ? 'hand' : 'session', as: e.slice(2) } : e[0] === 'r' ? { a: 'raise', to: +e.slice(1) } : { a: DECN[e] };
+  /** mid: true when saved during a season that is being played (it is played again on loading, up to the same decision) */
+  function saveGame(G, mid) {
+    const S = G.seasons[G.seasons.length - 1], log = {};
+    for (const k in G.log) log[k] = G.log[k].map(encD).join(' ');
+    return { game: 'poker-pyramid', v: 1, seed: G.seed, my: G.my, year: S.year, played: !!S.played, mid: !!mid && !S.played, auto: Object.assign({}, G.auto), autoRest: Object.assign({}, G.autoRest), log, hash: gameHash(G) };
+  }
+  /** Loading, as a generator (so the page can show progress): yields { G } first, then ticks; it ends where the save was made, or yields
+      the { need } the save stopped at (a save made in the middle of your table). */
+  function* loadSteps(D, sv) {
+    if (!sv || sv.game !== 'poker-pyramid' || sv.v !== 1) throw new Error('This is not a Poker Pyramid save.');
+    const G = newGame(D, sv.seed); G.my = sv.my; G.auto = Object.assign({}, sv.auto); G.autoRest = Object.assign({}, sv.autoRest);
+    for (const k in sv.log) G.log[k] = sv.log[k] ? sv.log[k].split(' ').map(decD) : [];
+    yield { G };
+    while (G.year < sv.year) {
+      const g = seasonSteps(G, true); let x = g.next();
+      while (!x.done) { if (x.value.need) throw new Error('The save does not replay (a decision is missing in ' + G.year + ').'); yield x.value; x = g.next(); }
+      advance(G); yield { tick: 0, year: G.year };
+    }
+    if (sv.played || sv.mid) yield* seasonSteps(G, true);
+    return G;
   }
 
   /** a short fingerprint of the whole game so far (to prove a replay matches) */
@@ -335,6 +401,6 @@
     return out;
   }
 
-  Object.assign(PP, { SEATS, LEAGUE, LT, LEAGUE_SIZE, TOP_TIER_CAP, EARLY_CAP, EARLY_CAP_UNTIL, capFor, REL_CAP, tierSizes, tableCount, newGame, playSeason, advance, gameHash, nameTier, MIX, stubManagerStyle, tieBreak,
+  Object.assign(PP, { SEATS, LEAGUE, LT, LEAGUE_SIZE, TOP_TIER_CAP, EARLY_CAP, EARLY_CAP_UNTIL, capFor, REL_CAP, tierSizes, tableCount, newGame, playSeason, seasonSteps, saveGame, loadSteps, encD, decD, advance, gameHash, nameTier, MIX, stubManagerStyle, tieBreak,
     LEAGUE_NAME_SETS, leagueNames: () => LEAGUE_NAME_SETS[LEAGUE_NAME_SET].slice(), setLeagueNames: k => { if (LEAGUE_NAME_SETS[k]) LEAGUE_NAME_SET = k; } });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -16,7 +16,12 @@
   window.addEventListener('resize', fitHeader); fitHeader();
 
   function newSeed() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % 1e9; }
-  function start(seed) { G = PP.newGame(D, seed); view = 0; sel = -1; $('seed').value = seed; render(); }
+  function start(seed, my) { G = PP.newGame(D, seed); G.my = my == null ? null : my; view = 0; sel = -1; $('seed').textContent = seed; if (TB) TB.reset(); show('pyr'); render(); }
+
+  /* step 6: your table (src/table.js). It runs seasons in slices, so the buttons are off while it works. */
+  let TB = null, working = false;
+  const setG = g => { G = g; view = G.seasons.length - 1; sel = -1; $('seed').textContent = G.seed; render(); };
+  function openTable(which) { screen = which; $('home').hidden = true; $('tabs').hidden = true; $('tscr').hidden = false; for (const k of ['pyr', 'res', 'team', 'tbl', 'hands']) $('s-' + k).classList.toggle('on', k === which); }
 
   /** where each team sat in a season: c -> {t, j, pos} */
   function placeMap(S) {
@@ -30,8 +35,8 @@
     const S = G.seasons[view], last = view === G.seasons.length - 1, B = S.tiers.length;
     $('yr').textContent = S.year;
     $('prev').disabled = view === 0; $('next').disabled = last;
-    $('play').disabled = !last || S.played;
-    $('go').disabled = !last || S.year >= D.y1; $('all').disabled = !last || (S.year >= D.y1 && S.played);
+    $('play').disabled = !last || S.played || working;
+    $('go').disabled = !last || S.year >= D.y1 || working; $('all').disabled = !last || (S.year >= D.y1 && S.played) || working;
     const nTeams = Object.keys(S.c0).length, nTables = S.tiers.reduce((a, t) => a + t.length, 0), ev = S.events;
     const list = (a, cls) => a.length ? a.slice(0, 6).map(c => '<span class="' + cls + '">' + esc(teamName(c)) + '</span>').join(', ') + (a.length > 6 ? ' and ' + (a.length - 6) + ' more' : '') : 'none';
     $('summary').innerHTML = '<span><b>' + nTeams + '</b> teams</span><span><b>' + B + '</b> tiers</span><span><b>' + nTables + '</b> tables</span>' +
@@ -63,14 +68,14 @@
       h += '</div></section>';
     });
     $('pyr').innerHTML = h;
-    if (screen !== 'pyr') show(screen);   // step 8: keep the open history screen in step
+    if (screen !== 'pyr' && screen !== 'tbl' && screen !== 'hands') show(screen);   // step 8: keep the open history screen in step
     MAP.show(S, style, sel);
   }
 
   /* step 8: three screens (Pyramid, Results, Team history). Clicking any team (data-team, or a pyramid row) opens its history. */
   function show(s) {
-    screen = s;
-    for (const k of ['pyr', 'res', 'team']) $('s-' + k).classList.toggle('on', k === s);
+    screen = s; $('tscr').hidden = true; $('home').hidden = false; $('tabs').hidden = false;
+    for (const k of ['pyr', 'res', 'team', 'tbl', 'hands']) $('s-' + k).classList.toggle('on', k === s);
     $('pyr').hidden = $('summary').hidden = s !== 'pyr'; $('hist').hidden = s === 'pyr';
     if (s === 'res') $('hist').innerHTML = PP.history.results(G, view, style);
     else if (s === 'team') renderTeamScreen();
@@ -91,16 +96,26 @@
   $('pyr').onclick = e => { const r = e.target.closest('.row'); if (r) { sel = +r.dataset.c; show('team'); window.scrollTo(0, 0); $('side').scrollTop = 0; MAP.focus(sel); } };
   $('prev').onclick = () => { if (view > 0) { view--; render(); } };
   $('next').onclick = () => { if (view < G.seasons.length - 1) { view++; render(); } };
-  $('play').onclick = () => { PP.playSeason(G); render(); };
-  $('go').onclick = () => { PP.advance(G); view = G.seasons.length - 1; render(); };
-  $('all').onclick = () => { do PP.playSeason(G); while (PP.advance(G)); PP.playSeason(G); view = G.seasons.length - 1; render(); };
+  $('play').onclick = () => { view = G.seasons.length - 1; TB.playSeason(); };
+  $('go').onclick = () => TB.nextSeason();
+  $('all').onclick = () => TB.playToEnd();
+  $('s-tbl').onclick = () => TB.openTable(); $('s-hands').onclick = () => TB.openHands();
+  $('save').onclick = () => TB.saveNow(); $('load').onclick = () => TB.loadMenu();
   $('names').onchange = e => { style = e.target.value; render(); };
-  $('new').onclick = () => { const v = parseInt($('seed').value, 10); start(Number.isFinite(v) && v >= 0 ? v : newSeed()); };
+  $('new').onclick = () => { if (!working) TB.startScreen(false); };
   $('teamlist').innerHTML = D.clubs.map(c => '<option value="' + esc(c.name + ' — ' + c.town + ', ' + c.state) + '">').join('');
   $('find').onchange = e => {
     const v = e.target.value.toLowerCase(), c = D.clubs.find(c => (c.name + ' — ' + c.town + ', ' + c.state).toLowerCase() === v) || D.clubs.find(c => c.name.toLowerCase().includes(v) || c.town.toLowerCase().includes(v));
     if (!c) return;
     sel = c.i; show('team'); MAP.focus(sel);
   };
-  start(newSeed());
+  TB = PP.tableUI({ D, esc, fmt, newSeed, start, setG, openTable, G: () => G,
+    render: () => { view = G.seasons.length - 1; render(); },
+    showMain: s => { show(s); if (s === 'res' || s === 'pyr') { view = G.seasons.length - 1; render(); } },
+    busy: b => { working = b; for (const id of ['new', 'prev', 'next']) $(id).disabled = b || (id === 'prev' && view === 0) || (id === 'next' && view === G.seasons.length - 1); render(); } });
+  // ?seed=5&team=<team id or number> starts a game straight away (for testing); otherwise the start screen
+  const q = new URLSearchParams(location.search), qt = q.get('team');
+  const qc = qt == null ? null : D.clubs.find(c => c.id === qt || String(c.i) === qt);
+  start(q.get('seed') ? +q.get('seed') >>> 0 : newSeed(), qc ? qc.i : null);
+  if (!qc) TB.startScreen(true);
 })();
