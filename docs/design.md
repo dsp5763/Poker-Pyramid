@@ -1,72 +1,117 @@
 # Poker Pyramid: game design
 
-**Status:** first draft, 15 Dec 2026. Items marked **To decide** are open questions for the owner. Nothing marked that way should be built until the owner has decided. Once agreed, this file is the source of truth. Where code disagrees with it, this file wins.
+**Status:** second draft, 15 Dec 2026, with the owner's decisions of that evening. Items marked **To decide** are open questions for the owner. Nothing marked that way should be built until the owner has decided. Once agreed, this file is the source of truth. Where code disagrees with it, this file wins.
 
 ## The game in one paragraph
 
-Every team in the pyramid sits at a poker table, and each table is a division. The tables are stacked in tiers, so a team rises or falls through the pyramid by how it finishes at its table. You play one team's hands yourself, and the computer plays everyone else. That is the whole game: **poker tables, plus a record of which team sits at which table.** There are no football games, players, stadiums, maps, 3D cities or economy.
+Every team in the pyramid sits at a poker table, and each table is a division. The tables are stacked in tiers and grouped by geography, so a team rises or falls through the pyramid by how it finishes at its table. Each team earns chips every season from its real, researched strength that year. You are a **manager**: you play your team's hands, chase the goals your team sets you, and build a reputation that brings offers from bigger teams. The computer plays everyone else. The home screen is a map of the country showing where every team is and how many chips it holds. The game runs from **1920 to 2025**.
 
 ## Not in this game
 
 The rules below come from the owner. Don't add any of these back without the owner's yes:
 
-- No 3D city or stadium views, and no maps.
-- No match engine: no drives, scores, players or coaches' ratings.
-- No investments, stadiums, attendance or loans.
+- No 3D city or stadium views.
+- No match engine: no drives, scores, players, or stadiums.
+- No investments, attendance, or loans. (Income comes only from the researched yearly score; see Chips and income.)
 
-## Teams
+(The first draft also ruled out maps and any economy. The owner reversed both on 15 Dec 2026: the map is now the home screen, and teams earn chips each season.)
 
-- **Source:** `data/teams.csv` from the old game (`dsp5763/Pyramid`): 1,177 teams across 7 sports (547 football, 220 baseball, 208 hockey, 89 soccer, 71 basketball, 22 ultimate, 20 lacrosse), in 821 towns.
-- **Multi-team cities:** 181 towns have 2 or more teams. The biggest are Toronto (9), Denver and Charlotte (8 each), then Chicago, Detroit, Calgary, Ottawa and Washington (7 each).
-- **What a team keeps:** its name, sport, town and region (from the file), plus its chip stack, its table and tier, its personality (how it plays poker) and its history (table and finish each season).
-- **To decide:** use all 1,177 teams or a subset (for example one sport, or one sport first)? Start in a fixed year, or with everyone at once?
+## Teams and data
 
-## Tables (divisions)
+- **Source (owner, 15 Dec 2026):** `data/game-data.json` from `dsp5763/Pyramid-Owners`, the fully researched ratings (label "December 2026"). It already includes the owner's research in `data/new-scores.csv`. It holds **1,150 teams** (547 football, 215 baseball, 195 hockey, 84 soccer, 68 basketball, 22 ultimate, 19 lacrosse), each with a score for every season from 1920 to 2025, its town, state and map position (latitude and longitude). Regions come from `data/teams.csv` (`region`, `region2`).
+- **Left out:** the 27 teams in `teams.csv` with no season data (owner).
+- **When a team joins:** in its founding year, or in 1920 if it was founded earlier (owner).
+- **Hiatus:** a season with a score of 0 is a hiatus. The team earns no income that year.
+- **Leaving and returning:** a team that busts (no chips) and has no income leaves the pyramid. It comes back in the first later season in which it has income again, joining the bottom tier.
+- **Data files are copied in as they are** and changed only when the owner asks. The data is shared with Pyramid-Owners; when the owner updates the research there, it is copied here.
+- **What a team keeps:** its name, sport, town, region and logo; its chips, table and tier; its manager; and its full history (see Team history).
 
-- **Table size: 6-max.** A table plays with up to 6 seats. It can also play short-handed (3 to 6) when teams bust or a tier doesn't divide evenly. A 6-seat table is easy to read on screen and gives more action per hand. Waiting isn't a concern, because computer teams act instantly.
-- **Special tables (optional):** the top table, or an end-of-season final, can seat 8 or 9.
-- **The pyramid (proposal):** tier 1 is one table, and each tier below has more tables, for example 1, 2, 4, 8, 16, 32, 64, then a bottom tier holding everyone else. With 1,177 teams at 6 a table that's about 197 tables over 8 tiers. **To decide:** the shape (doubling, or a flatter pyramid like 1, 3, 9, 27…) and how many tiers.
-- **First placement (proposal):** the bottom tiers are grouped by region and town, so neighbours and same-city teams start at the same table. A city with more than 6 teams is split across neighbouring tables. The top tiers are filled by a starting ranking. **To decide:** the starting ranking (random, team age, sport, or a strength figure from the old game).
+## Chips and income
+
+- **Income (owner):** each season a team receives its researched score for that year as chips. A hiatus year (score 0) brings nothing.
+- **Carry-over (owner):** a team keeps **all** its chips from season to season, and the new season's income is added on top. Rich teams can build a lasting lead.
+- **Busting:** a team that loses all its chips is out of its table for the rest of the season and finishes below every team still in.
+
+## The pyramid
+
+- **One table is one division (owner):** 6-max no-limit Hold'em, 3 to 6 seats.
+- **Shape (owner):** tier 1 is a single national table. Each tier below has **twice** as many tables (1, 2, 4, 8, 16, 32 …), and each table covers a smaller geographic region than the one above it.
+- **Movement (owner):** each table's **champion goes up** a tier, and its **bottom two go down**. Because each tier has twice the tables of the one above, the champions coming up exactly fill the places of the teams going down. Nobody goes down from the bottom tier.
+- **Growing the pyramid (owner):** active teams grow from about 326 in 1920 to 541 in 2025. Six doubling tiers seat 378 teams. When the bottom tier overflows, a new tier opens below it (expected around the 1990s).
+- **New and returning teams** join the bottom tier at the table for their region.
+- **First season, 1920 (owner):** teams are placed by their 1920 score: the best scores fill the top table, and lower tiers are filled by score within each region.
+- **Geography:** tables in each tier are drawn as regions of the map, and every team plays at the table for its region in its tier. Same-city teams start together where they can.
+- **Division names (owner: a mixture):** names come from three sources, mixed: the existing regions in `teams.csv` (for example "Plains & Rockies"), invented real-sounding league names (for example "Great Lakes League"), and names built from the states or towns at the table (for example "Ohio Valley"). **To decide:** which kind is used where.
 
 ## A season
 
-- **Proposal:** each table plays one tournament-style session per season. Every team starts with the same stack, blinds rise on a schedule, and the session ends when one team has all the chips or after a set number of hands. Finishing order is the order of busting out, or chip count at the end.
-- **Movement:** the top finisher(s) at each table go up a tier and the bottom one(s) go down, with promotion and relegation as in the old Pyramid. Tables are then refilled for the next season, keeping teams close to their region where possible.
-- **To decide:** one session a season, or several weeks of sessions with a points table? How many go up and down per table? Do chips reset every season, or carry over in part (as in Pyramid's 75% / 50% rule)?
+- **Each table plays one tournament-style session** (owner). Every team brings its chips; blinds rise on a schedule; the session ends when one team has all the chips or after a set number of hands. Finishing order is the order of busting out, or chip count at the end.
+- After every table has played: champions up, bottom two down, new and returning teams join, a tier is added if needed, and income is paid for the next season.
+- **Manager carousel** in the off-season (see Managers).
+- **The last season is 2025** (owner). The game ends after it.
 
 ## Poker
 
 - **Game:** no-limit Texas Hold'em with blinds, a moving button, four betting rounds, all-ins and side pots.
-- **Reuse:** the multi-way Hold'em table from `dsp5763/Pyramid` (`game/src/poker.js`, from `PG.tableNew` / `PG.tableDay` on: seats, blinds, side pots, hand ranking and equity). Remove its football bonus and drive hooks. The 17 computer personalities can come across too.
-- **Personalities:** each team gets a style (tight or loose, passive or aggressive, how often it bluffs), seeded by the team, so no two teams play the same.
+- **Reuse:** the multi-way Hold'em table from `dsp5763/Pyramid` (`game/src/poker.js`, from `PG.tableNew` / `PG.tableDay` on: seats, blinds, side pots, hand ranking and equity), without its football bonus and drive hooks. The Hold'em personalities (`tDecide`, `tOpt`, `match.tbl.styles`, `eqPre`) come across too.
+- **Styles belong to managers (owner):** each manager has a poker style (tight or loose, passive or aggressive, how often he bluffs). When a manager moves clubs, his style moves with him.
 - **Your team:** you make every decision at your own table. Shortcuts hand the rest of a hand, a session or a season to the computer.
 
-## Simulating 1,000+ teams
+## Managers and your career
 
-- Every table plays every season, with real hands. About 197 tables is cheap for JavaScript. A quick-resolve shortcut for distant tables would only be added if timing shows a season is too slow.
-- **Everything is seeded:** no `Math.random`. Every card and decision comes from a seeded stream (the `rngFor` approach in the old game's `core.js`), so a saved game (seed plus your choices) replays exactly.
+- **You are a manager, not a club** (owner).
+- **Team goals (owner):** each season a team sets its manager a goal from its score compared with its tier. A rich team in a low tier expects promotion; a poor team in a high tier just wants to avoid going down.
+- **Reputation (owner)** rises from all four of: meeting the team's goal, finish and promotion, chip growth over the season, and time at a club. **To decide:** how much each counts.
+- **Job offers:** a good reputation brings offers from bigger and better teams. You can take an offer or stay and build up your team. **Declining is free** (owner).
+- **Manager carousel (owner):** every off-season, computer managers are hired, fired and move between clubs, as in Pyramid's `game/src/board.js`. When you leave a team, it hires a new manager through the carousel. A team that can't find one hires a brand-new manager.
+- **Every manager has a career** (clubs, seasons, goals met, reputation), the computer's included.
+
+## Team history (owner, 15 Dec 2026)
+
+You can follow any team's rise and fall through the whole game, from its first season to 2025. Carried over from Pyramid-Owners' **Team history** screen (`viewTeams`, `teamHistory`, `tierChart` in its `src/app.js`), adapted for poker:
+
+- **Pick a team** by typing its name or town; also open it by clicking a team anywhere in the game (map, table, pyramid, results).
+- **Summary card:** logo, name, sport, town, region, first season; seasons played; seasons in tier 1 (and the first, with years after entry); highest tier; tier-1 titles (champion of the top table); table championships; seasons on hiatus and times it left the pyramid; current chips and its best ever.
+- **Tier chart:** one band per tier, tier 1 at the top, one point per season. Within a band, 1st place is at the top and last at the bottom, so a team's movement inside a tier shows as well as between tiers. Hiatus years and years out of the pyramid show as gaps. Chips are shown along it as a second line.
+- **Season by season table**, newest first: year, tier and division name, finish, how it arrived (new, returned, promoted, relegated, stayed, first placement), chips at the start and end, that year's income, the manager, and what happened next (up, down, stayed). Hiatus and out-of-pyramid years appear as their own rows.
+- **Managers:** each season names the team's manager, linking to his career page.
+
+The game stores every season's table, finish, chips and manager for every team, so all of this can be shown for any year.
 
 ## Screens
 
-1. **Start:** pick your team (type-to-search by name or town) and a seed.
-2. **Your table:** six seats, cards, pot, chip stacks, blinds, actions (fold, check/call, bet/raise, all-in) and the shortcuts.
-3. **The pyramid:** every tier and table, with your team highlighted. Click a table to see who sits there and their chips.
-4. **Season results:** each table's finishing order, who went up and who went down.
-5. **Team page:** a team's history, season by season: tier, table and finish.
+1. **Map (home screen, owner):** the country, with every team as a dot **sized by its chips** and **coloured by its tier** (owner). Your team is highlighted. The pyramid sits beside it as a side panel or second tab. Click a team for its history.
+2. **Start:** pick your first team (type-to-search by name or town) and a seed.
+3. **Your table:** six seats with logos, cards, pot, chip stacks, blinds, actions (fold, check/call, bet/raise, all-in) and the shortcuts.
+4. **The pyramid:** every tier and table, with your team highlighted. Click a table to see who sits there and their chips.
+5. **Season results:** each table's finishing order, who went up and who went down.
+6. **Team history** (above).
+7. **Your career:** your goal, reputation, offers, and past clubs; plus career pages for every manager.
+
+**Logos (owner):** every team shows its logo everywhere it appears. The art is on the owner's PC (`Desktop\Misc\Football as Football\Logos`, 1,150 PNGs named `sport-town-team.png`), one for each of the 1,150 teams in the data. They are used without limits (owner).
 
 The game is a single offline web page, laid out to make good use of a 2560-wide screen and still working at phone width.
 
+## Still to decide
+
+- Which kind of division name is used where.
+- How much each part of reputation counts, and what reputation a job needs.
+- Blinds and session length (in Balance).
+- Which of Pyramid's Hold'em personalities come across as they are, and which need re-tuning.
+
 ## Build order
 
-1. **Data and pyramid:** load the teams, build the tiers and first tables, and show the pyramid screen. Running a season does nothing yet, apart from random finishes to test movement.
+1. **Data and pyramid:** copy in the data and logos, build the 1920 tiers and regional tables, and show the pyramid. Running a season gives random finishes, to test movement, joining, hiatus and new tiers through to 2025.
 2. **The Hold'em table:** port the table from the old game without its football parts, and add tests for hand ranking, side pots and exact replay.
-3. **Simulated season:** every table plays its session, with promotion and relegation, timed for a full season.
-4. **Your table:** the playable table screen and shortcuts, with saving and loading.
-5. **Results and history screens.**
-6. **Balance:** blinds, session length, personalities and how much movement there is each season.
+3. **Simulated season:** every table plays its session, with income, promotion and relegation, timed for a full season.
+4. **Map home screen** with logos.
+5. **Your table:** the playable table screen and shortcuts, with saving and loading.
+6. **Managers:** goals, reputation, offers and the carousel.
+7. **Results, team history and career screens.**
+8. **Balance:** blinds, session length, personalities, reputation, and how much movement there is each season.
 
 ## Repository rules
 
 - Work on a branch, and merge to `main` only with the owner's yes.
-- Everything is deterministic, and saves replay exactly.
+- Everything is deterministic: no `Math.random`; every card and decision comes from a seeded stream (the `rngFor` approach in the old game's `core.js`), so a saved game (seed plus your choices) replays exactly.
 - Data files are read as they are, and changed only when the owner asks.
