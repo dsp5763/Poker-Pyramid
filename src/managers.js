@@ -43,6 +43,7 @@
     brandNew: 0.02,           // owner: a brand-new manager costs 2% of the team's income
     rookies: 0.03,            // new managers looking for work each off-season, as a share of the teams (at least 8)
     lowFloor: 1,              // below the poker league: the floor is this share of the tier's average chips (owner: the tier average)
+    maxOffers: 3,             // owner, 16 Dec 2026 (step 9): at most this many offers for you at once (was 5)
     retire: 64, retireAll: 72, maxIdle: 4, maxHireAge: 66
   };
   const levelOf = rep => { let n = CFG.levels[0][1]; for (const [a, nm] of CFG.levels) if (rep >= a) n = nm; return n; };
@@ -290,7 +291,7 @@
   /* ---------------- your offers (between seasons, for season S) ---------------- */
   /** Your offers for season S (before it starts): teams with a higher reputation than yours (any team when you have no job) whose manager is
       clearly worse than you (or whose job is open), that can pay your asking price above their floor: the same rule the market uses for
-      computer managers. Best five by team reputation. With no job you always get at least three. If your team can't pay you, you are let go. */
+      computer managers. Best CFG.maxOffers (owner, step 9: 3) by team reputation. With no job you always get at least three. If your team can't pay you, you are let go. */
   function prepOffers(G, S) {
     const M = state(G), you = M.you >= 0 ? M.list[M.you] : null; S.offers = [];
     if (!you || S.mgrDone) return S.offers;
@@ -310,7 +311,7 @@
       const ok = (jobless || (beat(you) && M.rep[c] > mine)) && (!inc || you.rep >= inc.rep + CFG.bar) && bid >= a && among3(c);
       list.push({ team: c, bid, ok, rank: (inc ? inc.rep : -1) - you.rep, trep: M.rep[c], tier: T.tier[c] + 1 });
     }
-    let out = list.filter(o => o.ok).sort((p, q) => q.trep - p.trep || p.team - q.team).slice(0, 5);
+    let out = list.filter(o => o.ok).sort((p, q) => q.trep - p.trep || p.team - q.team).slice(0, CFG.maxOffers);
     if (jobless && out.length < 3) {   // owner: with no job, always at least three (the teams where you rank best, whatever they can pay)
       const more = list.filter(o => !out.includes(o)).sort((p, q) => p.rank - q.rank || q.trep - p.trep || p.team - q.team);
       while (out.length < 3 && more.length) out.push(more.shift());
