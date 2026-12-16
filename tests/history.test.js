@@ -33,10 +33,10 @@ for (let c = 0; c < D.N; c++) {
     if (!x.in) { check(D.score(c, x.year) === 0 || x.waiting, 'out but has income ' + c + ' ' + x.year); continue; }
     rows++;
     const tb = x.S.tiers[x.p.t][x.p.j];
-    check(tb.finish[x.p.pos] === c, 'finish slot ' + c + ' ' + x.year);
-    check(x.end === tb.c1[x.p.pos], 'end chips ' + c + ' ' + x.year);
+    check(tb.finish[x.p.k] === c, 'finish slot ' + c + ' ' + x.year);
+    check(x.end === tb.c1[x.p.k], 'end chips ' + c + ' ' + x.year);
     check(x.carried + x.income === x.start, 'carried + income = start ' + c + ' ' + x.year);
-    check(x.start === tb.c0[x.p.pos], 'start chips match table ' + c + ' ' + x.year);
+    check(x.start === tb.c0[x.p.k], 'start chips match table ' + c + ' ' + x.year);
   }
 }
 check(rows > 50000, 'team-seasons seen: ' + rows);

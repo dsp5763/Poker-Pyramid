@@ -5,14 +5,14 @@
 const H = require('../src/holdem.js');
 const { rngFor, shuffle } = require('../src/rng.js');
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.split('=')[1] : d; };
-const N = +arg('n', 300), SEED = +arg('seed', 1), MIX = process.argv.includes('--mix'), HANDS = +arg('hands', H.SETTINGS.maxHands);
+const N = +arg('n', 300), SEED = +arg('seed', 1), MIX = process.argv.includes('--mix'), HANDS = +arg('hands', H.SETTINGS.maxHands), SEATS = +arg('seats', 6);   // --seats=2..10 (step 4b: tables seat up to 10)
 
 const all = Object.keys(H.STYLES), by = {}, r = rngFor(SEED, 'lab');
 for (const s of all) by[s] = { n: 0, first: 0, place: 0, bust: 0, chips: 0, top3: 0 };
 const st = {}; let hands = 0, oneLeft = 0, leftAtEnd = 0;
 const t0 = Date.now();
 for (let t = 0; t < N; t++) {
-  const styles = MIX ? Array.from({ length: 6 }, () => H.pickStyle(r())) : shuffle(all.slice(), r).slice(0, 6);
+  const styles = MIX ? Array.from({ length: SEATS }, () => H.pickStyle(r())) : shuffle(all.slice(), r).slice(0, SEATS);
   const seats = styles.map((style, i) => ({ id: 's' + t + '-' + i, chips: 1000, style, mgr: 'm' + t + '-' + i }));
   const res = H.playSession({ seed: SEED * 100003 + t, key: 'lab' + t, seats, stats: st, settings: { maxHands: HANDS } });
   hands += res.hands; const alive = res.order.filter(id => res.chips[id] > 0).length; if (alive === 1) oneLeft++; else leftAtEnd += alive;
@@ -22,9 +22,9 @@ const play = {}; for (const id in st) { const z = st[id], p = play[z.style] || (
 
 const pct = (a, b) => b ? (100 * a / b).toFixed(0) + '%' : '-';
 const pad = (s, w) => String(s).padStart(w), padE = (s, w) => String(s).padEnd(w);
-console.log(`\n${N} sessions at one 6-seat table (${MIX ? 'styles by their real shares' : 'six different styles each session'}), 1,000 chips each, hand limit ${HANDS}. ${((Date.now() - t0) / 1000).toFixed(1)} s.`);
+console.log(`\n${N} sessions at one ${SEATS}-seat table (${MIX ? 'styles by their real shares' : SEATS + ' different styles each session'}), 1,000 chips each, hand limit ${HANDS}. ${((Date.now() - t0) / 1000).toFixed(1)} s.`);
 console.log(`Sessions last ${(hands / N).toFixed(0)} hands on average. ${pct(oneLeft, N)} end with one team holding every chip; the rest reach the hand limit with ${(leftAtEnd / Math.max(1, N - oneLeft)).toFixed(1)} teams still in.\n`);
-console.log('How each style does (fair share of wins at a 6-seat table is 17%; average finish 3.5):');
+console.log('How each style does (fair share of wins at a ' + SEATS + '-seat table is ' + Math.round(100 / SEATS) + '%; average finish ' + ((SEATS + 1) / 2) + '):');
 console.log(padE('Style', 14) + pad('Seats', 6) + pad('Wins', 7) + pad('Top 3', 7) + pad('Avg finish', 11) + pad('Bust', 7) + pad('Avg chips', 10) + '   |' + pad('Plays', 7) + pad('Raises', 8) + pad('Sees flop', 10) + pad('Bets:calls', 11) + pad('Wins at showdown', 18));
 const rows = all.filter(s => by[s].n).sort((a, b) => by[a].place / by[a].n - by[b].place / by[b].n);
 for (const s of rows) {

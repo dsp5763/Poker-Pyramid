@@ -22,11 +22,11 @@
     return { land: W.land.map(a => one(a, W.q)), lakes: (W.lakes || []).map(a => one(a, W.q)), lines: W.lines.map(a => one(a, W.q)) };
   }
 
-  /** Look A colours: tiers 1-4 dark to light blue, tier 5 down to the deepest tier dark to bright green (t is 1-based) */
+  /** Look A colours (step 4b): the poker league, tiers 1-5, dark to light blue; tier 6 down to the deepest tier dark to bright green (t is 1-based) */
   function tierColor(t, deep) {
-    const blue = ['#0b2a5e', '#1c4f9e', '#3779c8', '#6ea6e3'];
-    if (t <= 4) return blue[t - 1];
-    const n = Math.max(1, deep - 4), f = n === 1 ? 1 : (t - 5) / (n - 1);
+    const blue = ['#0a2257', '#17468f', '#2c6cc0', '#5596dd', '#8dbef0'];
+    if (t <= 5) return blue[t - 1];
+    const n = Math.max(1, deep - 5), f = n === 1 ? 1 : (t - 6) / (n - 1);
     return 'hsl(' + (150 - 50 * f).toFixed(0) + ',' + (55 + 35 * f).toFixed(0) + '%,' + (24 + 28 * f).toFixed(0) + '%)';
   }
 
