@@ -90,6 +90,8 @@ The game stores every season's table, finish, chips and manager for every team, 
 
 **Logos (owner):** every team shows its logo everywhere it appears. The art is on the owner's PC (`Desktop\Misc\Football as Football\Logos`, 1,150 PNGs named `sport-town-team.png`), one for each of the 1,150 teams in the data. They are used without limits (owner).
 
+**Map home screen (owner, 15 Dec 2026; built in build step 5, `src/map.js`):** ported from Pyramid-Owners' world map (its outline `data/world-outline.json` copied unchanged), for the season picked with the year arrows (starting chips before it is played, end-of-season chips after). **Look A:** a dot's area grows with its chips (the season's richest team is biggest); tiers 1–4 dark to light blue, tier 5 and below dark to bright green. **Crowded towns as flowers:** every team is always drawn, in a small ring round its town; dots never cover each other. Tier on/off and "My table" filters; names beside dots where there is room; dots grow as you zoom in, are smaller on a phone, and turn into logos when zoomed in close; zoom out to the whole world. Click a team for its logo, name, sport, town, tier, table and chips, with a History link. The pyramid is a side panel beside the map, and a second tab at phone width. Grounds, shared grounds, capacity and owners from the old map are left out (this game has none). Logos (all 1,150, 96 px) are built into the page: 0.89 MB to 4.64 MB.
+
 The game is a single offline web page, laid out to make good use of a 2560-wide screen and still working at phone width.
 
 ## Still to decide
