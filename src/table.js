@@ -207,7 +207,7 @@
             '<button data-q="' + to(0.5) + '">½ pot</button><button data-q="' + to(1) + '">Pot</button></span>' : '') +
           (n.stack > n.toCall ? '<button data-d="allin" class="allin">All in ' + fmt(n.stack + myBet) + '</button>' : '') +
           '</div><div class="row2"><span class="dim">Let the computer play</span> <button data-s="hand">the rest of this hand</button><button data-s="session">this session</button><button data-s="season">this season</button>' +
-          ' <span class="dim">as</span> <select id="as"><option value="">my manager (' + esc(PP.stubManagerStyle(G, G.my)) + ')</option>' + HE.COMMON.map(s => '<option' + (s === asPick ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div></div>';
+          ' <span class="dim">as</span> <select id="as"><option value="">my manager (' + esc(PP.mgr.styleOf(G, G.my)) + ')</option>' + HE.COMMON.map(s => '<option' + (s === asPick ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div></div>';
         const rr = $('rr'), rn = $('rn'), setR = v => { v = Math.max(n.minTo, Math.min(n.maxTo, Math.round(+v || n.minTo))); if (rr) rr.value = v; if (rn) rn.value = v; if ($('rto')) $('rto').textContent = v >= n.maxTo ? 'all in' : fmt(v); };
         if (rr) { rr.oninput = () => setR(rr.value); rn.onchange = () => setR(rn.value); }
         el.querySelectorAll('[data-q]').forEach(b => { b.onclick = () => setR(b.dataset.q); });

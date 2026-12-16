@@ -67,7 +67,8 @@ for (const S of G.seasons) {
 // between seasons: next season's chips = this season's end chips + next year's income (a team that leaves has none)
 for (let s = 0; s < G.seasons.length - 1; s++) {
   const S = G.seasons[s], N = G.seasons[s + 1];
-  check(sum(Object.values(N.c0)) === sum(S.tiers.map(tables => sum(tables.map(tb => sum(tb.c1))))) + sum(Object.values(N.income)), N.year + ' chips appeared or vanished in the off-season');
+  // step 7a: managers are paid at the start of the season, out of the chips after income (N.c0 is after pay)
+  check(sum(Object.values(N.c0)) === sum(S.tiers.map(tables => sum(tables.map(tb => sum(tb.c1))))) + sum(Object.values(N.income)) - sum(Object.values(N.pay)), N.year + ' chips appeared or vanished in the off-season');
 }
 // movement: the poker league's winners go up (tier 1's stays: World Poker Champion), its relegated go down; below it, each table's top
 // goes up and its bottom two down. Unless the team left the pyramid instead (busted with no income that year).
