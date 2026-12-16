@@ -64,10 +64,10 @@
   }
 
   /* ---------------- step 8b, endless mode (owner, 16 Dec 2026): past the last researched season (2025) there are no scores, so each
-     season's income is prize money for the season just played: 1,000 for the World Poker Champion, sliding smoothly down to 10 for last place
+     season's income is prize money for the season just played: 1,000 for the World Poker Champion, sliding smoothly down to 50 (step 9; was 10) for last place
      in the bottom tier. Each tier covers an equal step on that sliding scale (×0.01^(1/tiers)); a team's place is its place in its tier (the
      poker league) or at its table (below it), so every table's winner gets its tier's top prize. No team leaves and none joins after 2025. */
-  const PRIZE_TOP = 1000, PRIZE_BOTTOM = 10;
+  const PRIZE_TOP = 1000, PRIZE_BOTTOM = 50;   // step 9 (owner, 16 Dec 2026): the bottom prize 50 (was 10), so the bottom tiers aren't starved in endless mode
   /* the second income, legacy (owner, 16 Dec 2026): fixed when 2025 ends, for every team: 5 × its team reputation then (0-100), plus half its
      average yearly income from its first season to 2025 (hiatus years count as 0). The history part goes first: in full in 2026, then 99%,
      98% … down to 10% in 2116, while the reputation part stays in full; then the reputation part falls the same way, 99% in 2117 down to 10%
@@ -133,6 +133,8 @@
       and BAL.capShare of the tier's average bank at the start of the season, rounded to 100 */
   const BAL = {
     capBy: 'income', capShare: 5,   // owner, 16 Dec 2026: the buy-in is 5 years of the tier's average income (other bases, for the labs: 'median' or 'avg' bank, capShare then a share)
+    upkeep: 0.02,                   // owner, 16 Dec 2026: endless mode only, the share of every bank lost each off-season
+    endlessBank: 0,                 // endless mode, for the labs: the buy-in is also at least this share of the tier's middle bank
     lowHands: 'twice',              // owner, 16 Dec 2026: hands a table below the poker league: enough for the button to go round twice (2 x the teams at the table); a number for the labs
     lowBlinds: [0.02, 0.04, 0.08], lowLevel: 4, // step 9 (option B): below the poker league: blind levels (big blind as a share of the middle stack) and hands per level (null: holdem.js's defaults)
     topBlinds: [0.02, 0.04, 0.08, 0.15, 0.25], topLevel: 6  // owner, 16 Dec 2026 (option Y): the same for the poker league's main events and relegation tables
@@ -143,7 +145,9 @@
   const bankMid = v => { if (!v.length) return 0; if (BAL.capBy === 'avg') return v.reduce((a, b) => a + b, 0) / v.length; const w = v.slice().sort((a, b) => a - b), h = w.length >> 1; return w.length % 2 ? w[h] : (w[h - 1] + w[h]) / 2; };
   /** what the cap is a share of: the tier's middle (or average) bank, or (capBy 'income') its average income this season */
   const capBase = (S, ids, chips) => BAL.capBy === 'income' ? ids.reduce((a, c) => a + (S.income[c] || 0), 0) / Math.max(1, ids.length) : bankMid(ids.map(c => chips[c]));
-  const tierCap = (y, avg) => Math.max(capFor(y), Math.round(BAL.capShare * (avg || 0) / 100) * 100);
+  // endless mode (owner, step 9): a tier's buy-in never falls below its 2025 size, so poker-league events keep real chips at stake
+  const tierCap = (y, avg, G, t, bmid) => { const S25 = G && y > G.D.y1 ? G.seasons[G.D.y1 - G.D.y0] : null;
+    return Math.max(capFor(y), Math.round(BAL.capShare * (avg || 0) / 100) * 100, S25 && S25.cap && S25.cap[t] || 0, S25 ? Math.round(BAL.endlessBank * (bmid || 0) / 100) * 100 : 0); };
   const REL_CAP = 200;              // the second buy-in for a relegation table or heads-up, from the team's bank (less if that's all it has)
   const TOP_TIER_MAX_HANDS = 20000; // effectively unlimited: the session plays until only the champion has chips (a finite cap so a bug can't hang it)
   // hands below the poker league: BAL.lowHands (step 9)
@@ -188,7 +192,7 @@
   }
   function* playLeagueTier(G, S, t, tie, tk) {
     const D = G.D, tables = S.tiers[t], L = LEAGUE[t], start = {}, sitOut = {}, home = {};
-    const ids = tables.flatMap(tb => tb.seat), cap = tierCap(S.year, capBase(S, ids, G.chips));
+    const ids = tables.flatMap(tb => tb.seat), cap = tierCap(S.year, capBase(S, ids, G.chips), G, t, bankMid(ids.map(c => G.chips[c])));
     (S.cap || (S.cap = []))[t] = cap;
     const groups = tables.map((tb, j) => tb.seat.map(c => {
       start[c] = G.chips[c]; home[c] = j;
@@ -349,8 +353,11 @@
     S.move = move;
     // 6. next season: income paid on top of the chips carried over
     G.year = ny; G.played = false;
+    const upkeep = {};   // endless mode (owner, 16 Dec 2026, step 9): every team loses BAL.upkeep of its bank each off-season (rounded down), before the income
+    if (endless && BAL.upkeep) for (let i = 0; i < D.N; i++) if (G.inP[i]) { const u = Math.floor(BAL.upkeep * G.chips[i]); if (u) { upkeep[i] = u; G.chips[i] -= u; } }
     for (let i = 0; i < D.N; i++) if (G.inP[i]) G.chips[i] += endless ? prize[i] || 0 : D.score(i, ny);
     G.seasons.push(makeSeason(G, ny, tiers, arrival, ev, prize));
+    if (endless) G.seasons[G.seasons.length - 1].upkeep = upkeep;
     return true;
   }
 
