@@ -2,11 +2,16 @@
    a logo, the layout is the same every time, and no two dots touch. */
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-for (const f of ['core.js', 'pyramid.js', 'map.js']) {
+for (const f of ['rng.js', 'core.js', 'pyramid.js', 'holdem.js', 'map.js']) {
   const src = fs.readFileSync(path.join(root, 'src', f), 'utf8');
-  if (/Math\.random/.test(src)) throw new Error('Math.random found in ' + f);
-  eval(src);
+  if (/Math\.random\s*\(/.test(src)) throw new Error('Math.random found in ' + f);
 }
+globalThis.PP = globalThis.PP || {};
+globalThis.PP.rng = require(path.join(root, 'src', 'rng.js'));
+require(path.join(root, 'src', 'core.js'));
+require(path.join(root, 'src', 'pyramid.js'));
+globalThis.PP.holdem = require(path.join(root, 'src', 'holdem.js'));
+require(path.join(root, 'src', 'map.js'));
 const PP = globalThis.PP, M = PP.mapParts;
 const D = PP.loadData(JSON.parse(fs.readFileSync(path.join(root, 'data/game-data.json'), 'utf8')), fs.readFileSync(path.join(root, 'data/teams.csv'), 'utf8'));
 let fails = 0;
