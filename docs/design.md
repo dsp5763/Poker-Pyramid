@@ -88,6 +88,8 @@ The rules below come from the owner. Don't add any of these back without the own
 - **The intended result (owner):** the best managers end up poached by poker-league teams with chips to spare. That's the idea, not a bug.
 - **To decide:** what a manager's pay means to him (for you: a running total, a leaderboard?), how much a brand-new manager costs, and whether pay is taken before or after the season's income.
 - **Every manager has a career** (clubs, seasons, goals met, reputation), the computer's included.
+- **Manager page (owner, 16 Dec 2026):** every manager, you and the computer's, has a page showing his career team by team and season by season: each team he managed, the years, the tier and division, finish, goal and whether he met it, chips at the start and end, his pay, promotions, relegations and titles (World Poker Championships, table wins), his reputation and level over time, and how each job ended (left for an offer, couldn't be paid, sacked). A chart shows his teams' tiers over his career, like the team history's tier chart. Open it by clicking a manager's name anywhere (team history, tables, results, the carousel, offers).
+- **Famous names (owner, 16 Dec 2026: "as we have done in the past"):** computer managers are named after real famous people, ported from the old games' `names.js` (`dsp5763/Pyramid` `game/src/names.js`; Pyramid-Owners' `src/names.js` and its design's "Famous names" entry): about 12,700 people with birth year, field and how well known they are. Each new manager is named after someone born about the right number of years before he starts (widening the range when none is left), never the same person twice, lesser-known names more common; past the end of the list, made-up names that never repeat. A hover note says who he's named after ("Named after Arthur Rubinstein: musician, born 1887"). Porting rule applies: list the old feature first and ask about every gap. **To decide:** your own manager's name (type your own, or "You" as in the old game), and whether better managers get better-known names (Pyramid-Owners did this by difficulty).
 
 ## Team history (owner, 15 Dec 2026)
 
@@ -109,7 +111,7 @@ The game stores every season's table, finish, chips and manager for every team, 
 4. **The pyramid:** every tier and table, with your team highlighted. Click a table to see who sits there and their chips.
 5. **Season results:** each table's finishing order, who went up and who went down.
 6. **Team history** (above).
-7. **Your career:** your goal, reputation, offers, and past clubs; plus career pages for every manager.
+7. **Your career:** your goal, reputation and level, offers, and past clubs; plus a manager page for every manager (see Managers).
 
 **Logos (owner):** every team shows its logo everywhere it appears. The art is on the owner's PC (`Desktop\Misc\Football as Football\Logos`, 1,150 PNGs named `sport-town-team.png`), one for each of the 1,150 teams in the data. They are used without limits (owner).
 
@@ -133,7 +135,7 @@ Revised 16 Dec 2026 for the poker league and manager pay. Steps 1–5 and 8 of t
 
 - **4b. The poker league** (alone; it rewrites the season engine the rest builds on). The engine from 6 seats to 10; tiers 1–5 with their tables, multi-table tournaments with table balancing and a final table, the 1,000 cap, relegation tables and heads-up with the 200-chip second buy-in, the no-reserves rule and the tie-break; 1920 placement; the corrected name shift and the poker league's own names (owner to choose); map colours; World Poker Champion in results and history; re-measure when new tiers open below; time a season.
 - **6. Your table:** the playable table screen for 3 to 10 seats, multi-table events (your table moving and breaking), relegation tables, the shortcuts (sessions to one winner can be long), a replay of your hands, saving and loading.
-- **7. Managers and team reputation:** team reputation from finishes; team goals (including win the World Poker Championship, reach the poker league, stay in it); manager reputation and level from beating expectations, the same rules for you and the computer; pay in chips with teams bidding in the off-season carousel; managers who can't be paid leave; poker styles owned by managers (replacing step 4's stand-in styles); job offers for you; career pages and the manager column in team history.
+- **7. Managers and team reputation:** team reputation from finishes; team goals (including win the World Poker Championship, reach the poker league, stay in it); manager reputation and level from beating expectations, the same rules for you and the computer; pay in chips with teams bidding in the off-season carousel; managers who can't be paid leave; poker styles owned by managers (replacing step 4's stand-in styles); job offers for you; famous names for computer managers (ported from the old games' `names.js`); manager pages with each manager's team history and results; the manager column in team history.
 - **9. Balance:** blinds per tier (including blinds from a tier's average chips), the 8- or 12-hand question below the poker league, personalities at 8- to 10-seat tables (they were tuned for 6), reputation and pay sizes, how much movement each season; ending with a full 1920–2025 play-through.
 
 Steps 6 and 7 both change how a season runs; run them one after the other (either order), after 4b.
