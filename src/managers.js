@@ -44,6 +44,7 @@
     rookies: 0.03,            // new managers looking for work each off-season, as a share of the teams (at least 8)
     lowFloor: 1,              // below the poker league: the floor is this share of the tier's average chips (owner: the tier average)
     maxOffers: 3,             // owner, 16 Dec 2026 (step 9): at most this many offers for you at once (was 5)
+    learn: 1.0, learnSeasons: 10, fade: 0.6, fadeAge: 60,   // step 10: skill learnt a season in his first seasons in charge, and lost a season past 60 (each times 0.4-1.6)
     retire: 64, retireAll: 72, maxIdle: 4, maxHireAge: 66
   };
   const levelOf = rep => { let n = CFG.levels[0][1]; for (const [a, nm] of CFG.levels) if (rep >= a) n = nm; return n; };
@@ -277,6 +278,16 @@
       let s = 0, w = 0, k = 1; for (const v of m.bo) { s += k * v; w += k; k *= CFG.boDecay; }
       if (m.bo.length >= CFG.grace && w && s / w < -CFG.fire) { m.car[m.car.length - 1].sacked = true; M.ban[m.id] = m.team; endJob(G, m, y + 1, 'sacked'); }
     }
+    // step 10 (owner, 16 Dec 2026): skill grows a little in a manager's first seasons in charge and slips a little after 60; yours too
+    { const us = PP.rngFor(G.seed, 'mgr-skill', y);
+      for (const m of M.list) {
+        if (m.out) continue;
+        const r1 = us(), r2 = us(), a = y + 1 - m.born;
+        if (m.team >= 0) m.sn = (m.sn || 0) + 1;
+        if (m.team >= 0 && m.sn <= CFG.learnSeasons) m.skill = Math.round(10 * clamp(m.skill + CFG.learn * (0.4 + 1.2 * r1), 1, 99)) / 10;
+        if (a > CFG.fadeAge) m.skill = Math.round(10 * clamp(m.skill - CFG.fade * (0.4 + 1.2 * r2), 1, 99)) / 10;
+      }
+    }
     // age and retirement (computer managers only), in the pool too
     for (const m of M.list) {
       if (m.you || m.out) continue;
@@ -406,11 +417,16 @@
   const mgrOf = (G, c) => { const M = G.mg; return M && M.at[c] >= 0 ? M.list[M.at[c]] : null; };
   /** the style team c plays in: its manager's (before managers exist, the step 4 stand-in) */
   function styleOf(G, c) { const m = mgrOf(G, c); return m ? m.style : PP.stubManagerStyle(G, c); }
+  /** step 10: the skill team c plays with (its manager's; none before managers exist) */
+  const skillOf = (G, c) => { const m = mgrOf(G, c); return m ? m.skill : undefined; };
+  /** step 10 (owner, 16 Dec 2026): skill is shown only as a rough word, on the manager page */
+  const SKILL_WORDS = [[80, 'Elite'], [65, 'Strong'], [50, 'Good'], [35, 'Average'], [0, 'Weak']];
+  const skillWord = s => { for (const [v, w] of SKILL_WORDS) if (s >= v) return w; return 'Weak'; };
   const seatMgr = (G, c) => { const m = mgrOf(G, c); return m ? 'm' + m.id : c; };
   const byId = (G, id) => G.mg && id >= 0 ? G.mg.list[id] : null;
   const you = G => G.mg && G.mg.you >= 0 ? G.mg.list[G.mg.you] : null;
   const teamRep = (G, c) => G.mg ? G.mg.rep[c] : 0;
   const namedAfter = m => m && m.fame ? 'Named after ' + m.name + ': ' + m.field + ', born ' + m.nb : '';
 
-  PP.mgr = { setMine, rename, retire, whyNotRetire, waiting, sync, NAME_MAX, AGE_MIN, AGE_MAX, noChoice, CFG, levelOf, ask, carousel, seasonEnd, offersFor, answer, styleOf, seatMgr, mgrOf, byId, you, teamRep, namedAfter, goals, GOAL_TEXT, floorOf, tiersOf, maxBid };
+  PP.mgr = { setMine, rename, retire, whyNotRetire, waiting, sync, NAME_MAX, AGE_MIN, AGE_MAX, noChoice, CFG, levelOf, ask, carousel, seasonEnd, offersFor, answer, styleOf, skillOf, skillWord, SKILL_WORDS, seatMgr, mgrOf, byId, you, teamRep, namedAfter, goals, GOAL_TEXT, floorOf, tiersOf, maxBid };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -133,7 +133,7 @@ same(load(svEnd), G, 'save made much later');
   const hm = board({ mine: true });
   check(['Ace Tester Jr', 'Bea Newcomer II', 'Cy Third'].every(n => hm.includes(n)) && hm.includes('★'), 'the leaderboard\'s "mine" filter lists all three, current and retired, marked ★');
   check(cnt(hm) === 3, 'the "mine" filter lists only yours (' + cnt(hm) + ')');
-  check(board({ active: false }).includes('Ace Tester Jr') && board({ active: true }).includes('Cy Third') && !board({ active: true }).includes('Ace Tester Jr'), 'retired managers show when "active only" is off, current ones always do');
+  check(board({ active: false, limit: 1e6 }).includes('Ace Tester Jr') && board({ active: true, limit: 1e6 }).includes('Cy Third') && !board({ active: true, limit: 1e6 }).includes('Ace Tester Jr'), 'retired managers show when "active only" is off, current ones always do');
   const pg = U.page(G, oldId, 'mix');
   check(pg.includes('YOURS · RETIRED') && pg.includes('Retired by you') && pg.includes('You retired him') && pg.includes('Season by season'), 'the retired manager\'s page shows his career and how it ended');
   check(pg.includes('age ' + (retYear - Lm[oldId].born) + ' when he retired'), 'his age is fixed at retirement (' + (retYear - Lm[oldId].born) + ')');

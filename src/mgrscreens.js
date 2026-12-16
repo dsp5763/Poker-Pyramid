@@ -25,7 +25,13 @@
     Bully: 'Quiet until he has the chip lead, then pushes hard', Bluffer: 'Bluffs a lot, careful with real hands', 'Clock-killer': 'Plays tight whenever he is ahead',
     Closer: 'Tight early, fearless in the late stages', 'Front-runner': 'Bold when ahead, timid when behind', Desperado: 'Careful when ahead, wild when behind',
     Trapper: 'Slow-plays his big hands and raises later', Dreamer: 'Chases flushes and straights', Tilter: 'Plays wild for a while after losing a big pot',
-    Wildcard: 'A different style at every blind level', Optimal: 'Plays as well as it can be played', Prodigy: 'Reads his opponents and plays the best answer to each' };
+    Wildcard: 'A different style at every blind level', Optimal: 'Plays as well as it can be played', Prodigy: 'Reads his opponents and plays the best answer to each',
+    // step 10
+    Maniac: 'Raises nearly every hand', Nit: 'Plays only the very best hands', Limper: 'Calls his way in, rarely raises before the flop',
+    'Check-raiser': 'Checks good hands, then raises your bet', Squeezer: 'Re-raises when several teams are already in', 'Short-stacker': 'All in or fold, even with plenty of chips',
+    Overbettor: 'Makes huge bets', 'Small-ball': 'Tiny bets, plays many pots', 'Slow-player': 'Plays his big hands quietly all the way',
+    'Hit-and-run': 'Tightens up for a while after winning a big pot', Copycat: 'Plays like whoever last beat him', 'Bubble-boy': 'Very tight when a team is close to busting',
+    'Hero-caller': 'Calls big bets with middling hands, suspecting a bluff' };
   const HOW = { replaced: 'Replaced by a better manager', unpaid: 'The team couldn\'t pay him', sacked: 'Sacked', retired: 'Retired', 'team left': 'The team left the pyramid' };
 
   /** one manager's name as a link to his page; the hover note says who he is named after */
@@ -138,6 +144,7 @@
       '<div class="note">' + (note ? esc(note) + ' · ' : '') + 'age ' + age + (m.out ? ' when he retired' : '') + (m.mine ? ' · yours since ' + m.first : '') + ' · ' + nowText(G, m) + '</div>' + (m.you ? '<div><button data-act="rename">Rename</button> <button data-act="retire"' + (PP.mgr.whyNotRetire(G) ? ' disabled title="' + esc(PP.mgr.whyNotRetire(G)) + '"' : '') + '>Retire him…</button></div>' : '') + '</div></div>' +
       '<dl class="kv"><dt>Level</dt><dd><b>' + esc(lvl) + '</b> · reputation <b>' + m.rep.toFixed(1) + '</b> of 100' + (nx && !m.out ? ' <span class="dim">(' + esc(nx[1]) + ' from ' + nx[0] + ')</span>' : '') + '</dd>' +
       '<dt>Poker style</dt><dd><b>' + esc(style1) + '</b> <span class="dim">' + esc(ABOUT[style1] || '') + '</span></dd>' +
+      '<dt>Poker skill</dt><dd><b>' + esc(PP.mgr.skillWord(m.skill)) + '</b> <span class="dim">(' + (m.skill >= 50 ? 'hard to read, adjusts to his opponents' : 'easy to read, makes mistakes') + ')</span></dd>' +
       '<dt>Loyalty</dt><dd>' + m.loy + ' <span class="dim">of 100 (his own team\'s offer counts up to ' + Math.round(PP.mgr.CFG.loyW * 100) + '% more to him)</span></dd>' +
       '<dt>Career pay</dt><dd><b>' + fmt(m.earned) + '</b> chips' + (m.team >= 0 && m.pay ? ' <span class="dim">(' + fmt(m.pay) + ' this season)</span>' : '') + '</dd>' +
       '<dt>Seasons</dt><dd>' + A.seasons + (A.seasons ? ' · ' + A.met + ' with the goal met' : '') + '</dd>' +

@@ -33,6 +33,13 @@
  readK: 0.2,                                // step 9: how strongly every style reads a bet as strength (its read x this)
     preN: 3,                                // step 9: before the flop, a hand is judged against at most this many of the teams still in (most of the rest will fold)
     lateLevel: 0,                            // step 9: 1 = 'late' also holds at the last blind level; 0 = only with 3 or fewer teams left
+    // step 10: skill (see tDecide). skNoise: how far a weak player misjudges his hand; skCall: the share of the pot he calls for anyway;
+    // skDraw: what a draw is worth to him; skSims: from this 'good' up, a good player counts his share of the pot after the flop by dealing out boards (as Optimal);
+    // skAgg: how much more a good player bets his good hands and steals; skPush: how far a weak player's all-in line wanders
+    openRel: 1.05, openBase: 0.05, openAgg: 0.8,   // step 10: the opening raise before the flop (no raise yet): from this share of a fair pot, chance base + agg² x this
+    skNoise: 1.2, skCall: 0.25, skDraw: 0.12, skSims: 0.5, skAgg: 0.5, skPush: 0.35, skBold: 0.6, skTell: 3, skLine: 1, skLineTo: 0.65, skOpen: 0, skCallLine: 0, skRead: 1,   // skTell: how well a good player reads a weak bettor's size
+      // skBold: how much less a good player fears busting (he plays for chips)
+   
     jitter: 0.12                             // each manager's numbers are moved by up to this share
   };
 
@@ -66,12 +73,28 @@
     Dreamer:        { loose: 0.50, agg: 0.50, bluff: 0.08, care: 0.5, read: 0.9, size: 0.65, pos: 0.20, push: 11, draw: 0.12 },
     Tilter:         { loose: 0.40, agg: 0.65, bluff: 0.10, care: 0.6, read: 1.0, size: 0.7, pos: 0.50, push: 10, tilt: { big: 20, hands: 5 },
       when: [{ on: 'tilt', set: { loose: 1.10, agg: 0.95, bluff: 0.40, care: 0.0, size: 1.1, read: 0.3 } }] },
+    // step 10 (owner, 16 Dec 2026): thirteen more common styles
+    Maniac:         { mania: 0.6, loose: 0.85, agg: 0.90, bluff: 0.30, care: 0.25, read: 0.6, size: 1.0, pos: 0.20, push: 14 },
+    Nit:            { loose: 0.22, agg: 0.65, bluff: 0.01, care: 1.2, read: 1.5, size: 0.6, pos: 0.10, push: 10 },
+    Limper:         { loose: 0.55, agg: 0.45, bluff: 0.04, care: 0.8, read: 1.0, size: 0.55, pos: 0.10, push: 8, limp: 0.85 },
+    'Check-raiser': { loose: 0.42, agg: 0.70, bluff: 0.08, care: 0.7, read: 1.1, size: 0.8, pos: 0.30, push: 9, cr: 0.6 },
+    Squeezer:       { loose: 0.42, agg: 0.65, bluff: 0.08, care: 0.7, read: 1.0, size: 0.8, pos: 0.40, push: 10, squeeze: 0.5 },
+    'Short-stacker':{ loose: 0.30, agg: 0.60, bluff: 0.03, care: 0.9, read: 1.2, size: 0.6, pos: 0.20, push: 25 },
+    Overbettor:     { loose: 0.42, agg: 0.60, bluff: 0.10, care: 0.6, read: 1.0, size: 1.8, pos: 0.25, push: 10 },
+    'Small-ball':   { loose: 0.60, agg: 0.60, bluff: 0.10, care: 0.9, read: 1.1, size: 0.3, pos: 0.50, push: 8 },
+    'Slow-player':  { loose: 0.42, agg: 0.55, bluff: 0.03, care: 0.7, read: 1.0, size: 0.55, pos: 0.20, push: 9, slow: 0.85 },
+    'Hit-and-run':  { loose: 0.50, agg: 0.60, bluff: 0.08, care: 0.6, read: 1.0, size: 0.7, pos: 0.30, push: 10, hitrun: { big: 15, hands: 6 },
+      when: [{ on: 'won', set: { loose: 0.12, agg: 0.35, bluff: 0.0, care: 1.4 } }] },
+    Copycat:        { copy: 1, loose: 0.40, agg: 0.60, bluff: 0.08, care: 0.7, read: 1.0, size: 0.65, pos: 0.30, push: 9 },
+    'Bubble-boy':   { loose: 0.45, agg: 0.60, bluff: 0.08, care: 0.6, read: 1.0, size: 0.7, pos: 0.30, push: 10,
+      when: [{ on: 'bubble', set: { loose: 0.10, agg: 0.35, bluff: 0.0, care: 1.6 } }] },
+    'Hero-caller':  { loose: 0.45, agg: 0.45, bluff: 0.05, care: 0.7, read: 0.25, size: 0.6, pos: 0.20, push: 9, callB: 0.03 },
     Wildcard:       { wild: 1, loose: 0.40, agg: 0.70, bluff: 0.10, care: 0.6, read: 1.0, size: 0.7, pos: 0.60, push: 10 },
     Optimal:        { opt: 1, loose: 0.40, agg: 0.75, bluff: 0.0, care: 0.8, read: 1.4, size: 0.65, pos: 0.7, push: 12, sims: 24, steal: 0.7, cbet: 0.45, vbet: 0.62, rth: 1.3, late: 0.4 },
     Prodigy:        { opt: 1, prod: 1, loose: 0.40, agg: 0.75, bluff: 0.0, care: 0.8, read: 1.4, size: 0.65, pos: 0.7, push: 12, sims: 24, steal: 0.65, cbet: 0.45, vbet: 0.62, rth: 1.2, late: 0.5 }
   };
-  /** the fifteen common styles (the Wildcard picks from these; the person's shortcut styles) */
-  const COMMON = Object.keys(STYLES).filter(k => !STYLES[k].opt && !STYLES[k].wild);
+  /** the common styles (fifteen until step 10, now 28) (the Wildcard picks from these; the person's shortcut styles) */
+  const COMMON = Object.keys(STYLES).filter(k => !STYLES[k].opt && !STYLES[k].wild);   // step 10: 28 (was 15)
   /** how often each style is dealt to a computer manager (Pyramid step 11: Wildcard 1 in 10, Optimal 1 in 25, Prodigy 1 in 75, the rest equal) */
   const SHARES = (() => {
     const fixed = { Wildcard: 0.10, Optimal: 0.04, Prodigy: 1 / 75 }, rest = 1 - fixed.Wildcard - fixed.Optimal - fixed.Prodigy, s = {};
@@ -81,11 +104,12 @@
   /** a style by the shares, from one roll u (0..1) */
   function pickStyle(u) { let a = 0; for (const k in SHARES) { a += SHARES[k]; if (u < a) return k; } return 'Shark'; }
 
+  const lbl = k => k.wildAs ? 'Wildcard (' + k.wildAs + ')' : k.copyAs ? 'Copycat (' + k.copyAs + ')' : k.name;
   const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
   /** a manager's line of numbers: the style's line, each number moved a little by a seeded jitter (j: field name -> -1..1) */
   function styleLine(name, j, jit) {
     const L = STYLES[name] || STYLES.Shark, k = { name: STYLES[name] ? name : 'Shark' };
-    for (const f in L) { const v = L[f]; k[f] = typeof v === 'number' && j && f !== 'opt' && f !== 'prod' && f !== 'wild' && f !== 'sims' && f !== 'push' ? Math.max(0, v * (1 + jit * j(f))) : v; }
+    for (const f in L) { const v = L[f]; k[f] = typeof v === 'number' && j && f !== 'opt' && f !== 'prod' && f !== 'wild' && f !== 'copy' && f !== 'mania' && f !== 'sims' && f !== 'push' && f !== 'sk' ? Math.max(0, v * (1 + jit * j(f))) : v; }
     return k;
   }
   /** the numbers a manager plays this hand: any situation (when) that holds. x: { lead, late, tilt } */
@@ -93,7 +117,7 @@
     if (!k.when || !x) return k;
     let e = null;
     for (const w of k.when) {
-      const on = w.on === 'late' ? !!x.late : w.on === 'ahead' ? x.lead > 1 : w.on === 'behind' ? x.lead < 1 : w.on === 'lead' ? x.lead >= (w.lead || 1.5) : w.on === 'tilt' ? x.tilt > 0 : false;
+      const on = w.on === 'late' ? !!x.late : w.on === 'ahead' ? x.lead > 1 : w.on === 'behind' ? x.lead < 1 : w.on === 'lead' ? x.lead >= (w.lead || 1.5) : w.on === 'tilt' ? x.tilt > 0 : w.on === 'won' ? x.won > 0 : w.on === 'bubble' ? !!x.bub : false;
       if (on) e = Object.assign(e || Object.assign({}, k), w.set);
     }
     return e || k;
@@ -191,41 +215,74 @@
   /* ---------------- the computer's decision (Pyramid step 16c: tDecide, tOpt) ----------------
      v: { street, toCall, pot, stack, bb, nOpp, s (strength), minTo, maxTo, cur, mine, pos (0 first to act .. 1 last), raises (this street), agg (the last raiser's seat) }
      p: the seat (hole, x its situation: sL what busting costs 0..1), H the hand, u a roll, r the stream for Optimal's dealt-out boards. Returns [action, to]. */
+  /* step 10 (owner, 16 Dec 2026): skill. k.sk is the manager's skill (0..1; absent: no skill effects, as before step 10).
+     mis (skill 55 down to 10: 0..1): misjudges his hand, reads bets badly and calls too much, chases draws, bluffs into several teams,
+     and bets bigger with better hands (a tell); now and then he shows a cue at the table (honest 80% of the time).
+     good (skill 45 up to 90: 0..1): reads each bettor's style (as the Prodigy does), bluffs only teams that fold, bets value more, sizes the same whatever he holds. */
+  let lastRel = 1, lastMis = 0;
   function tDecide(T, k, v, u, p, H, r) {
+    const d = tDecide0(T, k, v, u, p, H, r);
+    if (lastMis > 0 && (d[0] === 'raise' || d[0] === 'allin' || d[0] === 'call') && (u * 104729.7) % 1 < 0.4 * lastMis) {
+      const honest = (u * 1299709.3) % 1 < 0.8, strongH = lastRel >= 1.5, weakH = lastRel < 1;
+      if (strongH || weakH) { const fast = (strongH && honest) || (weakH && !honest); return [d[0], d[1], fast ? (d[0] === 'call' ? 'calls at once' : 'bets fast') : 'hesitates']; }
+    }
+    return d;
+  }
+  function tDecide0(T, k, v, u, p, H, r) {
+    const sk = k.sk, hasSk = sk !== undefined && sk !== null, mis = hasSk ? clamp01((0.55 - sk) / 0.45) : 0, good = hasSk ? clamp01((sk - 0.45) / 0.45) : 0;
+    lastMis = mis;
     const n = Math.max(1, v.street === 0 ? Math.min(v.nOpp, T.preN) : v.nOpp), call = Math.min(v.toCall, v.stack), pot = v.pot, bb = Math.max(1, v.bb), x = (p && p.x) || {};
     const pre = v.street === 0, canRaise = v.maxTo > v.cur && v.stack > call, sL = x.sL !== undefined ? x.sL : T.bustLeft;
     const hole = p && p.hole, board = H ? H.shown : [];
-    let eq = hole && hole.length >= 2 ? (pre ? eqPre(hole, n) : k.opt && r ? eqPost(hole, board, n, r, k.sims || 24) : Math.pow(v.s, Math.pow(n, T.eqPow))) : Math.pow(v.s || 0.5, Math.pow(n, T.eqPow));
+    let eq = hole && hole.length >= 2 ? (pre ? eqPre(hole, n) : (k.opt || good >= T.skSims) && r ? eqPost(hole, board, n, r, k.sims || 24) : Math.pow(v.s, Math.pow(n, T.eqPow))) : Math.pow(v.s || 0.5, Math.pow(n, T.eqPow));
     if (pre) eq *= 1 + T.looseK * (k.loose - 0.4) * (k.opt ? 0 : 1);
     const pos = v.pos !== undefined ? v.pos : 0.5; eq *= 1 + 0.15 * k.pos * (pos - 0.5);
     if (k.draw && !pre && v.street < 3 && hole && hasDraw(hole, board)) eq += k.draw;
+    if (mis) { eq *= 1 + T.skNoise * mis * ((u * 7919.31) % 1 - 0.5); if (!pre && v.street < 3 && hole && hasDraw(hole, board)) eq += T.skDraw * mis; }   // misjudges, chases draws
     if (call > 0) {   // a bet is read as strength (the Prodigy reads the bettor's own style; a bluffer's bet says less)
       let rd = k.read * T.readK;
       if (k.prod && v.agg >= 0 && H && H.seats[v.agg]) { const o = H.seats[v.agg].kr || H.seats[v.agg].k || {}; rd = k.read * clamp01(1.25 - 2.2 * (o.bluff || 0) - 0.45 * ((o.loose || 0.4) - 0.4) + 0.3 * ((o.care || 0.6) - 0.6)) * 1.3; }
+      if (good && !k.prod && v.agg >= 0 && H && H.seats[v.agg]) { const o = H.seats[v.agg].kr || H.seats[v.agg].kn || H.seats[v.agg].k || {}; rd *= 1 - T.skRead * good + T.skRead * good * 1.3 * clamp01(1.25 - 2.2 * (o.bluff || 0) - 0.45 * ((o.loose || 0.4) - 0.4) + 0.3 * ((o.care || 0.6) - 0.6)); }
+      if (mis) rd *= 1 - 0.5 * mis;   // a weak player reads a bet as less than it is
+      if (good && v.agg >= 0 && H && H.seats[v.agg]) {   // a good player reads a weak bettor's size: big means strong, small means weak
+        const o = H.seats[v.agg].kn || H.seats[v.agg].k || {}, om = o.sk !== undefined && o.sk !== null ? clamp01((0.55 - o.sk) / 0.45) : 0;
+        if (om) { const ratio = (call / Math.max(bb, pot - call)) / Math.max(0.2, o.size || 0.7); rd *= Math.max(0.2, Math.min(3, 1 + T.skTell * good * om * (ratio - 1))); }
+      }
       if (k.opt) rd *= (1 + (k.late || 0.4) * v.street) * (1 + 0.25 * Math.max(0, (v.raises || 0) - 1));
       eq = Math.pow(clamp01(eq), 1 + rd * Math.min(2, call / Math.max(bb, pot - call)) * (1 + 0.25 * Math.max(0, (v.raises || 0) - 1)));
     }
     eq = clamp01(eq);
     const fair = 1 / (n + 1), rel = eq / fair, stackAll = v.stack + v.mine;
-    const raiseTo = mult => { const want = v.cur + Math.max(pre ? 2 * bb : bb, (pot + call) * mult); const to = Math.max(v.minTo, Math.round(want)); return to >= v.maxTo * 0.8 ? ['allin', v.maxTo] : ['raise', Math.min(v.maxTo, to)]; };
-    const bustCost = (risk, e) => risk >= v.stack ? T.bustW * (0.15 + k.care) * (0.3 + 0.7 * sL) * v.stack * (1 - e) : 0;
+    lastRel = rel;
+    let foldyAll = 0.5; if (good && H) { const o = H.seats.filter(q => q !== p && !q.fold); if (o.length) foldyAll = o.reduce((a, q) => { const z = q.kr || q.kn || q.k || {}; return a + clamp01(0.3 + 0.5 * (z.care || 0.6) - 0.4 * (z.loose || 0.4) - (z.callB || 0) * 2 - 0.3 * (z.sk !== undefined && z.sk !== null ? clamp01((0.55 - z.sk) / 0.45) : 0)); }, 0) / o.length; }
+    const raiseTo = mult => { if (good && rel >= 1.5) mult *= 1 + T.skAgg * good * (1 - foldyAll);   // a good player bets his good hands bigger into teams that call
+      if (mis) mult *= 1 - mis + mis * (0.35 + 0.45 * Math.min(2.5, rel));   // a weak player's bet size gives his hand away
+      const want = v.cur + Math.max(pre ? 2 * bb : bb, (pot + call) * mult); const to = Math.max(v.minTo, Math.round(want)); return to >= v.maxTo * 0.8 ? ['allin', v.maxTo] : ['raise', Math.min(v.maxTo, to)]; };
+    const bustCost = (risk, e) => risk >= v.stack ? (1 - T.skBold * good) * T.bustW * (0.15 + k.care) * (0.3 + 0.7 * sL) * v.stack * (1 - e) : 0;
     const Mbb = stackAll / bb;   // a short stack: all in or fold (by its push line, in big blinds)
     if (pre && Mbb <= k.push && n >= 1) {
-      const thr = (k.opt ? 1.25 : 1.35 - 0.35 * k.loose) * (0.75 + 0.025 * Mbb) * (1 + 0.15 * (k.care - 0.6));
-      if (rel >= thr || (call <= 0 && rel >= thr * 0.85)) return ['allin', v.maxTo];
+      let thr = (k.opt ? 1.25 : 1.35 - 0.35 * k.loose) * (0.75 + 0.025 * Mbb) * (1 + 0.15 * (k.care - 0.6));
+      if (mis) thr *= 1 + T.skPush * mis * ((u * 15485.863) % 1 - 0.5) * 2;   // a weak player's all-in line wanders
+      if (good) thr += good * (T.skLineTo - thr) * T.skLine;   // a good one moves toward the sound line
+      if (rel >= thr * (call > 0 ? 1 + T.skCallLine * good : 1) || (call <= 0 && rel >= thr * (0.85 - T.skOpen * good))) return ['allin', v.maxTo];
       return call <= 0 ? ['check', 0] : ['fold', 0];
     }
     if (k.opt) return tOpt(T, k, v, u, p, H, eq, rel, sL, raiseTo, bustCost, call, canRaise, n);
-    const strong = rel >= 1.9 - 0.5 * k.agg, trap = k.trap && v.street <= 1 && rel >= 2.2 && u < k.trap;
-    const bluff = !pre && n <= 2 && rel < 1 && u < k.bluff * (v.street === 3 ? 1 : 0.6) * (call > 0 ? 0.4 : 1);
+    const strong = rel >= 1.9 - 0.5 * k.agg - T.skAgg * good, trap = k.trap && v.street <= 1 && rel >= 2.2 && u < k.trap;
+    const crc = k.cr && !pre && rel >= 1.6 && u < k.cr;   // the Check-raiser checks a good hand to raise a bet
+    const quiet = pre ? (k.limp || 0) : (k.slow || 0);    // the Limper before the flop, the Slow-player after it: calls instead of raising
+    const foldy = foldyAll;
+    const bluff = !pre && n <= 2 + Math.round(3 * mis) && rel < 1 && u < (k.bluff + 0.08 * mis) * (1 - good + good * 2 * foldy) * (v.street === 3 ? 1 : 0.6) * (call > 0 ? 0.4 : 1);
     const safe = to => (to - v.mine) / Math.max(1, v.stack) < 0.2 + 0.6 * (1 - Math.min(1, k.care)) + 0.3 * Math.max(0, rel - 2);
     if (call <= 0) {
-      if (canRaise && !trap && ((strong && u < 0.35 + 0.6 * k.agg) || bluff || (pre && pos > 0.7 && rel > 1.2 && u < k.agg * k.pos))) { const d = raiseTo(k.size); if (safe(d[1]) || rel > 3) return d; }
+      if (canRaise && !trap && !crc && ((strong && u < (0.35 + 0.6 * k.agg) * (1 - quiet)) || bluff || (pre && pos > 0.7 - 0.2 * good && rel > 1.2 - 0.3 * good && u < k.agg * k.pos + T.skAgg * good))) { const d = raiseTo(k.size); if (safe(d[1]) || rel > 3) return d; }
       return ['check', 0];
     }
     const risk = call / Math.max(1, v.stack);
-    const ev = eq * (pot + call) - call * (1 + T.fear * k.care * risk) - bustCost(call, eq) + (k.callB || 0) * pot;
-    if (canRaise && !trap && strong && rel > 2.2 - 0.6 * k.agg && u < 0.2 + 0.6 * k.agg) { const d = raiseTo(k.size); if (safe(d[1]) || rel > 3) return d; }
+    const ev = eq * (pot + call) - call * (1 + T.fear * k.care * risk * (1 - 0.5 * mis) * (1 - T.skBold * good)) - bustCost(call, eq) * (1 - 0.4 * mis) + ((k.callB || 0) + T.skCall * mis) * pot;
+    if (pre && canRaise && !k.opt && (v.raises || 0) === 0 && rel >= T.openRel - 0.5 * (k.mania || 0) && u < (T.openBase + T.openAgg * k.agg * k.agg + (k.mania || 0)) * (1 - quiet)) { const d = raiseTo(k.size); if (safe(d[1])) return d; }   // step 10: an opening raise, by the style's aggression (the Maniac: nearly always)
+    if (k.squeeze && pre && canRaise && v.raises >= 1 && v.nOpp >= 3 && rel >= 0.9 && u < k.squeeze) { const d = raiseTo(1.2); if (safe(d[1])) return d; }   // the Squeezer
+    if (canRaise && !trap && ((strong && rel > 2.2 - 0.6 * k.agg) || (k.cr && !pre && rel >= 1.4)) && u < (0.2 + 0.6 * k.agg + (k.cr || 0) * 0.5) * (1 - quiet)) { const d = raiseTo(k.size); if (safe(d[1]) || rel > 3) return d; }
     if (canRaise && bluff && u < k.bluff * 0.3) { const d = raiseTo(k.size); if (safe(d[1])) return d; }
     if (ev >= 0) return call >= v.stack ? ['allin', v.maxTo] : ['call', 0];
     return ['fold', 0];
@@ -293,7 +350,7 @@
             if (p.human) { const r = p.human(p, v, H); d = r && typeof r.next === 'function' ? yield* r : r; }
             if (d && o.seen) o.seen(p, st, d[0]);
             if (!d) { v.s = tStrength(p.hole, H.shown); d = tDecide(T, p.kn || p.k, v, o.du(), p, H, o.er); }
-            let [a, amt] = d;
+            let [a, amt] = d; const cue = d[2];
             if (a === 'fold' && toCall <= 0) a = 'check';
             if (a === 'bet') a = 'raise';
             if (a === 'raise' && !(amt > cur)) a = toCall > 0 ? 'call' : 'check';
@@ -307,7 +364,7 @@
               else { const inc = to - cur; put(p, to - p.street); if (inc >= minR) minR = inc; cur = Math.max(cur, p.street); raises++; H.lastAgg = i; if (st === 0) H.lastAggPre = p; for (const q of seats) if (q !== p) q.acted = false; }
               if (p.chips <= 0) a = 'allin'; else if (a === 'allin') a = 'call';
             }
-            p.acted = true; H.hist.push([p.id, a, p.street, st]);
+            p.acted = true; H.hist.push(cue ? [p.id, a, p.street, st, cue] : [p.id, a, p.street, st]);
           }
           if (!seats.some(q => !q.fold && !q.all && (!q.acted || q.street < cur))) break;
           i = (i + 1) % n;
@@ -370,14 +427,19 @@
     });
     const mine = new Set(o.mine || []), dec = o.dec || []; let di = 0;
     const jit = (mgr, salt) => f => hash32(seed, 'tj:' + mgr + salt + ':' + f) / 2147483648 - 1;
-    const base = {}, wild = {}, tilt = {}, rd = {};
-    for (const s of S) { const m = s.mgr !== undefined ? s.mgr : s.id; base[s.id] = styleLine(s.style, jit(m, ''), T.jitter); s.mgr = m; tilt[s.id] = 0; rd[s.id] = [0, 0]; }
+    const base = {}, wild = {}, tilt = {}, rd = {}, won = {}, copyOf = {}, copyL = {};
+    for (const s of S) { const m = s.mgr !== undefined ? s.mgr : s.id; base[s.id] = styleLine(s.style, jit(m, ''), T.jitter); if (s.skill !== undefined && s.skill !== null) base[s.id].sk = clamp01(s.skill / 100); s.mgr = m; tilt[s.id] = 0; won[s.id] = 0; rd[s.id] = [0, 0]; }
     let asLine = o.as && STYLES[o.as] ? styleLine(o.as, null, 0) : null, autoAll = false, autoHand = -1;
     const lineFor = (s, level) => {   // the Wildcard: a new common style at every level (owner, 15 Dec 2026)
-      const b = base[s.id]; if (!b.wild) return b;
+      const b = base[s.id];
+      if (b.copy) {   // step 10: the Copycat plays like whoever last beat him
+        const nm = copyOf[s.id]; if (!nm) return b;
+        return copyL[s.id] && copyL[s.id].copyAs === nm ? copyL[s.id] : (copyL[s.id] = Object.assign(styleLine(nm, jit(s.mgr, ''), T.jitter), { copyAs: nm, sk: b.sk }));
+      }
+      if (!b.wild) return b;
       const w = wild[s.id] || (wild[s.id] = {}); if (w[level]) return w[level];
       const nm = COMMON[hash32(seed, 'wild:' + key + ':' + s.mgr + ':' + level) % COMMON.length];
-      return (w[level] = Object.assign(styleLine(nm, jit(s.mgr, ''), T.jitter), { wildAs: nm }));
+      return (w[level] = Object.assign(styleLine(nm, jit(s.mgr, ''), T.jitter), { wildAs: nm, sk: b.sk }));
     };
     const readOf = id => { const r = rd[id]; if (!r || r[0] < 10) return null; const vp = r[1] / r[0]; return { loose: clamp01((vp - 0.15) / 0.5), care: 1 - 0.6 * clamp01((vp - 0.15) / 0.5), bluff: 0.1 }; };
     const seen = (p, st, a) => { if (st === 0 && rd[p.id]) { rd[p.id][0]++; if (a !== 'fold' && a !== 'check') rd[p.id][1]++; } };   // what a person's play shows: hands, and hands he put chips in before the flop
@@ -386,7 +448,7 @@
       if (!mine.has(id)) return null;
       return function* (p, v, H) {
         for (;;) {
-          if (autoAll || autoHand === hn) { if (asLine) p.kn = tNow(asLine, p.x); return null; }
+          if (autoAll || autoHand === hn) { if (asLine) p.kn = tNow(Object.assign({}, asLine, { sk: base[id].sk }), p.x); return null; }
           let d;
           if (di < dec.length) d = dec[di++];
           else if (o.auto) { autoAll = true; continue; }
@@ -394,7 +456,7 @@
             const chips = {}; for (const s of S) chips[s.id] = s.chips;
             for (const q of H.seats) chips[q.id] = q.chips;
             d = yield { need: { id, hn, table: curTable, street: v.street, hole: p.hole.slice(), board: H.shown.slice(), pot: v.pot, toCall: Math.min(v.toCall, v.stack), stack: v.stack, minTo: v.minTo, maxTo: v.maxTo, canCheck: v.toCall <= 0, canRaise: v.maxTo > v.cur && v.stack > v.toCall, bb: H.bb, sb: H.sb, nOpp: v.nOpp, chips, used: di,
-              level, btn: H.seats[H.btn].id, hist: H.hist.map(a => a.slice()), seats: H.seats.map(q => ({ id: q.id, c0: q.c0, chips: q.chips, in: q.in, fold: q.fold, all: q.all, style: q.k.wildAs ? 'Wildcard (' + q.k.wildAs + ')' : q.k.name })) } };
+              level, btn: H.seats[H.btn].id, hist: H.hist.map(a => a.slice()), seats: H.seats.map(q => ({ id: q.id, c0: q.c0, chips: q.chips, in: q.in, fold: q.fold, all: q.all, style: lbl(q.k) })) } };
             if (!d) throw new Error('holdem: no decision given');
           }
           if (d.auto) { if (d.auto === 'hand') autoHand = hn; else autoAll = true; if (d.as !== undefined) asLine = d.as && STYLES[d.as] ? styleLine(d.as, null, 0) : null; continue; }
@@ -452,8 +514,9 @@
         if (tb.btnId === undefined || tb.btnId === null || tb.ids.indexOf(tb.btnId) < 0) bi = Math.floor(tb.bd() * alive.length);
         else { const from = tb.ids.indexOf(tb.btnId); bi = -1; for (let k = 1; k <= tb.ids.length && bi < 0; k++) { const id = tb.ids[(from + k) % tb.ids.length]; const j = alive.findIndex(s => s.id === id); if (j >= 0) bi = j; } }
         tb.btnId = alive[bi].id;
+        const bub = alive.some(q => q.chips < 5 * bb);   // step 10: someone at the table is close to busting (the Bubble-boy)
         const seats = alive.map(s => {
-          const k = lineFor(s, level), x = { lead: s.chips / med, tilt: tilt[s.id], late, sL: T.bustLeft }, hu = humanFor(s.id);
+          const k = lineFor(s, level), x = { lead: s.chips / med, tilt: tilt[s.id], won: won[s.id], bub: bub, late, sL: T.bustLeft }, hu = humanFor(s.id);
           return { id: s.id, chips: s.chips, k, kn: tNow(k, x), x, kr: hu ? readOf(s.id) : null, human: hu };
         });
         const need = 2 * seats.length + 5, deck = []; for (let i = 0; i < 52; i++) deck.push(i);
@@ -462,7 +525,11 @@
         for (const p of seats) {
           byId[p.id].chips = p.chips;
           const t = p.k.tilt; if (tilt[p.id] > 0) tilt[p.id]--; if (t && p.in - p.won >= t.big * bb) tilt[p.id] = t.hands;
+          const hr = p.k.hitrun; if (won[p.id] > 0) won[p.id]--; if (hr && p.won - p.in >= hr.big * bb) won[p.id] = hr.hands;   // step 10: Hit-and-run
           if (p.chips <= 0) lost.push({ p, table: tb.j });
+        }
+        { const w = seats.reduce((a, q) => q.won - q.in > (a ? a.won - a.in : 0) ? q : a, null);   // step 10: the Copycat copies the team that took his chips
+          if (w) for (const p of seats) if (p !== w && base[p.id].copy && p.in > p.won) { const wk = w.k; const nm = wk.wildAs || wk.copyAs || wk.name; if (!STYLES[nm].copy) copyOf[p.id] = nm; }
         }
         if (o.stats) for (const p of seats) {
           const z = o.stats[p.id] || (o.stats[p.id] = { style: base[p.id].name, hands: 0, vpip: 0, pfr: 0, flops: 0, showdowns: 0, sdWon: 0, bets: 0, calls: 0 });
@@ -473,7 +540,7 @@
         }
         h = hashStep(h, (multi ? tb.j + '/' : '') + hn + '|' + tb.btnId + '|' + bb + '|' + H.board.join(',') + '|' + seats.map(p => p.id + ':' + p.hole.join(',') + ':' + p.chips).join(';') + '|' + H.hist.map(a => a.join(':')).join(';'));
         if (record && (o.recordFor === undefined || seats.some(p => p.id === o.recordFor))) record.push({ hn, table: tb.j, level, bb: H.bb, sb: H.sb, btn: tb.btnId, board: H.board.slice(), hist: H.hist.map(a => a.slice()),
-          seats: seats.map(p => ({ id: p.id, c0: p.c0, hole: p.hole.slice(), cat: p.cat, hand: HAND_NAMES[p.cat], seen: p.seen, in: p.in, won: p.won, fold: p.fold, chips: p.chips, style: p.k.wildAs ? 'Wildcard (' + p.k.wildAs + ')' : p.k.name })) });
+          seats: seats.map(p => ({ id: p.id, c0: p.c0, hole: p.hole.slice(), cat: p.cat, hand: HAND_NAMES[p.cat], seen: p.seen, in: p.in, won: p.won, fold: p.fold, chips: p.chips, style: lbl(p.k) })) });
       }
       // two or more out in one round (at one table or several): the smaller stack at the start of the hand finishes lower; then the tie-break (o.tie, higher stays up)
       lost.sort((x, y) => x.p.c0 - y.p.c0 || tieOf(x.p.id) - tieOf(y.p.id) || ids.indexOf(y.p.id) - ids.indexOf(x.p.id));
