@@ -1,7 +1,8 @@
 /* node tests/managers.test.js [--years=40] : step 7a, managers. Plays from 1920 with you as a manager (the computer plays your hands; your
    job offers are taken now and then and declined otherwise), and checks every season:
    - chips are never created or lost, pay included: each season's chips = last season's end + income - pay, and the pay adds up;
-   - the spending floor is never broken, except when a team has no choice (it pays at most what a brand-new manager costs);
+   - the spending floor is never broken, except when a team has no choice (it pays at most what a brand-new manager costs), or a team below
+     the poker league keeps its own manager at his asking price (owner, 16 Dec 2026);
    - every team in the pyramid has exactly one manager, nobody manages two teams, your manager sits at your team, each seat plays its manager's style;
    - nobody is sacked in his first two seasons at a club, nobody manages past 72, reputations stay 0-100;
    - offers: declining is free and changes nothing; accepting moves you; with no job you can't decline and always get at least three;
@@ -44,7 +45,7 @@ for (let k = 0; k < YEARS; k++) {
     check(S.c0[c] === pre[c] - S.pay[c], y + ': the season starts with the chips after pay');
     // the floor: after pay the team keeps at least its floor, unless it had no choice (then it paid no more than a brand-new manager costs)
     const nc = Math.max(0, Math.min(pre[c], Math.max(1, Math.round(PP.mgr.CFG.brandNew * D.score(c, y)))));
-    check(pre[c] - S.pay[c] >= S.floor[c] - 1e-9 || S.pay[c] <= nc, y + ': the spending floor holds (team ' + c + ', chips ' + pre[c] + ', pay ' + S.pay[c] + ', floor ' + S.floor[c] + ')');
+    check(pre[c] - S.pay[c] >= S.floor[c] - 1e-9 || S.pay[c] <= nc || (S.keep && S.keep[c] && S.pay[c] <= PP.mgr.ask(L[S.mgr[c]])), y + ': the spending floor holds (team ' + c + ', chips ' + pre[c] + ', pay ' + S.pay[c] + ', floor ' + S.floor[c] + ')');
   }
   // one manager per team, nobody at two teams; yours at your team
   const seen = new Set(); for (const c of ids) { check(!seen.has(S.mgr[c]), y + ': a manager at two teams'); seen.add(S.mgr[c]); }

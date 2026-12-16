@@ -6,7 +6,7 @@
   const PP = root.PP = root.PP || {};
   // step 7a: managers (src/managers.js) and their famous names (src/names.js); the page includes them, node loads them here
   if (typeof module !== 'undefined' && module.exports && typeof require === 'function') { if (!PP.names) PP.names = require('./names.js'); if (!PP.mgr) require('./managers.js'); }
-  const SEATS = 6, MIN_SEATS = 3;
+  const SEATS = 6, MIN_SEATS = 4;   // owner, 16 Dec 2026: a division never has fewer than 4 teams
   /** step 4b, the poker league (design.md, "The pyramid", owner 16 Dec 2026): tiers 1-5, 130 teams, a fixed number of starting tables each.
       down: how many go down; rel: 'out' (the first team out goes down), 'hu' (heads-up of the first out at each table), 'table' (a relegation table of them) */
   const LEAGUE = [{ n: 8, tables: 1, down: 1, rel: 'out' }, { n: 10, tables: 1, down: 1, rel: 'out' }, { n: 16, tables: 2, down: 1, rel: 'hu' },
@@ -15,18 +15,20 @@
 
   /** How many teams each tier holds when M teams are in the pyramid: the poker league's five tiers (8, 10, 16, 32, 64), then tier 6 with
       2 tables of 6 and every tier below twice the tables, full except the bottom one, which holds the rest. If that leaves the bottom with
-      fewer than 3 teams (too few for a table), the tier above gives up a team or two. */
+      fewer than 4 teams (owner, 16 Dec 2026: the minimum for a division), that tier doesn't open yet: its teams stay in the tier above as
+      extra seats (some tables there have 7) until there are enough; then the usual overflow relegates the extras. */
   function tierSizes(M) {
     const s = []; let left = M;
     for (let t = 0; t < LT && left > 0; t++) { const n = Math.min(LEAGUE[t].n, left); s.push(n); left -= n; }
     for (let t = LT; left > 0; t++) { const n = Math.min(SEATS * (2 << (t - LT)), left); s.push(n); left -= n; }
     const B = s.length;
-    if (B > LT + 1 && s[B - 1] < MIN_SEATS) { const need = MIN_SEATS - s[B - 1]; s[B - 2] -= need; s[B - 1] += need; }
+    if (B > LT + 1 && s[B - 1] < MIN_SEATS) s[B - 2] += s.pop();
     return s;
   }
   /** Tables in a tier: the poker league's starting tables (1, 1, 2, 4, 8); tier 6 has 2, each tier below twice as many; the bottom tier
       (below the poker league) uses as few tables as keep every table at 6 or fewer. */
-  const tableCount = (sizes, t) => t < LT ? LEAGUE[t].tables : t < sizes.length - 1 ? (2 << (t - LT)) : Math.max(1, Math.ceil(sizes[t] / SEATS));
+  const tableCount = (sizes, t) => t < LT ? LEAGUE[t].tables : t < sizes.length - 1 || sizes[t] >= SEATS * (2 << (t - LT)) ? (2 << (t - LT))   // a full tier, or one holding extra teams (7 at some tables)
+    : Math.max(1, Math.min(Math.ceil(sizes[t] / SEATS), Math.floor(sizes[t] / MIN_SEATS)));   // the bottom tier: tables of 4 to 7
 
   /* ---------------- a new game: the 1920 placement ---------------- */
   function newGame(D, seed) {

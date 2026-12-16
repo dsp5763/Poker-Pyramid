@@ -40,7 +40,7 @@ for (const S of G.seasons) {
     } else {
       check(t === B - 1 || tables.length === (2 << (t - LT)), S.year + ' tier ' + (t + 1) + ' has ' + tables.length + ' tables');
       tables.forEach(tb => {
-        check(tb.seat.length >= 3 && tb.seat.length <= 6, S.year + ' table size ' + tb.seat.length);
+        check(tb.seat.length >= 4 && tb.seat.length <= (t === B - 1 ? 7 : 6), S.year + ' table size ' + tb.seat.length);   // owner, 16 Dec 2026: at least 4; the bottom tier may hold 7 (extra teams waiting for a new tier)
         if (t < B - 1) check(tb.seat.length === 6, S.year + ' tier ' + (t + 1) + ' not full');
       });
     }

@@ -90,7 +90,10 @@
   function maxBid(G, y, T, c, m) {
     const spare = Math.max(0, G.chips[c] - floorOf(G, y, T, c)), inc = G.D.score(c, y), q = m.rep / 100;
     // a team with no spare chips has no choice: it may still pay what a brand-new manager would cost (2% of income), to anyone who takes it
-    return Math.max(Math.floor(Math.min(spare, (CFG.share[0] + CFG.share[1] * q * q) * inc)), noChoice(G, y, c));
+    let b = Math.max(Math.floor(Math.min(spare, (CFG.share[0] + CFG.share[1] * q * q) * inc)), noChoice(G, y, c));
+    // owner, 16 Dec 2026: below the poker league a team may always keep its own manager for the price he would stay for (his ask), floor or not
+    if (m.team === c && T.tier[c] >= PP.LT) b = Math.max(b, Math.min(G.chips[c], ask(m)));
+    return b;
   }
   const noChoice = (G, y, c) => Math.max(0, Math.min(G.chips[c], Math.max(1, Math.round(CFG.brandNew * G.D.score(c, y)))));
   /** what a team's reputation is worth to manager m, in chips */
@@ -208,7 +211,8 @@
     // pay, out of the team's chips after the season's income (owner)
     S.mgr = {}; S.pay = {}; S.goal = goals(G, S);
     for (const c of ids) {
-      const m = M.list[M.at[c]], p = Math.max(0, Math.min(G.chips[c], pay[c] || 0));
+      const m = M.list[M.at[c]], p = Math.max(0, Math.min(G.chips[c], pay[c] || 0)), pre = G.chips[c];
+      if (m.team === c && m.since < y && T.tier[c] >= PP.LT && pre - p < S.floor[c]) (S.keep = S.keep || {})[c] = 1;   // kept below the floor (owner's rule)
       G.chips[c] -= p; M.paid += p; m.earned += p; m.pay = p; S.mgr[c] = m.id; S.pay[c] = p; S.c0[c] = G.chips[c];
     }
     // the pool: idle managers wait; too long idle or too old, they drop out of the game
