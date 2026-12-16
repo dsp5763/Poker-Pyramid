@@ -4,7 +4,7 @@
   const D = PP.loadData(window.PP_RAW, window.PP_TEAMS_CSV);
   const SPORT = { Football: 'FB', Baseball: 'BSB', Hockey: 'HKY', Soccer: 'SOC', Basketball: 'BKB', 'Ultimate Frisbee': 'ULT', Lacrosse: 'LAX' };
   let G, view = 0, style = 'mix', sel = -1, screen = 'pyr', showMgr = false, mgrSel = -1;
-  const LB = { sort: 'rep', dir: -1, active: true, tier: '', limit: 300 };   // step 7b: the managers list's choices
+  const LB = { sort: 'rep', dir: -1, active: true, tier: '', limit: 300, mine: false };   // step 7b: the managers list's choices
   const SCR = ['pyr', 'res', 'team', 'tbl', 'hands', 'mgr', 'car', 'off', 'mpage'], BTN = k => $('s-' + (k === 'mpage' ? 'mgr' : k));
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n.toLocaleString('en-US');
@@ -18,7 +18,7 @@
   window.addEventListener('resize', fitHeader); fitHeader();
 
   function newSeed() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % 1e9; }
-  function start(seed, my) { G = PP.newGame(D, seed); G.my = my == null ? null : my; view = 0; sel = -1; $('seed').textContent = seed; if (TB) TB.reset(); show('pyr'); render(); }
+  function start(seed, my, name, age) { G = PP.newGame(D, seed); G.my = my == null ? null : my; if (G.my != null) PP.mgr.setMine(G, name, age); view = 0; sel = -1; $('seed').textContent = seed; if (TB) TB.reset(); show('pyr'); render(); }
 
   /* step 6: your table (src/table.js). It runs seasons in slices, so the buttons are off while it works. */
   let TB = null, working = false;
@@ -92,7 +92,7 @@
   }
   /** the Job offers button shows how many offers wait for your answer */
   function badge() {
-    let n = 0; try { if (G && G.my != null && G.mg && !working) { const S = G.seasons[G.seasons.length - 1]; if (!S.mgrDone && G.jobs[S.year] === undefined) n = PP.mgr.offersFor(G).length; } } catch (e) { n = 0; }
+    let n = 0; try { if (G && G.my != null && G.mg && !working) { const S = G.seasons[G.seasons.length - 1]; if (!S.mgrDone && G.jobs[S.year] === undefined) n = PP.mgr.waiting(G).length; } } catch (e) { n = 0; }
     $('s-off').textContent = 'Job offers' + (n ? ' (' + n + ')' : ''); $('s-off').classList.toggle('pend', n > 0);
   }
   function openMgr(id) { mgrSel = id; show('mpage'); window.scrollTo(0, 0); $('side').scrollTop = 0; }
@@ -119,10 +119,12 @@
     else if (more) { LB.limit += 300; show('mgr'); }
     else if (go) show(go.dataset.go);
     else if (of) { if (working) return; try { PP.mgr.answer(G, +of.dataset.offer); TB.autosave(); } catch (err) { alert(err.message); } badge(); show('off'); }
+    else if (act && act.dataset.act === 'rename') TB.renameDialog();
+    else if (act && act.dataset.act === 'retire') TB.retireDialog();
     else if (act && act.dataset.act === 'play') { if (!act.disabled) { show('pyr'); $('play').click(); } }
     else { const th = t.closest('table.sortable th'); if (th) sortTable(th); }
   });
-  $('hist').addEventListener('change', e => { if (e.target.id === 'lb-active') { LB.active = e.target.checked; LB.limit = 300; show('mgr'); } else if (e.target.id === 'lb-tier') { LB.tier = e.target.value; LB.limit = 300; show('mgr'); } });
+  $('hist').addEventListener('change', e => { if (e.target.id === 'autodecl') { G.autoDecline = e.target.checked; TB.autosave(); badge(); show(screen); } else if (e.target.id === 'lb-mine') { LB.mine = e.target.checked; LB.limit = 300; show('mgr'); } else if (e.target.id === 'lb-active') { LB.active = e.target.checked; LB.limit = 300; show('mgr'); } else if (e.target.id === 'lb-tier') { LB.tier = e.target.value; LB.limit = 300; show('mgr'); } });
   /** click a heading of a small table to sort its rows (cells give their sort value in data-v, else their text) */
   function sortTable(th) {
     const table = th.closest('table'), i = th.cellIndex, body = table.tBodies[0], dir = th.dataset.dir === '1' ? -1 : 1;

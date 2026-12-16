@@ -60,7 +60,7 @@
     const M = state(G), id = M.list.length, age = o.age, born = y - age;
     const m = { id, born, skill: Math.round(clamp(o.skill, 1, 99)), style: o.style || HE().pickStyle(u()), loy: 1 + Math.floor(u() * 100), rep: r2(clamp(o.rep, 0, 100)),
       team: -1, since: y, you: !!o.you, earned: 0, pay: 0, bo: [], car: [], jobs: [], idle: 0, out: false, first: y };
-    if (o.you) { m.name = 'You'; m.fame = 0; m.field = ''; m.nb = born; }
+    if (o.you) { m.name = o.name || 'You'; m.fame = 0; m.field = ''; m.nb = born; m.mine = true; m.ix = o.ix || 0; }   // step 9b: your managers (the current one and the retired) are all 'mine'
     else { const nm = PP.names.one(G.seed, id, born, fameBand(m.skill), M.used, M.taken); m.name = nm.name; m.fame = nm.fame; m.field = nm.field; m.nb = nm.born; }
     M.list.push(m);
     return m;
@@ -150,7 +150,8 @@
     const inS = new Set(ids);
     if (!M.list.length) firstManagers(G, y, Math.ceil(ids.length * 1.15));
     // your manager (created once you have a team)
-    if (G.my != null && M.you < 0) { const m = newManager(G, y, PP.rngFor(G.seed, 'mgr-you'), { skill: 50, rep: 10, age: 40, you: true }); m.team = -1; m.wait = G.my; M.you = m.id; G.my0 = G.my; }
+    if (G.my != null && M.you < 0) { const e = mineList(G)[0], m = newManager(G, y, PP.rngFor(G.seed, 'mgr-you'), { skill: 50, rep: 10, age: e.age, you: true, name: e.name, ix: 0 }); m.team = -1; m.wait = G.my; M.you = m.id; G.my0 = G.my; }
+    sync(G, S);   // step 9b: a retirement made before this season (and replayed from a save) happens here, before anything else
     const you = M.you >= 0 ? M.list[M.you] : null;
     // managers whose team is no longer in the pyramid go back to the pool
     if (you && S.offers === undefined) prepOffers(G, S);   // (your own team leaving is handled there)
@@ -321,15 +322,84 @@
     return S.offers;
   }
   /** your offers for the season about to start (computed once; part of the replay, so it needs no saving) */
-  function offersFor(G) { const S = G.seasons[G.seasons.length - 1]; if (S.mgrDone) return []; if (S.offers === undefined) prepOffers(G, S); return S.offers; }
+  function offersFor(G) { const S = G.seasons[G.seasons.length - 1]; if (S.mgrDone) return []; sync(G, S); if (S.offers === undefined) prepOffers(G, S); return S.offers; }
   /** your answer: a team from the offers (you move there), or -1 (decline: free, but only while you have a job) */
   function answer(G, team) {
     const S = G.seasons[G.seasons.length - 1], M = state(G), you = M.list[M.you];
     if (S.mgrDone) throw new Error('Offers are answered before the season starts');
+    sync(G, S);
     const offs = offersFor(G);
     if (team >= 0 && !offs.some(o => o.team === team)) throw new Error('That team has not made you an offer');
     if (team < 0 && you.team < 0) throw new Error('You have no job: take one of the offers');
     G.jobs[S.year] = team;
+  }
+
+  /* ---------------- step 9b: your manager's name, and retiring (owner, 16 Dec 2026) ----------------
+     G.mine is the list of your managers, oldest first: { name, age, ret }. 'age' is his age when he started with you (the season he starts),
+     'ret' the season before which you retired him (the next entry starts then). It is saved, so a reload replays exactly: the retirement is
+     applied at the same moment (before that season's carousel), in the same order as when you did it. The old manager keeps his page, his
+     career and his place in every team's history for good; he is out of the game (age fixed at his retirement, never returns). */
+  const NAME_MAX = 30, AGE_MIN = 18, AGE_MAX = 70;
+  const mineList = G => G.mine || (G.mine = [{ name: 'You', age: 40 }]);
+  const cleanName = n => String(n == null ? '' : n).replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
+  const cleanAge = a => clamp(Math.round(+a || 40), AGE_MIN, AGE_MAX);
+  /** name your manager (and choose his age) before the first season starts; the name 'You' and age 40 are the old defaults */
+  function setMine(G, name, age) {
+    if (G.mg && G.mg.you >= 0) throw new Error('Your manager has already started: rename him instead');
+    G.mine = [{ name: cleanName(name) || 'You', age: cleanAge(age) }];
+  }
+  /** rename your current manager (any time); the new name shows everywhere, in the past too */
+  function rename(G, name) {
+    const n = cleanName(name); if (!n) throw new Error('Type a name for your manager');
+    const M = G.mg, you = M && M.you >= 0 ? M.list[M.you] : null, L = mineList(G);
+    const e = you ? L[you.ix] : L[L.length - 1];
+    e.name = n; if (you) you.name = n;
+    return n;
+  }
+  /** why you can't retire him now ('' when you can): only between seasons, and only a manager who has managed a season */
+  function whyNotRetire(G) {
+    const M = G.mg, you = M && M.you >= 0 ? M.list[M.you] : null, S = G.seasons[G.seasons.length - 1];
+    if (!you) return 'Your manager starts when the first season starts';
+    if (S.mgrDone) return 'You can retire him between seasons: finish this season first';
+    if (!you.car.length) return 'He has not managed a season yet';
+    return '';
+  }
+  /** retire your manager before the season about to start, and start a new one (his name, his age 18-70; he always starts at Fish) */
+  function retire(G, name, age) {
+    const why = whyNotRetire(G); if (why) throw new Error(why);
+    const n = cleanName(name); if (!n) throw new Error('Type a name for your new manager');
+    const S = G.seasons[G.seasons.length - 1], M = G.mg, you = M.list[M.you], L = mineList(G);
+    offersFor(G);   // the old manager's offers are always worked out first, so a replay does the same (it may let him go, unpaid)
+    L[you.ix].ret = S.year; L.push({ name: n, age: cleanAge(age) });
+    doRetire(G, S, L[you.ix + 1]);
+  }
+  function doRetire(G, S, e) {
+    const M = G.mg, old = M.list[M.you], y = S.year;
+    if (old.team >= 0) endJob(G, old, y, 'retired');   // (his team hires through the carousel like any team that lost its manager)
+    old.you = false; old.out = true; old.gone = y - 1; delete old.wait;
+    const ix = old.ix + 1, m = newManager(G, y, PP.rngFor(G.seed, 'mgr-you', ix), { skill: 50, rep: 10, age: e.age, you: true, name: e.name, ix });
+    m.team = -1;   // he has no job: he takes one of the offers (with no job you always get at least three)
+    M.you = m.id; delete G.jobs[y]; S.offers = undefined;
+  }
+  /** apply retirements the save says were made before season S (a fresh replay reaches them here) */
+  function sync(G, S) {
+    const M = G.mg; S = S || G.seasons[G.seasons.length - 1];
+    if (!M || M.you < 0 || S.mgrDone || !G.mine) return;
+    for (;;) {
+      const you = M.list[M.you], e = G.mine[you.ix];
+      if (!e || e.ret !== S.year || !G.mine[you.ix + 1]) return;
+      if (S.offers === undefined) prepOffers(G, S);   // as retire() does first
+      doRetire(G, S, G.mine[you.ix + 1]);
+    }
+  }
+  /** offers waiting for your answer before the season about to start. With 'decline offers automatically' on (owner, step 9b) a manager with a
+      job has none waiting (no answer means he stays); with no job you must always choose. */
+  function waiting(G) {
+    const S = G.seasons[G.seasons.length - 1], M = G.mg;
+    if (G.my == null || S.played || S.mgrDone || !M || M.you < 0 || G.jobs[S.year] !== undefined) return [];
+    sync(G, S);
+    const you = M.list[M.you], offs = offersFor(G);
+    return G.autoDecline && you.team >= 0 ? [] : offs;
   }
 
   /* ---------------- reading ---------------- */
@@ -342,5 +412,5 @@
   const teamRep = (G, c) => G.mg ? G.mg.rep[c] : 0;
   const namedAfter = m => m && m.fame ? 'Named after ' + m.name + ': ' + m.field + ', born ' + m.nb : '';
 
-  PP.mgr = { noChoice, CFG, levelOf, ask, carousel, seasonEnd, offersFor, answer, styleOf, seatMgr, mgrOf, byId, you, teamRep, namedAfter, goals, GOAL_TEXT, floorOf, tiersOf, maxBid };
+  PP.mgr = { setMine, rename, retire, whyNotRetire, waiting, sync, NAME_MAX, AGE_MIN, AGE_MAX, noChoice, CFG, levelOf, ask, carousel, seasonEnd, offersFor, answer, styleOf, seatMgr, mgrOf, byId, you, teamRep, namedAfter, goals, GOAL_TEXT, floorOf, tiersOf, maxBid };
 })(typeof window !== 'undefined' ? window : globalThis);
