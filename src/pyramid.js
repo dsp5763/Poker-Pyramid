@@ -133,6 +133,7 @@
       and BAL.capShare of the tier's average bank at the start of the season, rounded to 100 */
   const BAL = {
     capBy: 'income', capShare: 5,   // owner, 16 Dec 2026: the buy-in is 5 years of the tier's average income (other bases, for the labs: 'median' or 'avg' bank, capShare then a share)
+    capFrom: 1980,                  // owner, 16 Dec 2026 (found in the play-through): the income-based buy-in applies from 1980; before it the flat 500, so early teams keep a reserve
     upkeep: 0.02,                   // owner, 16 Dec 2026: endless mode only, the share of every bank lost each off-season
     endlessBank: 0,                 // endless mode, for the labs: the buy-in is also at least this share of the tier's middle bank
     lowHands: 'twice',              // owner, 16 Dec 2026: hands a table below the poker league: enough for the button to go round twice (2 x the teams at the table); a number for the labs
@@ -147,7 +148,7 @@
   const capBase = (S, ids, chips) => BAL.capBy === 'income' ? ids.reduce((a, c) => a + ((S.income && S.income[c]) || 0), 0) / Math.max(1, ids.length) : bankMid(ids.map(c => chips[c]));
   // endless mode (owner, step 9): a tier's buy-in never falls below its 2025 size, so poker-league events keep real chips at stake
   const tierCap = (y, avg, G, t, bmid) => { const S25 = G && y > G.D.y1 ? G.seasons[G.D.y1 - G.D.y0] : null;
-    return Math.max(capFor(y), Math.round(BAL.capShare * (avg || 0) / 100) * 100, S25 && S25.cap && S25.cap[t] || 0, S25 ? Math.round(BAL.endlessBank * (bmid || 0) / 100) * 100 : 0); };
+    return Math.max(capFor(y), y < BAL.capFrom ? 0 : Math.round(BAL.capShare * (avg || 0) / 100) * 100, S25 && S25.cap && S25.cap[t] || 0, S25 ? Math.round(BAL.endlessBank * (bmid || 0) / 100) * 100 : 0); };
   const REL_CAP = 200;              // the second buy-in for a relegation table or heads-up, from the team's bank (less if that's all it has)
   const TOP_TIER_MAX_HANDS = 20000; // effectively unlimited: the session plays until only the champion has chips (a finite cap so a bug can't hang it)
   // hands below the poker league: BAL.lowHands (step 9)

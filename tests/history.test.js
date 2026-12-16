@@ -54,7 +54,7 @@ check(hia >= 0, 'found a team with a hiatus and a return');
 // the screens give text, with the right pieces
 for (const c of [hia, climb, fall].filter(c => c >= 0)) {
   const h = H.team(G, c, 'mix');
-  check(h.includes(D.clubs[c].name) && h.includes('logo-spot') && h.includes('Manager') && h.includes('<svg'), 'team page pieces ' + c);
+  check(h.includes(D.clubs[c].name.replace(/&/g, '&amp;')) && h.includes('logo-spot') && h.includes('Manager') && h.includes('<svg'), 'team page pieces ' + c);
 }
 for (const v of [0, 50, 105]) { const h = H.results(G, v, 'mix'); check(h.includes('Tier 1') && h.includes('data-team'), 'results page ' + v); }
 

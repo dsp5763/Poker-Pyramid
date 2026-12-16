@@ -12,7 +12,7 @@ const D = PP.loadData(JSON.parse(fs.readFileSync(root + '/data/game-data.json', 
 let fails = 0, passes = 0;
 const check = (ok, msg) => { if (ok) passes++; else { fails++; if (fails < 30) console.log('FAIL', msg); } };
 const sum = a => a.reduce((x, y) => x + y, 0), total = G => sum(G.chips);
-const STANDARD_HASH_12345 = 3379801350;   // seed 12345, no team of yours, at 2025: re-measured after step 9's balance changes (was 2415974272 before step 9)
+const STANDARD_HASH_12345 = 898633007;   // seed 12345, no team of yours, at 2025: re-measured after step 9's balance changes (was 2415974272 before step 9)
 
 /** play the current season (the person decides at his table, if any); stopAt: save after this many decisions */
 function person(seed) {
