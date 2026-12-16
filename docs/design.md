@@ -144,6 +144,8 @@ Revised 16 Dec 2026 for the poker league and manager pay. Steps 1–5 and 8 of t
 
 - **10. AI variety and enhancements** (last; the game hinges on it). Many distinct personalities that feel different to play against; a skill level for each manager (step 7 gives every manager a rough skill number to start), from easy-to-read players who make bad decisions (lower tiers) to strong, hard-to-read players who adjust to opponents (higher tiers); checking at the table, as a player, that each level feels right; and re-balancing anything it changes.
 
+- **11. Team flavour** (owner, 16 Dec 2026; after step 10). Now and then, while you play, a short fun fact chimes in about a team at your table, for example "Georgia Tech: their first time at a final table" or "Penn State have had the same manager for 15 years". Facts come from the game's own history (first final table, longest-serving manager, a title drought, back after a hiatus, a run of promotions, a famous name managing them, a rivalry between same-city teams) and only about teams you are playing against at that moment. Occasional, never a stream: at most one at a time, and not the same fact twice. **To decide:** how often, and where it shows (a line under the table, a small pop-up, or the table's event feed).
+
 Steps 6 and 7 both change how a season runs; run them one after the other (either order), after 4b.
 
 ## Repository rules
