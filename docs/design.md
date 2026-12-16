@@ -98,6 +98,7 @@ The game is a single offline web page, laid out to make good use of a 2560-wide 
 
 - How much each part of reputation counts, and what reputation a job needs.
 - The blind schedule itself (how fast it rises) is still a placeholder for Balance; the session length (tier 1 to one champion, every other tier 8 hands) and the 1,000-chip top-table cap are decided (owner, 15 Dec 2026; see "A season").
+- **For Balance, worth considering (owner, 15 Dec 2026):** starting blinds proportional to the average chip count at that tier's tables, rather than one fixed schedule for every tier; and an even number of hands for the non-tier-1 tiers (12 suggested, rather than 8) so the button passes round the table an equal number of times. Neither is decided — both can change when Balance is actually tuned.
 - Which of Pyramid's Hold'em personalities come across as they are, and which need re-tuning.
 
 ## Build order
