@@ -1,0 +1,44 @@
+<title>Poker Pyramid</title>
+<style>
+:root{--bg:#0f1512;--felt:#16352a;--card:#1b2420;--line:#2c3a34;--ink:#e8efe9;--dim:#9db0a5;--gold:#e7c35a;--up:#5fd08a;--down:#ef7a6b;--new:#7fb6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b100e;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+h1{font-size:18px;margin:0 8px 0 0;color:var(--gold);letter-spacing:.5px}
+button,select,input{font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+button{cursor:pointer}button:hover{border-color:var(--gold)}button.main{background:#2b5a40;border-color:#3d7a57}
+button:disabled{opacity:.4;cursor:default}
+.grp{display:flex;gap:6px;align-items:center}.yr{font-size:20px;font-weight:700;min-width:64px;text-align:center}
+#summary{padding:10px 16px;color:var(--dim);display:flex;flex-wrap:wrap;gap:6px 18px}#summary b{color:var(--ink)}
+main{padding:0 16px 40px}
+.tier{margin:14px 0}.tier h2{font-size:15px;margin:0 0 8px;color:var(--gold);font-weight:600}.tier h2 span{color:var(--dim);font-weight:400}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tier:first-child .tables{grid-template-columns:minmax(250px,420px);justify-content:center}
+.tb{background:var(--felt);border:1px solid #24503d;border-radius:10px;padding:8px 10px}
+.tb .nm{font-weight:600;margin-bottom:4px;display:flex;justify-content:space-between;gap:6px}.tb .nm small{color:var(--dim);font-weight:400}
+.row{display:grid;grid-template-columns:18px 1fr auto 18px;gap:6px;align-items:center;padding:2px 4px;border-radius:5px;cursor:pointer}
+.row:hover{background:#ffffff12}.row.sel{background:#e7c35a33;outline:1px solid var(--gold)}
+.row .f{color:var(--dim);font-size:12px;text-align:right}.row .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t i{font-style:normal;font-size:10px;color:var(--dim);border:1px solid var(--line);border-radius:3px;padding:0 3px;margin-right:4px}
+.row .c{font-variant-numeric:tabular-nums;color:var(--dim);font-size:12px}.row .c.z{color:var(--down)}
+.mv{font-size:12px;text-align:center}.mv.up{color:var(--up)}.mv.down{color:var(--down)}.mv.left{color:#aaa}
+.tag{font-size:10px;border-radius:3px;padding:0 3px;margin-left:4px}.tag.new{background:#7fb6ff33;color:var(--new)}.tag.ret{background:#c49cff33;color:#c49cff}
+#team{margin:10px 16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);display:none}
+#team .path{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}#team .path span{font-size:10px;width:30px;text-align:center;border-radius:3px;padding:2px 0;background:#ffffff10}
+.legend{color:var(--dim);font-size:12px}
+@media (max-width:600px){.tables{grid-template-columns:1fr}header{gap:8px}}
+</style>
+<header>
+  <h1>Poker Pyramid</h1>
+  <div class="grp"><button id="prev" title="Previous season">◀</button><div class="yr" id="yr">1920</div><button id="next" title="Next season">▶</button></div>
+  <div class="grp"><button class="main" id="play">Play season</button><button id="go">Next season →</button><button id="all">Play to 2025</button></div>
+  <div class="grp"><label for="names">Division names</label><select id="names"><option value="mix">Mix (proposal)</option><option value="regions">Regions</option><option value="leagues">Invented leagues</option><option value="places">States and towns</option></select></div>
+  <div class="grp"><input id="find" placeholder="Find a team or town" size="18" list="teamlist"><datalist id="teamlist"></datalist></div>
+  <div class="grp"><label for="seed">Seed</label><input id="seed" size="10"><button id="new">New game</button></div>
+</header>
+<div id="summary"></div>
+<div id="team"></div>
+<main id="pyr"></main>
+<script>/*@data*/</script>
+<script>/*@include core.js*/</script>
+<script>/*@include pyramid.js*/</script>
+<script>/*@include app.js*/</script>
