@@ -351,6 +351,7 @@
       if (!canEndless()) return;
       dialog('<h2>Play on past ' + D.y1 + '?</h2><p>' + D.y1 + ' is the last season with real team ratings. In <b>endless mode</b> you can carry on for as long as you like.</p>' +
         '<ul><li>Each season\'s income is <b>prize money for the season before</b>: ' + PP.PRIZE_TOP.toLocaleString() + ' chips for the World Poker Champion, sliding smoothly down to ' + PP.PRIZE_BOTTOM + ' for last place in the bottom tier. Every table\'s winner earns its tier\'s top prize.</li>' +
+        '<li>Each off-season every team pays an <b>upkeep of ' + Math.round(100 * PP.BAL.upkeep) + '% of its chips</b>, so the richest teams can\'t hoard for ever.</li>' +
         '<li>Plus a <b>legacy</b>, fixed when ' + D.y1 + ' ends: half the team\'s average yearly income up to ' + D.y1 + ', plus 5 × its team reputation. The history part falls a point a year, from 100% in ' + (D.y1 + 1) + ' to 10% in ' + (D.y1 + 91) + '; then the reputation part falls the same way, to 10% in ' + (D.y1 + 181) + '. Both stay at 10% for good.</li>' +
         '<li>No team leaves the pyramid and no new teams join: the ' + D.N.toLocaleString() + ' teams play on. A team out of the pyramid in ' + D.y1 + ' comes back in ' + (D.y1 + 1) + ', in the bottom tier.</li>' +
         '<li>Team goals come from the chips a team brings, against its tier.</li>' +

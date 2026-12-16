@@ -30,6 +30,9 @@
     bustLeft: 0.5,                           // how much is left to lose by busting, 0..1 (the old game: the season left; here a fixed middle level)
     eqPow: 0.75,                             // multi-way strength: the heads-up strength to the power (opponents ^ eqPow)
     looseK: 0.35,                            // a loose style overrates its hand before the flop by this much per point of looseness above 0.4
+ readK: 0.2,                                // step 9: how strongly every style reads a bet as strength (its read x this)
+    preN: 3,                                // step 9: before the flop, a hand is judged against at most this many of the teams still in (most of the rest will fold)
+    lateLevel: 0,                            // step 9: 1 = 'late' also holds at the last blind level; 0 = only with 3 or fewer teams left
     jitter: 0.12                             // each manager's numbers are moved by up to this share
   };
 
@@ -40,13 +43,14 @@
        'ahead' / 'behind': chips above / below the middle stack at the table; 'lead': chips at least lead x the middle stack;
        'late': 3 or fewer teams left, or the last blind level; 'tilt': after losing a big pot (tilt: { big: in big blinds, hands }).
      wild (Wildcard): a new common style at every blind level (owner, 15 Dec 2026). opt: Optimal's rules; prod: the Prodigy. */
+  // step 9 (owner, 16 Dec 2026, option B): Rock, Nervous, Grinder a little looser; Gambler, Dreamer, Caller, Front-runner a little tighter; Optimal/Prodigy value and steal lines lower
   const STYLES = {
-    Rock:           { loose: 0.05, agg: 0.55, bluff: 0.02, care: 1.0, read: 1.4, size: 0.6, pos: 0.15, push: 7 },
-    Gambler:        { loose: 0.75, agg: 0.70, bluff: 0.15, care: 0.6, read: 0.4, size: 0.9, pos: 0.10, push: 15 },
+    Rock:           { loose: 0.40, agg: 0.55, bluff: 0.02, care: 1.0, read: 1.4, size: 0.6, pos: 0.15, push: 9 },
+    Gambler:        { loose: 0.60, agg: 0.70, bluff: 0.15, care: 0.6, read: 0.4, size: 0.9, pos: 0.10, push: 15 },
     Shark:          { loose: 0.40, agg: 0.70, bluff: 0.10, care: 0.6, read: 1.0, size: 0.7, pos: 0.60, push: 10 },
-    Caller:         { loose: 0.55, agg: 0.12, bluff: 0.02, care: 0.85, read: 0.8, size: 0.5, pos: 0.10, push: 8, callB: 0.02 },
-    Nervous:        { loose: 0.25, agg: 0.30, bluff: 0.02, care: 1.1, read: 1.9, size: 0.45, pos: 0.10, push: 6 },
-    Grinder:        { loose: 0.30, agg: 0.50, bluff: 0.04, care: 1.1, read: 1.3, size: 0.4, pos: 0.30, push: 8 },
+    Caller:         { loose: 0.50, agg: 0.12, bluff: 0.02, care: 0.85, read: 0.8, size: 0.5, pos: 0.10, push: 8, callB: 0.02 },
+    Nervous:        { loose: 0.42, agg: 0.30, bluff: 0.02, care: 1.1, read: 1.2, size: 0.45, pos: 0.10, push: 6 },
+    Grinder:        { loose: 0.45, agg: 0.50, bluff: 0.04, care: 1.1, read: 1.3, size: 0.4, pos: 0.30, push: 8 },
     Bully:          { loose: 0.40, agg: 0.55, bluff: 0.06, care: 0.6, read: 1.1, size: 0.75, pos: 0.30, push: 10,
       when: [{ on: 'lead', lead: 1.5, set: { loose: 0.80, agg: 0.90, bluff: 0.30, size: 1.1, care: 0.3 } }] },
     Bluffer:        { loose: 0.50, agg: 0.50, bluff: 0.32, care: 0.5, read: 1.0, size: 0.75, pos: 0.30, push: 10 },
@@ -54,17 +58,17 @@
       when: [{ on: 'ahead', set: { loose: 0.15, care: 1.1 } }] },
     Closer:         { loose: 0.25, agg: 0.45, bluff: 0.04, care: 0.9, read: 1.5, size: 0.55, pos: 0.20, push: 8,
       when: [{ on: 'late', set: { loose: 0.95, agg: 0.90, bluff: 0.25, care: 0.1, read: 0.5, size: 1.0 } }] },
-    'Front-runner': { loose: 0.40, agg: 0.50, bluff: 0.08, care: 0.6, read: 1.2, size: 0.65, pos: 0.25, push: 9,
+    'Front-runner': { loose: 0.45, agg: 0.50, bluff: 0.08, care: 0.6, read: 1.2, size: 0.65, pos: 0.25, push: 9,
       when: [{ on: 'ahead', set: { loose: 0.85, agg: 0.85, bluff: 0.25, care: 0.25, size: 0.9 } }, { on: 'behind', set: { loose: 0.12, agg: 0.30, bluff: 0.02, care: 1.2, size: 0.45, read: 1.8 } }] },
     Desperado:      { loose: 0.40, agg: 0.50, bluff: 0.08, care: 0.6, read: 1.2, size: 0.65, pos: 0.25, push: 9,
       when: [{ on: 'behind', set: { loose: 0.85, agg: 0.85, bluff: 0.25, care: 0.25, size: 0.9 } }, { on: 'ahead', set: { loose: 0.12, agg: 0.30, bluff: 0.02, care: 1.2, size: 0.45, read: 1.8 } }] },
     Trapper:        { loose: 0.40, agg: 0.80, trap: 0.7, bluff: 0.05, care: 0.6, read: 1.1, size: 0.8, pos: 0.30, push: 9 },
-    Dreamer:        { loose: 0.65, agg: 0.50, bluff: 0.08, care: 0.5, read: 0.9, size: 0.65, pos: 0.20, push: 11, draw: 0.18 },
+    Dreamer:        { loose: 0.50, agg: 0.50, bluff: 0.08, care: 0.5, read: 0.9, size: 0.65, pos: 0.20, push: 11, draw: 0.12 },
     Tilter:         { loose: 0.40, agg: 0.65, bluff: 0.10, care: 0.6, read: 1.0, size: 0.7, pos: 0.50, push: 10, tilt: { big: 20, hands: 5 },
       when: [{ on: 'tilt', set: { loose: 1.10, agg: 0.95, bluff: 0.40, care: 0.0, size: 1.1, read: 0.3 } }] },
     Wildcard:       { wild: 1, loose: 0.40, agg: 0.70, bluff: 0.10, care: 0.6, read: 1.0, size: 0.7, pos: 0.60, push: 10 },
-    Optimal:        { opt: 1, loose: 0.40, agg: 0.75, bluff: 0.0, care: 0.8, read: 1.4, size: 0.65, pos: 0.7, push: 12, sims: 24, steal: 0.85, cbet: 0.45, vbet: 0.62, rth: 1.55, late: 0.4 },
-    Prodigy:        { opt: 1, prod: 1, loose: 0.40, agg: 0.75, bluff: 0.0, care: 0.8, read: 1.4, size: 0.65, pos: 0.7, push: 12, sims: 24, steal: 0.85, cbet: 0.45, vbet: 0.62, rth: 1.55, late: 0.5 }
+    Optimal:        { opt: 1, loose: 0.40, agg: 0.75, bluff: 0.0, care: 0.8, read: 1.4, size: 0.65, pos: 0.7, push: 12, sims: 24, steal: 0.7, cbet: 0.45, vbet: 0.62, rth: 1.3, late: 0.4 },
+    Prodigy:        { opt: 1, prod: 1, loose: 0.40, agg: 0.75, bluff: 0.0, care: 0.8, read: 1.4, size: 0.65, pos: 0.7, push: 12, sims: 24, steal: 0.65, cbet: 0.45, vbet: 0.62, rth: 1.2, late: 0.5 }
   };
   /** the fifteen common styles (the Wildcard picks from these; the person's shortcut styles) */
   const COMMON = Object.keys(STYLES).filter(k => !STYLES[k].opt && !STYLES[k].wild);
@@ -188,7 +192,7 @@
      v: { street, toCall, pot, stack, bb, nOpp, s (strength), minTo, maxTo, cur, mine, pos (0 first to act .. 1 last), raises (this street), agg (the last raiser's seat) }
      p: the seat (hole, x its situation: sL what busting costs 0..1), H the hand, u a roll, r the stream for Optimal's dealt-out boards. Returns [action, to]. */
   function tDecide(T, k, v, u, p, H, r) {
-    const n = Math.max(1, v.nOpp), call = Math.min(v.toCall, v.stack), pot = v.pot, bb = Math.max(1, v.bb), x = (p && p.x) || {};
+    const n = Math.max(1, v.street === 0 ? Math.min(v.nOpp, T.preN) : v.nOpp), call = Math.min(v.toCall, v.stack), pot = v.pot, bb = Math.max(1, v.bb), x = (p && p.x) || {};
     const pre = v.street === 0, canRaise = v.maxTo > v.cur && v.stack > call, sL = x.sL !== undefined ? x.sL : T.bustLeft;
     const hole = p && p.hole, board = H ? H.shown : [];
     let eq = hole && hole.length >= 2 ? (pre ? eqPre(hole, n) : k.opt && r ? eqPost(hole, board, n, r, k.sims || 24) : Math.pow(v.s, Math.pow(n, T.eqPow))) : Math.pow(v.s || 0.5, Math.pow(n, T.eqPow));
@@ -196,7 +200,7 @@
     const pos = v.pos !== undefined ? v.pos : 0.5; eq *= 1 + 0.15 * k.pos * (pos - 0.5);
     if (k.draw && !pre && v.street < 3 && hole && hasDraw(hole, board)) eq += k.draw;
     if (call > 0) {   // a bet is read as strength (the Prodigy reads the bettor's own style; a bluffer's bet says less)
-      let rd = k.read;
+      let rd = k.read * T.readK;
       if (k.prod && v.agg >= 0 && H && H.seats[v.agg]) { const o = H.seats[v.agg].kr || H.seats[v.agg].k || {}; rd = k.read * clamp01(1.25 - 2.2 * (o.bluff || 0) - 0.45 * ((o.loose || 0.4) - 0.4) + 0.3 * ((o.care || 0.6) - 0.6)) * 1.3; }
       if (k.opt) rd *= (1 + (k.late || 0.4) * v.street) * (1 + 0.25 * Math.max(0, (v.raises || 0) - 1));
       eq = Math.pow(clamp01(eq), 1 + rd * Math.min(2, call / Math.max(bb, pot - call)) * (1 + 0.25 * Math.max(0, (v.raises || 0) - 1)));
@@ -426,7 +430,7 @@
       }
       if (!finalTable && open.length === 1) { finalTable = aliveAt(open[0]); live.finalAt = hn; }
     }
-    let level = -1, bb = 0, h = 2166136261;
+    let level = -1, step = -1, bb = 0, h = 2166136261;
     const busts = [], record = o.record ? [] : null, total = S.reduce((a, s) => a + s.chips, 0);
     live.record = record;
     for (;;) {
@@ -434,10 +438,10 @@
       live.left = aliveAll.length; live.open = tables.filter(tb => !tb.broken).length; live.final = !!finalTable; live.hn = hn;
       if (aliveAll.length <= 1 || hn >= T.maxHands) break;
       hn++;
-      const lvNow = Math.min(T.blinds.length - 1, Math.floor((hn - 1) / T.levelHands));
+      const stNow = Math.floor((hn - 1) / T.levelHands), lvNow = Math.min(T.blinds.length - 1, stNow);
       const scAll = aliveAll.map(s => s.chips).sort((x, y) => x - y), medAll = Math.max(1, scAll[scAll.length >> 1]);
-      if (lvNow !== level) { level = lvNow; bb = Math.max(T.minBB, Math.round(medAll * T.blinds[level])); }   // blinds set again at each level from the stacks still in (the whole event)
-      const late = aliveAll.length <= 3 || level >= T.blinds.length - 1, lost = [];
+      if (stNow !== step) { step = stNow; level = lvNow; bb = Math.max(T.minBB, Math.round(medAll * T.blinds[level])); }   // blinds set again at each level from the stacks still in (the whole event); step 9: the last level repeats, set again each time from the stacks (before, it froze, and long events dragged on for thousands of hands)
+      const late = aliveAll.length <= 3 || (T.lateLevel && level >= T.blinds.length - 1), lost = [];
       for (const tb of tables) {
         if (tb.broken) continue;
         const alive = aliveAt(tb).map(id => byId[id]);

@@ -77,7 +77,9 @@ for (let s = 0; s < G.seasons.length - 1; s++) {
   // a place left empty is filled from below by promoting others first (owner, 16 Dec 2026); a relegated team may only come straight back
   // up once nobody who stayed in the tier below is left there
   const tierOf = {}; S.tiers.forEach((tables, t) => tables.forEach(tb => tb.seat.forEach(c => { tierOf[c] = t; })));
-  const vac = t => !(Snext.tiers[t + 1] || []).some(tb => tb.seat.some(c => tierOf[c] === t + 1));
+  // (step 9) a team relegated from the tier below that was pulled straight back into it (that tier was refilled too, e.g. 1942) doesn't count as a stayer
+  const downFrom = t => new Set(t < LT ? (S.league[t] ? S.league[t].down : []) : (S.tiers[t] || []).flatMap(tb => tb.finish.length > 2 && t < B - 1 ? tb.finish.slice(-2) : []));
+  const vac = t => { const dn = downFrom(t + 1); return !(Snext.tiers[t + 1] || []).some(tb => tb.seat.some(c => tierOf[c] === t + 1 && !dn.has(c))); };
   let T = 0;
   const arr = (c, want, msg) => check(Snext.arrival[c] === want || leftSet.has(c) || (want === 'relegated' && Snext.arrival[c] === 'stayed' && vac(T)), S.year + ' ' + D.clubs[c].name + ' ' + msg + ' (' + Snext.arrival[c] + ')');
   S.tiers.forEach((tables, t) => { T = t;

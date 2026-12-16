@@ -57,3 +57,9 @@ console.log('managers ever', L.length, 'famous', L.filter(m => m.fame).length, '
 const lv = {}; for (const m of emp) { const k = PP.mgr.levelOf(m.rep); lv[k] = (lv[k] || 0) + 1; } console.log('levels now', JSON.stringify(lv));
 const tenure = emp.map(m => G.year - m.since + 1).sort((a, b) => a - b); console.log('tenure now: median', tenure[tenure.length >> 1], 'max', tenure[tenure.length - 1]);
 const careers = L.filter(m => m.out && m.car.length).map(m => m.car.length).sort((a, b) => a - b); console.log('finished careers: median seasons', careers[careers.length >> 1], 'max', careers[careers.length - 1]);
+// step 9: reputation spread now, and each finished-or-current career's best
+{ const q = (v, p) => v[Math.min(v.length - 1, Math.floor(p * v.length))].toFixed(0);
+  const now = emp.map(m => m.rep).sort((a, b) => a - b), best = L.filter(m => m.car.length).map(m => Math.max(...m.car.map(c => c.rep))).sort((a, b) => a - b);
+  console.log('reputation now: median ' + q(now, 0.5) + ', top 10% from ' + q(now, 0.9) + ', top 1% from ' + q(now, 0.99) + ', highest ' + now[now.length - 1].toFixed(0));
+  console.log('career best: median ' + q(best, 0.5) + ', top 10% from ' + q(best, 0.9) + ', top 1% from ' + q(best, 0.99) + ', highest ' + best[best.length - 1].toFixed(0) +
+    '; careers reaching 60/75/90: ' + [60, 75, 90].map(x => best.filter(b => b >= x).length).join('/') + ' of ' + best.length); }

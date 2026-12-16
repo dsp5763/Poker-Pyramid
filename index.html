@@ -247,6 +247,9 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     bustLeft: 0.5,                           // how much is left to lose by busting, 0..1 (the old game: the season left; here a fixed middle level)
     eqPow: 0.75,                             // multi-way strength: the heads-up strength to the power (opponents ^ eqPow)
     looseK: 0.35,                            // a loose style overrates its hand before the flop by this much per point of looseness above 0.4
+ readK: 0.2,                                // step 9: how strongly every style reads a bet as strength (its read x this)
+    preN: 3,                                // step 9: before the flop, a hand is judged against at most this many of the teams still in (most of the rest will fold)
+    lateLevel: 0,                            // step 9: 1 = 'late' also holds at the last blind level; 0 = only with 3 or fewer teams left
     jitter: 0.12                             // each manager's numbers are moved by up to this share
   };
 
@@ -257,13 +260,14 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
        'ahead' / 'behind': chips above / below the middle stack at the table; 'lead': chips at least lead x the middle stack;
        'late': 3 or fewer teams left, or the last blind level; 'tilt': after losing a big pot (tilt: { big: in big blinds, hands }).
      wild (Wildcard): a new common style at every blind level (owner, 15 Dec 2026). opt: Optimal's rules; prod: the Prodigy. */
+  // step 9 (owner, 16 Dec 2026, option B): Rock, Nervous, Grinder a little looser; Gambler, Dreamer, Caller, Front-runner a little tighter; Optimal/Prodigy value and steal lines lower
   const STYLES = {
-    Rock:           { loose: 0.05, agg: 0.55, bluff: 0.02, care: 1.0, read: 1.4, size: 0.6, pos: 0.15, push: 7 },
-    Gambler:        { loose: 0.75, agg: 0.70, bluff: 0.15, care: 0.6, read: 0.4, size: 0.9, pos: 0.10, push: 15 },
+    Rock:           { loose: 0.40, agg: 0.55, bluff: 0.02, care: 1.0, read: 1.4, size: 0.6, pos: 0.15, push: 9 },
+    Gambler:        { loose: 0.60, agg: 0.70, bluff: 0.15, care: 0.6, read: 0.4, size: 0.9, pos: 0.10, push: 15 },
     Shark:          { loose: 0.40, agg: 0.70, bluff: 0.10, care: 0.6, read: 1.0, size: 0.7, pos: 0.60, push: 10 },
-    Caller:         { loose: 0.55, agg: 0.12, bluff: 0.02, care: 0.85, read: 0.8, size: 0.5, pos: 0.10, push: 8, callB: 0.02 },
-    Nervous:        { loose: 0.25, agg: 0.30, bluff: 0.02, care: 1.1, read: 1.9, size: 0.45, pos: 0.10, push: 6 },
-    Grinder:        { loose: 0.30, agg: 0.50, bluff: 0.04, care: 1.1, read: 1.3, size: 0.4, pos: 0.30, push: 8 },
+    Caller:         { loose: 0.50, agg: 0.12, bluff: 0.02, care: 0.85, read: 0.8, size: 0.5, pos: 0.10, push: 8, callB: 0.02 },
+    Nervous:        { loose: 0.42, agg: 0.30, bluff: 0.02, care: 1.1, read: 1.2, size: 0.45, pos: 0.10, push: 6 },
+    Grinder:        { loose: 0.45, agg: 0.50, bluff: 0.04, care: 1.1, read: 1.3, size: 0.4, pos: 0.30, push: 8 },
     Bully:          { loose: 0.40, agg: 0.55, bluff: 0.06, care: 0.6, read: 1.1, size: 0.75, pos: 0.30, push: 10,
       when: [{ on: 'lead', lead: 1.5, set: { loose: 0.80, agg: 0.90, bluff: 0.30, size: 1.1, care: 0.3 } }] },
     Bluffer:        { loose: 0.50, agg: 0.50, bluff: 0.32, care: 0.5, read: 1.0, size: 0.75, pos: 0.30, push: 10 },
@@ -271,17 +275,17 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
       when: [{ on: 'ahead', set: { loose: 0.15, care: 1.1 } }] },
     Closer:         { loose: 0.25, agg: 0.45, bluff: 0.04, care: 0.9, read: 1.5, size: 0.55, pos: 0.20, push: 8,
       when: [{ on: 'late', set: { loose: 0.95, agg: 0.90, bluff: 0.25, care: 0.1, read: 0.5, size: 1.0 } }] },
-    'Front-runner': { loose: 0.40, agg: 0.50, bluff: 0.08, care: 0.6, read: 1.2, size: 0.65, pos: 0.25, push: 9,
+    'Front-runner': { loose: 0.45, agg: 0.50, bluff: 0.08, care: 0.6, read: 1.2, size: 0.65, pos: 0.25, push: 9,
       when: [{ on: 'ahead', set: { loose: 0.85, agg: 0.85, bluff: 0.25, care: 0.25, size: 0.9 } }, { on: 'behind', set: { loose: 0.12, agg: 0.30, bluff: 0.02, care: 1.2, size: 0.45, read: 1.8 } }] },
     Desperado:      { loose: 0.40, agg: 0.50, bluff: 0.08, care: 0.6, read: 1.2, size: 0.65, pos: 0.25, push: 9,
       when: [{ on: 'behind', set: { loose: 0.85, agg: 0.85, bluff: 0.25, care: 0.25, size: 0.9 } }, { on: 'ahead', set: { loose: 0.12, agg: 0.30, bluff: 0.02, care: 1.2, size: 0.45, read: 1.8 } }] },
     Trapper:        { loose: 0.40, agg: 0.80, trap: 0.7, bluff: 0.05, care: 0.6, read: 1.1, size: 0.8, pos: 0.30, push: 9 },
-    Dreamer:        { loose: 0.65, agg: 0.50, bluff: 0.08, care: 0.5, read: 0.9, size: 0.65, pos: 0.20, push: 11, draw: 0.18 },
+    Dreamer:        { loose: 0.50, agg: 0.50, bluff: 0.08, care: 0.5, read: 0.9, size: 0.65, pos: 0.20, push: 11, draw: 0.12 },
     Tilter:         { loose: 0.40, agg: 0.65, bluff: 0.10, care: 0.6, read: 1.0, size: 0.7, pos: 0.50, push: 10, tilt: { big: 20, hands: 5 },
       when: [{ on: 'tilt', set: { loose: 1.10, agg: 0.95, bluff: 0.40, care: 0.0, size: 1.1, read: 0.3 } }] },
     Wildcard:       { wild: 1, loose: 0.40, agg: 0.70, bluff: 0.10, care: 0.6, read: 1.0, size: 0.7, pos: 0.60, push: 10 },
-    Optimal:        { opt: 1, loose: 0.40, agg: 0.75, bluff: 0.0, care: 0.8, read: 1.4, size: 0.65, pos: 0.7, push: 12, sims: 24, steal: 0.85, cbet: 0.45, vbet: 0.62, rth: 1.55, late: 0.4 },
-    Prodigy:        { opt: 1, prod: 1, loose: 0.40, agg: 0.75, bluff: 0.0, care: 0.8, read: 1.4, size: 0.65, pos: 0.7, push: 12, sims: 24, steal: 0.85, cbet: 0.45, vbet: 0.62, rth: 1.55, late: 0.5 }
+    Optimal:        { opt: 1, loose: 0.40, agg: 0.75, bluff: 0.0, care: 0.8, read: 1.4, size: 0.65, pos: 0.7, push: 12, sims: 24, steal: 0.7, cbet: 0.45, vbet: 0.62, rth: 1.3, late: 0.4 },
+    Prodigy:        { opt: 1, prod: 1, loose: 0.40, agg: 0.75, bluff: 0.0, care: 0.8, read: 1.4, size: 0.65, pos: 0.7, push: 12, sims: 24, steal: 0.65, cbet: 0.45, vbet: 0.62, rth: 1.2, late: 0.5 }
   };
   /** the fifteen common styles (the Wildcard picks from these; the person's shortcut styles) */
   const COMMON = Object.keys(STYLES).filter(k => !STYLES[k].opt && !STYLES[k].wild);
@@ -405,7 +409,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
      v: { street, toCall, pot, stack, bb, nOpp, s (strength), minTo, maxTo, cur, mine, pos (0 first to act .. 1 last), raises (this street), agg (the last raiser's seat) }
      p: the seat (hole, x its situation: sL what busting costs 0..1), H the hand, u a roll, r the stream for Optimal's dealt-out boards. Returns [action, to]. */
   function tDecide(T, k, v, u, p, H, r) {
-    const n = Math.max(1, v.nOpp), call = Math.min(v.toCall, v.stack), pot = v.pot, bb = Math.max(1, v.bb), x = (p && p.x) || {};
+    const n = Math.max(1, v.street === 0 ? Math.min(v.nOpp, T.preN) : v.nOpp), call = Math.min(v.toCall, v.stack), pot = v.pot, bb = Math.max(1, v.bb), x = (p && p.x) || {};
     const pre = v.street === 0, canRaise = v.maxTo > v.cur && v.stack > call, sL = x.sL !== undefined ? x.sL : T.bustLeft;
     const hole = p && p.hole, board = H ? H.shown : [];
     let eq = hole && hole.length >= 2 ? (pre ? eqPre(hole, n) : k.opt && r ? eqPost(hole, board, n, r, k.sims || 24) : Math.pow(v.s, Math.pow(n, T.eqPow))) : Math.pow(v.s || 0.5, Math.pow(n, T.eqPow));
@@ -413,7 +417,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     const pos = v.pos !== undefined ? v.pos : 0.5; eq *= 1 + 0.15 * k.pos * (pos - 0.5);
     if (k.draw && !pre && v.street < 3 && hole && hasDraw(hole, board)) eq += k.draw;
     if (call > 0) {   // a bet is read as strength (the Prodigy reads the bettor's own style; a bluffer's bet says less)
-      let rd = k.read;
+      let rd = k.read * T.readK;
       if (k.prod && v.agg >= 0 && H && H.seats[v.agg]) { const o = H.seats[v.agg].kr || H.seats[v.agg].k || {}; rd = k.read * clamp01(1.25 - 2.2 * (o.bluff || 0) - 0.45 * ((o.loose || 0.4) - 0.4) + 0.3 * ((o.care || 0.6) - 0.6)) * 1.3; }
       if (k.opt) rd *= (1 + (k.late || 0.4) * v.street) * (1 + 0.25 * Math.max(0, (v.raises || 0) - 1));
       eq = Math.pow(clamp01(eq), 1 + rd * Math.min(2, call / Math.max(bb, pot - call)) * (1 + 0.25 * Math.max(0, (v.raises || 0) - 1)));
@@ -643,7 +647,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
       }
       if (!finalTable && open.length === 1) { finalTable = aliveAt(open[0]); live.finalAt = hn; }
     }
-    let level = -1, bb = 0, h = 2166136261;
+    let level = -1, step = -1, bb = 0, h = 2166136261;
     const busts = [], record = o.record ? [] : null, total = S.reduce((a, s) => a + s.chips, 0);
     live.record = record;
     for (;;) {
@@ -651,10 +655,10 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
       live.left = aliveAll.length; live.open = tables.filter(tb => !tb.broken).length; live.final = !!finalTable; live.hn = hn;
       if (aliveAll.length <= 1 || hn >= T.maxHands) break;
       hn++;
-      const lvNow = Math.min(T.blinds.length - 1, Math.floor((hn - 1) / T.levelHands));
+      const stNow = Math.floor((hn - 1) / T.levelHands), lvNow = Math.min(T.blinds.length - 1, stNow);
       const scAll = aliveAll.map(s => s.chips).sort((x, y) => x - y), medAll = Math.max(1, scAll[scAll.length >> 1]);
-      if (lvNow !== level) { level = lvNow; bb = Math.max(T.minBB, Math.round(medAll * T.blinds[level])); }   // blinds set again at each level from the stacks still in (the whole event)
-      const late = aliveAll.length <= 3 || level >= T.blinds.length - 1, lost = [];
+      if (stNow !== step) { step = stNow; level = lvNow; bb = Math.max(T.minBB, Math.round(medAll * T.blinds[level])); }   // blinds set again at each level from the stacks still in (the whole event); step 9: the last level repeats, set again each time from the stacks (before, it froze, and long events dragged on for thousands of hands)
+      const late = aliveAll.length <= 3 || (T.lateLevel && level >= T.blinds.length - 1), lost = [];
       for (const tb of tables) {
         if (tb.broken) continue;
         const alive = aliveAt(tb).map(id => byId[id]);
@@ -849,6 +853,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     brandNew: 0.02,           // owner: a brand-new manager costs 2% of the team's income
     rookies: 0.03,            // new managers looking for work each off-season, as a share of the teams (at least 8)
     lowFloor: 1,              // below the poker league: the floor is this share of the tier's average chips (owner: the tier average)
+    maxOffers: 3,             // owner, 16 Dec 2026 (step 9): at most this many offers for you at once (was 5)
     retire: 64, retireAll: 72, maxIdle: 4, maxHireAge: 66
   };
   const levelOf = rep => { let n = CFG.levels[0][1]; for (const [a, nm] of CFG.levels) if (rep >= a) n = nm; return n; };
@@ -882,14 +887,15 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
   /** { tier (0-based) of each team in season S, tier average chips } */
   function tiersOf(G, S) {
     const tier = {}, avg = [];
-    S.tiers.forEach((tables, t) => { let s = 0, n = 0; for (const tb of tables) for (const c of tb.seat) { tier[c] = t; s += G.chips[c]; n++; } avg[t] = n ? s / n : 0; });
-    return { tier, avg };
+    const mid = [], bmid = [];
+    S.tiers.forEach((tables, t) => { let s = 0, n = 0; const v = []; for (const tb of tables) for (const c of tb.seat) { tier[c] = t; s += G.chips[c]; n++; v.push(c); } avg[t] = n ? s / n : 0; mid[t] = PP.capBase(S, v, G.chips); bmid[t] = PP.bankMid(v.map(c => G.chips[c])); });
+    return { tier, avg, mid, bmid };
   }
   /** the spending floor (owner, 16 Dec 2026): the poker league keeps next season's buy-in, plus the 200-chip relegation buy-in in tiers 3-5
       (the tiers that have a relegation table or heads-up); below the poker league a bid never takes a team below its tier's average chips. */
   function floorOf(G, y, T, c) {
     const t = T.tier[c];
-    if (t < PP.LT) return PP.capFor(y) + (PP.LEAGUE[t].rel === 'out' ? 0 : PP.REL_CAP);
+    if (t < PP.LT) return PP.tierCap(y + 1, T.mid[t], G, t, T.bmid[t]) + (PP.LEAGUE[t].rel === 'out' ? 0 : PP.REL_CAP);
     return T.avg[t] * CFG.lowFloor;
   }
   /** the most team c will bid for manager m this off-season */
@@ -1044,7 +1050,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     const D = G.D, y = S.year, M = state(G), P = places(S), B = S.tiers.length;
     const tierOf = {}; S.tiers.forEach((tables, t) => tables.forEach(tb => tb.seat.forEach(c => { tierOf[c] = t; })));
     const c1 = {}; S.tiers.forEach(tables => tables.forEach(tb => tb.finish.forEach((c, i) => { c1[c] = tb.c1[i]; })));
-    const stack = c => tierOf[c] < PP.LT ? Math.min(S.c0[c], PP.capFor(y)) : S.c0[c];
+    const stack = c => tierOf[c] < PP.LT ? Math.min(S.c0[c], S.cap && S.cap[tierOf[c]] || PP.capFor(y)) : S.c0[c];
     const tmark = {};
     for (const c in S.mgr) {
       const cc = +c, m = M.list[S.mgr[c]], [pos, n, grp] = P[cc], t = tierOf[cc];
@@ -1095,7 +1101,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
   /* ---------------- your offers (between seasons, for season S) ---------------- */
   /** Your offers for season S (before it starts): teams with a higher reputation than yours (any team when you have no job) whose manager is
       clearly worse than you (or whose job is open), that can pay your asking price above their floor: the same rule the market uses for
-      computer managers. Best five by team reputation. With no job you always get at least three. If your team can't pay you, you are let go. */
+      computer managers. Best CFG.maxOffers (owner, step 9: 3) by team reputation. With no job you always get at least three. If your team can't pay you, you are let go. */
   function prepOffers(G, S) {
     const M = state(G), you = M.you >= 0 ? M.list[M.you] : null; S.offers = [];
     if (!you || S.mgrDone) return S.offers;
@@ -1115,7 +1121,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
       const ok = (jobless || (beat(you) && M.rep[c] > mine)) && (!inc || you.rep >= inc.rep + CFG.bar) && bid >= a && among3(c);
       list.push({ team: c, bid, ok, rank: (inc ? inc.rep : -1) - you.rep, trep: M.rep[c], tier: T.tier[c] + 1 });
     }
-    let out = list.filter(o => o.ok).sort((p, q) => q.trep - p.trep || p.team - q.team).slice(0, 5);
+    let out = list.filter(o => o.ok).sort((p, q) => q.trep - p.trep || p.team - q.team).slice(0, CFG.maxOffers);
     if (jobless && out.length < 3) {   // owner: with no job, always at least three (the teams where you rank best, whatever they can pay)
       const more = list.filter(o => !out.includes(o)).sort((p, q) => p.rank - q.rank || q.trep - p.trep || p.team - q.team);
       while (out.length < 3 && more.length) out.push(more.shift());
@@ -1215,10 +1221,10 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
   }
 
   /* ---------------- step 8b, endless mode (owner, 16 Dec 2026): past the last researched season (2025) there are no scores, so each
-     season's income is prize money for the season just played: 1,000 for the World Poker Champion, sliding smoothly down to 10 for last place
+     season's income is prize money for the season just played: 1,000 for the World Poker Champion, sliding smoothly down to 50 (step 9; was 10) for last place
      in the bottom tier. Each tier covers an equal step on that sliding scale (×0.01^(1/tiers)); a team's place is its place in its tier (the
      poker league) or at its table (below it), so every table's winner gets its tier's top prize. No team leaves and none joins after 2025. */
-  const PRIZE_TOP = 1000, PRIZE_BOTTOM = 10;
+  const PRIZE_TOP = 1000, PRIZE_BOTTOM = 50;   // step 9 (owner, 16 Dec 2026): the bottom prize 50 (was 10), so the bottom tiers aren't starved in endless mode
   /* the second income, legacy (owner, 16 Dec 2026): fixed when 2025 ends, for every team: 5 × its team reputation then (0-100), plus half its
      average yearly income from its first season to 2025 (hiatus years count as 0). The history part goes first: in full in 2026, then 99%,
      98% … down to 10% in 2116, while the reputation part stays in full; then the reputation part falls the same way, 99% in 2117 down to 10%
@@ -1276,13 +1282,33 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     return PP.holdem.pickStyle(PP.rngFor(G.seed, 'stub-manager-style', c)());
   }
   /** design.md, "A season" (owner, 15-16 Dec 2026): the poker league (tiers 1-5) plays tournaments to one winner with a capped buy-in;
-      every tier below plays a fixed 8 hands a table with the full stack. */
+      every tier below plays enough hands for the button to go round twice (BAL.lowHands) with the full stack. */
   const TOP_TIER_CAP = 1000;        // the poker league's buy-in maximum; chips above it sit out, unaffected, and return to the team after the session
   const EARLY_CAP = 500, EARLY_CAP_UNTIL = 1980;   // owner, 16 Dec 2026: a smaller cap in the early years, so teams keep a reserve for the relegation buy-in (switch year: see design.md)
   const capFor = y => y < EARLY_CAP_UNTIL ? EARLY_CAP : TOP_TIER_CAP;
+  /** step 9 (owner, 16 Dec 2026): the poker league's buy-in grows with the tier's wealth: the larger of the year's cap (500/1,000)
+      and BAL.capShare of the tier's average bank at the start of the season, rounded to 100 */
+  const BAL = {
+    capBy: 'income', capShare: 5,   // owner, 16 Dec 2026: the buy-in is 5 years of the tier's average income (other bases, for the labs: 'median' or 'avg' bank, capShare then a share)
+    capFrom: 1980,                  // owner, 16 Dec 2026 (found in the play-through): the income-based buy-in applies from 1980; before it the flat 500, so early teams keep a reserve
+    upkeep: 0.02,                   // owner, 16 Dec 2026: endless mode only, the share of every bank lost each off-season
+    endlessBank: 0,                 // endless mode, for the labs: the buy-in is also at least this share of the tier's middle bank
+    lowHands: 'twice',              // owner, 16 Dec 2026: hands a table below the poker league: enough for the button to go round twice (2 x the teams at the table); a number for the labs
+    lowBlinds: [0.02, 0.04, 0.08], lowLevel: 4, // step 9 (option B): below the poker league: blind levels (big blind as a share of the middle stack) and hands per level (null: holdem.js's defaults)
+    topBlinds: [0.02, 0.04, 0.08, 0.15, 0.25], topLevel: 6  // owner, 16 Dec 2026 (option Y): the same for the poker league's main events and relegation tables
+  };
+  const lowHandsFor = n => BAL.lowHands === 'twice' ? 2 * n : BAL.lowHands;
+  const setLow = n => Object.assign({ maxHands: lowHandsFor(n) }, BAL.lowBlinds ? { blinds: BAL.lowBlinds } : {}, BAL.lowLevel ? { levelHands: BAL.lowLevel } : {});
+  const setTop = () => Object.assign({ maxHands: TOP_TIER_MAX_HANDS }, BAL.topBlinds ? { blinds: BAL.topBlinds } : {}, BAL.topLevel ? { levelHands: BAL.topLevel } : {});
+  const bankMid = v => { if (!v.length) return 0; if (BAL.capBy === 'avg') return v.reduce((a, b) => a + b, 0) / v.length; const w = v.slice().sort((a, b) => a - b), h = w.length >> 1; return w.length % 2 ? w[h] : (w[h - 1] + w[h]) / 2; };
+  /** what the cap is a share of: the tier's middle (or average) bank, or (capBy 'income') its average income this season */
+  const capBase = (S, ids, chips) => BAL.capBy === 'income' ? ids.reduce((a, c) => a + ((S.income && S.income[c]) || 0), 0) / Math.max(1, ids.length) : bankMid(ids.map(c => chips[c]));
+  // endless mode (owner, step 9): a tier's buy-in never falls below its 2025 size, so poker-league events keep real chips at stake
+  const tierCap = (y, avg, G, t, bmid) => { const S25 = G && y > G.D.y1 ? G.seasons[G.D.y1 - G.D.y0] : null;
+    return Math.max(capFor(y), y < BAL.capFrom ? 0 : Math.round(BAL.capShare * (avg || 0) / 100) * 100, S25 && S25.cap && S25.cap[t] || 0, S25 ? Math.round(BAL.endlessBank * (bmid || 0) / 100) * 100 : 0); };
   const REL_CAP = 200;              // the second buy-in for a relegation table or heads-up, from the team's bank (less if that's all it has)
   const TOP_TIER_MAX_HANDS = 20000; // effectively unlimited: the session plays until only the champion has chips (a finite cap so a bug can't hang it)
-  const OTHER_TIER_HANDS = 8;       // every tier below the poker league plays exactly this many hands; the chip standings after them decide promotion and relegation
+  // hands below the poker league: BAL.lowHands (step 9)
 
   /** The tie-break (design.md, owner 16 Dec 2026), as one number per team (higher stays up): the team's rating for the year (its researched
       score, a whole number), then its team reputation (step 7a; 0-100, to 0.01), then a seeded coin flip. */
@@ -1324,13 +1350,15 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
   }
   function* playLeagueTier(G, S, t, tie, tk) {
     const D = G.D, tables = S.tiers[t], L = LEAGUE[t], start = {}, sitOut = {}, home = {};
+    const ids = tables.flatMap(tb => tb.seat), cap = tierCap(S.year, capBase(S, ids, G.chips), G, t, bankMid(ids.map(c => G.chips[c])));
+    (S.cap || (S.cap = []))[t] = cap;
     const groups = tables.map((tb, j) => tb.seat.map(c => {
       start[c] = G.chips[c]; home[c] = j;
-      const stake = Math.min(G.chips[c], capFor(S.year)); sitOut[c] = G.chips[c] - stake;
+      const stake = Math.min(G.chips[c], cap); sitOut[c] = G.chips[c] - stake;
       return { id: c, chips: stake, style: PP.mgr.styleOf(G, c), mgr: PP.mgr.seatMgr(G, c) };
     }));
     const key = S.year + '|t' + (t + 1);
-    const res = yield* session(G, S, Object.assign({ seed: G.seed, key, tie, settings: { maxHands: TOP_TIER_MAX_HANDS } }, groups.length > 1 ? { tables: groups } : { seats: groups[0] }), { kind: 'main', t, name: tables[0].names.tier, tables: groups.length }, tk);
+    const res = yield* session(G, S, Object.assign({ seed: G.seed, key, tie, settings: setTop() }, groups.length > 1 ? { tables: groups } : { seats: groups[0] }), { kind: 'main', t, name: tables[0].names.tier, tables: groups.length }, tk);
     // a team with no chips at all can't buy in: it counts as out before the first hand (worst tie-break first)
     const none = tables.flatMap(tb => tb.seat).filter(c => !(start[c] > 0)).sort((a, b) => tie[a] - tie[b]);
     const main = res.order.filter(c => start[c] > 0).concat(none.slice().reverse());
@@ -1349,7 +1377,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
       if (nonBuy.length >= L.down) down = nonBuy.slice(0, L.down);
       else {
         const seats = buyers.map(c => { const st = Math.min(REL_CAP, reserve[c]); rel.stake[c] = st; return { id: c, chips: st, style: PP.mgr.styleOf(G, c), mgr: PP.mgr.seatMgr(G, c) }; });
-        const r2 = yield* session(G, S, { seed: G.seed, key: key + '|rel', seats, tie, settings: { maxHands: TOP_TIER_MAX_HANDS } }, { kind: L.rel, t, name: tables[0].names.tier, down: L.down - nonBuy.length }, tk);
+        const r2 = yield* session(G, S, { seed: G.seed, key: key + '|rel', seats, tie, settings: setTop() }, { kind: L.rel, t, name: tables[0].names.tier, down: L.down - nonBuy.length }, tk);
         for (const c of buyers) G.chips[c] = reserve[c] - rel.stake[c] + r2.chips[c];
         rel.played = true; rel.order = r2.order; rel.hands = r2.hands;
         down = nonBuy.concat(r2.order.slice().reverse().slice(0, L.down - nonBuy.length));
@@ -1367,7 +1395,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
   }
 
   /** Each tier plays (design.md, "A season"). The poker league (t < 5): playLeagueTier. Below it: every team plays its full stack for a
-      fixed OTHER_TIER_HANDS hands at its table; finishing order: teams still in by chips (most first, ties by the tie-break), then busted teams
+      2 x its teams hands (BAL.lowHands) at its table; finishing order: teams still in by chips (most first, ties by the tie-break), then busted teams
       in the order they busted (last out first). Top goes up, bottom two go down. Chips are conserved (the engine checks every hand; capped
       chips sitting out are untouched). Results only are kept here; step 6 records the hands at the owner's own table. */
   /** Play the current season straight through (the computer plays the person's team too: the year goes into G.auto). */
@@ -1392,7 +1420,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
         const ids = tb.seat, start = {};
         for (const c of ids) start[c] = G.chips[c];
         const seats = ids.map(c => ({ id: c, chips: G.chips[c], style: PP.mgr.styleOf(G, c), mgr: PP.mgr.seatMgr(G, c) }));
-        const res = yield* session(G, S, { seed: G.seed, key: S.year + '|t' + (t + 1) + '-' + (j + 1), seats, tie, settings: { maxHands: OTHER_TIER_HANDS } }, { kind: 'div', t, name: tb.names.mix, hands: OTHER_TIER_HANDS }, tk);
+        const res = yield* session(G, S, { seed: G.seed, key: S.year + '|t' + (t + 1) + '-' + (j + 1), seats, tie, settings: setLow(ids.length) }, { kind: 'div', t, name: tb.names.mix, hands: lowHandsFor(ids.length) }, tk);
         const none = ids.filter(c => !(start[c] > 0)).sort((a, b) => tie[b] - tie[a]);
         for (const c of ids) G.chips[c] = res.chips[c] || 0;
         tb.finish = res.order.filter(c => start[c] > 0).concat(none);
@@ -1483,8 +1511,11 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     S.move = move;
     // 6. next season: income paid on top of the chips carried over
     G.year = ny; G.played = false;
+    const upkeep = {};   // endless mode (owner, 16 Dec 2026, step 9): every team loses BAL.upkeep of its bank each off-season (rounded down), before the income
+    if (endless && BAL.upkeep) for (let i = 0; i < D.N; i++) if (G.inP[i]) { const u = Math.floor(BAL.upkeep * G.chips[i]); if (u) { upkeep[i] = u; G.chips[i] -= u; } }
     for (let i = 0; i < D.N; i++) if (G.inP[i]) G.chips[i] += endless ? prize[i] || 0 : D.score(i, ny);
     G.seasons.push(makeSeason(G, ny, tiers, arrival, ev, prize));
+    if (endless) G.seasons[G.seasons.length - 1].upkeep = upkeep;
     return true;
   }
 
@@ -1496,13 +1527,14 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
   function saveGame(G, mid) {
     const S = G.seasons[G.seasons.length - 1], log = {};
     for (const k in G.log) log[k] = G.log[k].map(encD).join(' ');
-    return { game: 'poker-pyramid', v: 2, seed: G.seed, my: G.my0 != null ? G.my0 : G.my, jobs: Object.assign({}, G.jobs), year: S.year, played: !!S.played, mid: !!mid && !S.played, auto: Object.assign({}, G.auto), autoRest: Object.assign({}, G.autoRest), log, hash: gameHash(G), ...(G.endless ? { endless: true } : {}) };
+    return { game: 'poker-pyramid', v: 3, seed: G.seed, my: G.my0 != null ? G.my0 : G.my, jobs: Object.assign({}, G.jobs), year: S.year, played: !!S.played, mid: !!mid && !S.played, auto: Object.assign({}, G.auto), autoRest: Object.assign({}, G.autoRest), log, hash: gameHash(G), ...(G.endless ? { endless: true } : {}) };
   }
   /** Loading, as a generator (so the page can show progress): yields { G } first, then ticks; it ends where the save was made, or yields
       the { need } the save stopped at (a save made in the middle of your table). */
   function* loadSteps(D, sv) {
     if (sv && sv.game === 'poker-pyramid' && sv.v === 1) throw new Error('This save was made before managers were added (step 7a) and no longer loads. Please start a new game.');
-    if (!sv || sv.game !== 'poker-pyramid' || sv.v !== 2) throw new Error('This is not a Poker Pyramid save.');
+    if (sv && sv.game === 'poker-pyramid' && sv.v === 2) throw new Error('This save was made before the game was rebalanced (step 9) and no longer loads. Please start a new game.');
+    if (!sv || sv.game !== 'poker-pyramid' || sv.v !== 3) throw new Error('This is not a Poker Pyramid save.');
     const G = newGame(D, sv.seed); G.my = sv.my; G.jobs = Object.assign({}, sv.jobs || {}); G.auto = Object.assign({}, sv.auto); G.autoRest = Object.assign({}, sv.autoRest); G.endless = !!sv.endless;
     for (const k in sv.log) G.log[k] = sv.log[k] ? sv.log[k].split(' ').map(decD) : [];
     yield { G };
@@ -1603,7 +1635,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     return out;
   }
 
-  Object.assign(PP, { SEATS, LEAGUE, LT, LEAGUE_SIZE, TOP_TIER_CAP, EARLY_CAP, EARLY_CAP_UNTIL, capFor, REL_CAP, tierSizes, tableCount, newGame, playSeason, seasonSteps, saveGame, loadSteps, encD, decD, advance, gameHash, nameTier, MIX, stubManagerStyle, tieBreak, prizeMoney, legacyIncome, legacyShare, lastYear, income, PRIZE_TOP, PRIZE_BOTTOM,
+  Object.assign(PP, { SEATS, LEAGUE, LT, LEAGUE_SIZE, TOP_TIER_CAP, EARLY_CAP, EARLY_CAP_UNTIL, capFor, tierCap, capBase, bankMid, BAL, lowHandsFor, REL_CAP, tierSizes, tableCount, newGame, playSeason, seasonSteps, saveGame, loadSteps, encD, decD, advance, gameHash, nameTier, MIX, stubManagerStyle, tieBreak, prizeMoney, legacyIncome, legacyShare, lastYear, income, PRIZE_TOP, PRIZE_BOTTOM,
     LEAGUE_NAME_SETS, leagueNames: () => LEAGUE_NAME_SETS[LEAGUE_NAME_SET].slice(), setLeagueNames: k => { if (LEAGUE_NAME_SETS[k]) LEAGUE_NAME_SET = k; } });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
@@ -2759,6 +2791,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
       if (!canEndless()) return;
       dialog('<h2>Play on past ' + D.y1 + '?</h2><p>' + D.y1 + ' is the last season with real team ratings. In <b>endless mode</b> you can carry on for as long as you like.</p>' +
         '<ul><li>Each season\'s income is <b>prize money for the season before</b>: ' + PP.PRIZE_TOP.toLocaleString() + ' chips for the World Poker Champion, sliding smoothly down to ' + PP.PRIZE_BOTTOM + ' for last place in the bottom tier. Every table\'s winner earns its tier\'s top prize.</li>' +
+        '<li>Each off-season every team pays an <b>upkeep of ' + Math.round(100 * PP.BAL.upkeep) + '% of its chips</b>, so the richest teams can\'t hoard for ever.</li>' +
         '<li>Plus a <b>legacy</b>, fixed when ' + D.y1 + ' ends: half the team\'s average yearly income up to ' + D.y1 + ', plus 5 × its team reputation. The history part falls a point a year, from 100% in ' + (D.y1 + 1) + ' to 10% in ' + (D.y1 + 91) + '; then the reputation part falls the same way, to 10% in ' + (D.y1 + 181) + '. Both stay at 10% for good.</li>' +
         '<li>No team leaves the pyramid and no new teams join: the ' + D.N.toLocaleString() + ' teams play on. A team out of the pyramid in ' + D.y1 + ' comes back in ' + (D.y1 + 1) + ', in the bottom tier.</li>' +
         '<li>Team goals come from the chips a team brings, against its tier.</li>' +

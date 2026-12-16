@@ -43,6 +43,7 @@
     brandNew: 0.02,           // owner: a brand-new manager costs 2% of the team's income
     rookies: 0.03,            // new managers looking for work each off-season, as a share of the teams (at least 8)
     lowFloor: 1,              // below the poker league: the floor is this share of the tier's average chips (owner: the tier average)
+    maxOffers: 3,             // owner, 16 Dec 2026 (step 9): at most this many offers for you at once (was 5)
     retire: 64, retireAll: 72, maxIdle: 4, maxHireAge: 66
   };
   const levelOf = rep => { let n = CFG.levels[0][1]; for (const [a, nm] of CFG.levels) if (rep >= a) n = nm; return n; };
@@ -76,14 +77,15 @@
   /** { tier (0-based) of each team in season S, tier average chips } */
   function tiersOf(G, S) {
     const tier = {}, avg = [];
-    S.tiers.forEach((tables, t) => { let s = 0, n = 0; for (const tb of tables) for (const c of tb.seat) { tier[c] = t; s += G.chips[c]; n++; } avg[t] = n ? s / n : 0; });
-    return { tier, avg };
+    const mid = [], bmid = [];
+    S.tiers.forEach((tables, t) => { let s = 0, n = 0; const v = []; for (const tb of tables) for (const c of tb.seat) { tier[c] = t; s += G.chips[c]; n++; v.push(c); } avg[t] = n ? s / n : 0; mid[t] = PP.capBase(S, v, G.chips); bmid[t] = PP.bankMid(v.map(c => G.chips[c])); });
+    return { tier, avg, mid, bmid };
   }
   /** the spending floor (owner, 16 Dec 2026): the poker league keeps next season's buy-in, plus the 200-chip relegation buy-in in tiers 3-5
       (the tiers that have a relegation table or heads-up); below the poker league a bid never takes a team below its tier's average chips. */
   function floorOf(G, y, T, c) {
     const t = T.tier[c];
-    if (t < PP.LT) return PP.capFor(y) + (PP.LEAGUE[t].rel === 'out' ? 0 : PP.REL_CAP);
+    if (t < PP.LT) return PP.tierCap(y + 1, T.mid[t], G, t, T.bmid[t]) + (PP.LEAGUE[t].rel === 'out' ? 0 : PP.REL_CAP);
     return T.avg[t] * CFG.lowFloor;
   }
   /** the most team c will bid for manager m this off-season */
@@ -238,7 +240,7 @@
     const D = G.D, y = S.year, M = state(G), P = places(S), B = S.tiers.length;
     const tierOf = {}; S.tiers.forEach((tables, t) => tables.forEach(tb => tb.seat.forEach(c => { tierOf[c] = t; })));
     const c1 = {}; S.tiers.forEach(tables => tables.forEach(tb => tb.finish.forEach((c, i) => { c1[c] = tb.c1[i]; })));
-    const stack = c => tierOf[c] < PP.LT ? Math.min(S.c0[c], PP.capFor(y)) : S.c0[c];
+    const stack = c => tierOf[c] < PP.LT ? Math.min(S.c0[c], S.cap && S.cap[tierOf[c]] || PP.capFor(y)) : S.c0[c];
     const tmark = {};
     for (const c in S.mgr) {
       const cc = +c, m = M.list[S.mgr[c]], [pos, n, grp] = P[cc], t = tierOf[cc];
@@ -289,7 +291,7 @@
   /* ---------------- your offers (between seasons, for season S) ---------------- */
   /** Your offers for season S (before it starts): teams with a higher reputation than yours (any team when you have no job) whose manager is
       clearly worse than you (or whose job is open), that can pay your asking price above their floor: the same rule the market uses for
-      computer managers. Best five by team reputation. With no job you always get at least three. If your team can't pay you, you are let go. */
+      computer managers. Best CFG.maxOffers (owner, step 9: 3) by team reputation. With no job you always get at least three. If your team can't pay you, you are let go. */
   function prepOffers(G, S) {
     const M = state(G), you = M.you >= 0 ? M.list[M.you] : null; S.offers = [];
     if (!you || S.mgrDone) return S.offers;
@@ -309,7 +311,7 @@
       const ok = (jobless || (beat(you) && M.rep[c] > mine)) && (!inc || you.rep >= inc.rep + CFG.bar) && bid >= a && among3(c);
       list.push({ team: c, bid, ok, rank: (inc ? inc.rep : -1) - you.rep, trep: M.rep[c], tier: T.tier[c] + 1 });
     }
-    let out = list.filter(o => o.ok).sort((p, q) => q.trep - p.trep || p.team - q.team).slice(0, 5);
+    let out = list.filter(o => o.ok).sort((p, q) => q.trep - p.trep || p.team - q.team).slice(0, CFG.maxOffers);
     if (jobless && out.length < 3) {   // owner: with no job, always at least three (the teams where you rank best, whatever they can pay)
       const more = list.filter(o => !out.includes(o)).sort((p, q) => p.rank - q.rank || q.trep - p.trep || p.team - q.team);
       while (out.length < 3 && more.length) out.push(more.shift());

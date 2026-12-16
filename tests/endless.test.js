@@ -12,7 +12,7 @@ const D = PP.loadData(JSON.parse(fs.readFileSync(root + '/data/game-data.json', 
 let fails = 0, passes = 0;
 const check = (ok, msg) => { if (ok) passes++; else { fails++; if (fails < 30) console.log('FAIL', msg); } };
 const sum = a => a.reduce((x, y) => x + y, 0), total = G => sum(G.chips);
-const STANDARD_HASH_12345 = 2415974272;   // seed 12345, no team of yours, at 2025: measured on main before step 8b
+const STANDARD_HASH_12345 = 898633007;   // seed 12345, no team of yours, at 2025: re-measured after step 9's balance changes (was 2415974272 before step 9)
 
 /** play the current season (the person decides at his table, if any); stopAt: save after this many decisions */
 function person(seed) {
@@ -36,13 +36,14 @@ function endlessSeason(G, decide) {
   const prize = PP.prizeMoney(G, S), end = total(G);
   check(PP.advance(G), S.year + ': endless mode goes on');
   const N = G.seasons[G.seasons.length - 1];
-  check(total(G) === end + sum(Object.values(N.income)), N.year + ': the off-season adds exactly the income paid');
-  check(Object.keys(N.income).every(c => N.income[c] === (c in prize ? prize[c] : PP.PRIZE_BOTTOM) + PP.legacyIncome(G, +c, N.year) && N.income[c] >= PP.PRIZE_BOTTOM), N.year + ': income is the prize money (10 to 1,000) plus the legacy');
+  check(total(G) === end - sum(Object.values(N.upkeep || {})) + sum(Object.values(N.income)), N.year + ': the off-season takes exactly the upkeep and adds exactly the income paid');
+  check(Object.keys(N.c0).every(c => (N.upkeep[c] || 0) === Math.floor(0.02 * (N.c0[c] - N.income[c] + (N.upkeep[c] || 0)))), N.year + ': the upkeep is 2% of each bank');
+  check(Object.keys(N.income).every(c => N.income[c] === (c in prize ? prize[c] : PP.PRIZE_BOTTOM) + PP.legacyIncome(G, +c, N.year) && N.income[c] >= PP.PRIZE_BOTTOM), N.year + ': income is the prize money (50 to 1,000) plus the legacy');
   { const [h, r] = PP.legacyShare(D, N.year);
     check(Math.abs(h - Math.max(0.1, 1 - 0.01 * (N.year - 2026))) < 1e-9 && r === 1, N.year + ': the history part falls a point a year, reputation stays in full until 2116'); }
   const champ = S.league[0].order[0], B = S.tiers.length, bt = S.tiers[B - 1];
   check(prize[champ] === PP.PRIZE_TOP, S.year + ': the World Poker Champion earns 1,000');
-  check(bt.some(tb => prize[tb.finish[tb.finish.length - 1]] === PP.PRIZE_BOTTOM), S.year + ': last in the bottom tier earns 10');
+  check(bt.some(tb => prize[tb.finish[tb.finish.length - 1]] === PP.PRIZE_BOTTOM), S.year + ': last in the bottom tier earns 50');
   const tops = S.tiers.map((tables, t) => Math.max(...tables.map(tb => prize[(S.league && S.league[t] ? S.league[t].order : tb.finish)[0]])));
   check(tops.every((v, t) => t === 0 || v < tops[t - 1]), S.year + ': each tier\'s winners earn more than the tier below\'s (' + tops.join(' ') + ')');
   // teams out of the pyramid when 2025 ends come back in 2026 (owner) with the bottom prize; after that nobody leaves or joins
