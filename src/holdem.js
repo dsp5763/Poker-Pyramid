@@ -1,0 +1,416 @@
+/* Poker Pyramid: the Hold'em engine (build step 3).
+   Ported from dsp5763/Pyramid game/src/poker.js (steps 16b, 16c, 16f, 17: PG.tableDay, tHand, tDecide, tOpt, eqPre, match.tbl.styles),
+   without anything football (no drive bonus, flop rule, boost table, coordinators' extra cards, score or clock, cups or play-offs).
+
+   One table session (docs/design.md, "A season"): 2 to 6 teams, 6-max no-limit Texas Hold'em. Blinds rise by level and are set again at
+   each level from the stacks still at the table. The session ends when one team has all the chips, or after a set number of hands.
+   Finishing order: teams still in by chips (most first), then busted teams in reverse bust order.
+
+   Styles belong to managers (owner): the caller gives each seat its manager's style by name, and the manager's id for his personal
+   "jitter" (small seeded differences, so no two managers of one style play exactly alike).
+
+   Everything is deterministic: cards, decisions and Optimal's dealt-out boards each come from their own seeded stream (rng.js),
+   so the same seed and the same choices give the same hands.
+
+   Works in a plain browser page (as globalThis.PP.holdem, after rng.js) and in node (require('./holdem.js')). */
+(function (root) {
+  const R = typeof module !== 'undefined' && module.exports ? require('./rng.js') : root.PP.rng;
+  const { rngFor, hash32, hashStep } = R;
+
+  /* ---------------- settings (placeholders until Balance; owner 15 Dec 2026: "the old game's shape") ---------------- */
+  const SETTINGS = {
+    blinds: [0.01, 0.02, 0.04, 0.08, 0.12],   // the big blind at each level, as a share of the middle stack of the teams still in when the level starts (the last level repeats)
+    levelHands: 10,                          // hands per level
+    maxHands: 150,                           // the session ends after this many hands (finish by chips)
+    sb: 0.5,                                 // the small blind as a share of the big one
+    minBB: 2,                                // the smallest big blind
+    fear: 0.8,                               // how much a call that risks a big share of the stack is feared (by the style's care)
+    bustW: 3.0,                              // a call for the whole stack: what busting costs, in stacks, by care
+    bustLeft: 0.5,                           // how much is left to lose by busting, 0..1 (the old game: the season left; here a fixed middle level)
+    eqPow: 0.75,                             // multi-way strength: the heads-up strength to the power (opponents ^ eqPow)
+    looseK: 0.35,                            // a loose style overrates its hand before the flop by this much per point of looseness above 0.4
+    jitter: 0.12                             // each manager's numbers are moved by up to this share
+  };
+
+  /* ---------------- the personalities (Pyramid step 16c; football 'fb' removed) ----------------
+     loose (hands it plays), agg (raises with good hands), bluff, care (guards the stack), read (a bet read as strength), size (bets in pots),
+     pos (use of the seat), push (stack in big blinds where it goes all in or folds), callB (Caller), draw (Dreamer), trap (Trapper),
+     when: [{ on, set }] numbers used while a situation holds. Situations (owner, 15 Dec 2026: chips instead of the football score):
+       'ahead' / 'behind': chips above / below the middle stack at the table; 'lead': chips at least lead x the middle stack;
+       'late': 3 or fewer teams left, or the last blind level; 'tilt': after losing a big pot (tilt: { big: in big blinds, hands }).
+     wild (Wildcard): a new common style at every blind level (owner, 15 Dec 2026). opt: Optimal's rules; prod: the Prodigy. */
+  const STYLES = {
+    Rock:           { loose: 0.05, agg: 0.55, bluff: 0.02, care: 1.0, read: 1.4, size: 0.6, pos: 0.15, push: 7 },
+    Gambler:        { loose: 0.75, agg: 0.70, bluff: 0.15, care: 0.6, read: 0.4, size: 0.9, pos: 0.10, push: 15 },
+    Shark:          { loose: 0.40, agg: 0.70, bluff: 0.10, care: 0.6, read: 1.0, size: 0.7, pos: 0.60, push: 10 },
+    Caller:         { loose: 0.55, agg: 0.12, bluff: 0.02, care: 0.85, read: 0.8, size: 0.5, pos: 0.10, push: 8, callB: 0.02 },
+    Nervous:        { loose: 0.25, agg: 0.30, bluff: 0.02, care: 1.1, read: 1.9, size: 0.45, pos: 0.10, push: 6 },
+    Grinder:        { loose: 0.30, agg: 0.50, bluff: 0.04, care: 1.1, read: 1.3, size: 0.4, pos: 0.30, push: 8 },
+    Bully:          { loose: 0.40, agg: 0.55, bluff: 0.06, care: 0.6, read: 1.1, size: 0.75, pos: 0.30, push: 10,
+      when: [{ on: 'lead', lead: 1.5, set: { loose: 0.80, agg: 0.90, bluff: 0.30, size: 1.1, care: 0.3 } }] },
+    Bluffer:        { loose: 0.50, agg: 0.50, bluff: 0.32, care: 0.5, read: 1.0, size: 0.75, pos: 0.30, push: 10 },
+    'Clock-killer': { loose: 0.40, agg: 0.50, bluff: 0.06, care: 0.7, read: 1.2, size: 0.6, pos: 0.25, push: 9,
+      when: [{ on: 'ahead', set: { loose: 0.15, care: 1.1 } }] },
+    Closer:         { loose: 0.25, agg: 0.45, bluff: 0.04, care: 0.9, read: 1.5, size: 0.55, pos: 0.20, push: 8,
+      when: [{ on: 'late', set: { loose: 0.95, agg: 0.90, bluff: 0.25, care: 0.1, read: 0.5, size: 1.0 } }] },
+    'Front-runner': { loose: 0.40, agg: 0.50, bluff: 0.08, care: 0.6, read: 1.2, size: 0.65, pos: 0.25, push: 9,
+      when: [{ on: 'ahead', set: { loose: 0.85, agg: 0.85, bluff: 0.25, care: 0.25, size: 0.9 } }, { on: 'behind', set: { loose: 0.12, agg: 0.30, bluff: 0.02, care: 1.2, size: 0.45, read: 1.8 } }] },
+    Desperado:      { loose: 0.40, agg: 0.50, bluff: 0.08, care: 0.6, read: 1.2, size: 0.65, pos: 0.25, push: 9,
+      when: [{ on: 'behind', set: { loose: 0.85, agg: 0.85, bluff: 0.25, care: 0.25, size: 0.9 } }, { on: 'ahead', set: { loose: 0.12, agg: 0.30, bluff: 0.02, care: 1.2, size: 0.45, read: 1.8 } }] },
+    Trapper:        { loose: 0.40, agg: 0.80, trap: 0.7, bluff: 0.05, care: 0.6, read: 1.1, size: 0.8, pos: 0.30, push: 9 },
+    Dreamer:        { loose: 0.65, agg: 0.50, bluff: 0.08, care: 0.5, read: 0.9, size: 0.65, pos: 0.20, push: 11, draw: 0.18 },
+    Tilter:         { loose: 0.40, agg: 0.65, bluff: 0.10, care: 0.6, read: 1.0, size: 0.7, pos: 0.50, push: 10, tilt: { big: 20, hands: 5 },
+      when: [{ on: 'tilt', set: { loose: 1.10, agg: 0.95, bluff: 0.40, care: 0.0, size: 1.1, read: 0.3 } }] },
+    Wildcard:       { wild: 1, loose: 0.40, agg: 0.70, bluff: 0.10, care: 0.6, read: 1.0, size: 0.7, pos: 0.60, push: 10 },
+    Optimal:        { opt: 1, loose: 0.40, agg: 0.75, bluff: 0.0, care: 0.8, read: 1.4, size: 0.65, pos: 0.7, push: 12, sims: 24, steal: 0.85, cbet: 0.45, vbet: 0.62, rth: 1.55, late: 0.4 },
+    Prodigy:        { opt: 1, prod: 1, loose: 0.40, agg: 0.75, bluff: 0.0, care: 0.8, read: 1.4, size: 0.65, pos: 0.7, push: 12, sims: 24, steal: 0.85, cbet: 0.45, vbet: 0.62, rth: 1.55, late: 0.5 }
+  };
+  /** the fifteen common styles (the Wildcard picks from these; the person's shortcut styles) */
+  const COMMON = Object.keys(STYLES).filter(k => !STYLES[k].opt && !STYLES[k].wild);
+  /** how often each style is dealt to a computer manager (Pyramid step 11: Wildcard 1 in 10, Optimal 1 in 25, Prodigy 1 in 75, the rest equal) */
+  const SHARES = (() => {
+    const fixed = { Wildcard: 0.10, Optimal: 0.04, Prodigy: 1 / 75 }, rest = 1 - fixed.Wildcard - fixed.Optimal - fixed.Prodigy, s = {};
+    for (const k of COMMON) s[k] = rest / COMMON.length;
+    return Object.assign(s, fixed);
+  })();
+  /** a style by the shares, from one roll u (0..1) */
+  function pickStyle(u) { let a = 0; for (const k in SHARES) { a += SHARES[k]; if (u < a) return k; } return 'Shark'; }
+
+  const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  /** a manager's line of numbers: the style's line, each number moved a little by a seeded jitter (j: field name -> -1..1) */
+  function styleLine(name, j, jit) {
+    const L = STYLES[name] || STYLES.Shark, k = { name: STYLES[name] ? name : 'Shark' };
+    for (const f in L) { const v = L[f]; k[f] = typeof v === 'number' && j && f !== 'opt' && f !== 'prod' && f !== 'wild' && f !== 'sims' && f !== 'push' ? Math.max(0, v * (1 + jit * j(f))) : v; }
+    return k;
+  }
+  /** the numbers a manager plays this hand: any situation (when) that holds. x: { lead, late, tilt } */
+  function tNow(k, x) {
+    if (!k.when || !x) return k;
+    let e = null;
+    for (const w of k.when) {
+      const on = w.on === 'late' ? !!x.late : w.on === 'ahead' ? x.lead > 1 : w.on === 'behind' ? x.lead < 1 : w.on === 'lead' ? x.lead >= (w.lead || 1.5) : w.on === 'tilt' ? x.tilt > 0 : false;
+      if (on) e = Object.assign(e || Object.assign({}, k), w.set);
+    }
+    return e || k;
+  }
+
+  /* ---------------- cards and hand ranking ----------------
+     A card is 0..51: rank = card % 13 + 2 (2..14, ace 14), suit = card / 13. A hand's value is category x 1,000,000 + tie-break, so a bigger value
+     always wins and equal values split. Categories: 0 high card, 1 pair, 2 two pair, 3 three of a kind, 4 straight, 5 flush, 6 full house,
+     7 four of a kind, 8 straight flush, 9 royal flush. */
+  const HAND_NAMES = ['High card', 'Pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush', 'Royal flush'];
+  const rk = x => x % 13 + 2, su = x => (x / 13) | 0;
+  const catOf = v => (v / 1e6) | 0;
+  let prim = 0;   // the main rank of the last hand ranked (the pair's rank, the straight's top card ...)
+  const eC = new Int8Array(15), eS = new Int8Array(4), eF = new Int8Array(15);
+  /** the best five of five to seven cards */
+  function bestAny(cs) {
+    const n = cs.length; eC.fill(0); eS.fill(0);
+    for (let i = 0; i < n; i++) { eC[cs[i] % 13 + 2]++; eS[(cs[i] / 13) | 0]++; }
+    let fs = -1; for (let q = 0; q < 4; q++) if (eS[q] >= 5) fs = q;
+    const run = c => { for (let t = 14; t >= 5; t--) { let ok = true; for (let r = t; r > t - 5 && ok; r--) if (!c[r === 1 ? 14 : r]) ok = false; if (t === 5 ? ok && c[14] && c[2] && c[3] && c[4] && c[5] : ok) return t; } return 0; };
+    const stb = t => t === 5 ? 5 : (((t * 15 + t - 1) * 15 + t - 2) * 15 + t - 3) * 15 + t - 4;
+    const set = (cat, tb, p) => { prim = p; return cat * 1e6 + tb; };
+    if (fs >= 0) { eF.fill(0); for (let i = 0; i < n; i++) if (((cs[i] / 13) | 0) === fs) eF[cs[i] % 13 + 2] = 1; const t = run(eF); if (t) return set(t === 14 ? 9 : 8, stb(t), t); }
+    let q4 = 0, t3 = 0, t3b = 0, p1 = 0, p2 = 0;
+    for (let r = 14; r >= 2; r--) { const c = eC[r]; if (c === 4 && !q4) q4 = r; else if (c >= 3) { if (!t3) t3 = r; else if (!t3b) t3b = r; } else if (c === 2) { if (!p1) p1 = r; else if (!p2) p2 = r; } }
+    const kick = (k, ...not) => { let tb = 0, m = 0; for (let r = 14; r >= 2 && m < k; r--) if (eC[r] && not.indexOf(r) < 0) { tb = tb * 15 + r; m++; } return tb; };
+    if (q4) return set(7, q4 * 15 + kick(1, q4), q4);
+    if (t3 && (t3b || p1)) { const pr = Math.max(t3b, p1); return set(6, t3 * 15 + pr, t3); }
+    if (fs >= 0) { let tb = 0, m = 0, top = 0; for (let r = 14; r >= 2 && m < 5; r--) if (eF[r]) { if (!m) top = r; tb = tb * 15 + r; m++; } return set(5, tb, top); }
+    const st = run(eC); if (st) return set(4, stb(st), st);
+    if (t3) return set(3, t3 * 225 + kick(2, t3), t3);
+    if (p1 && p2) return set(2, (p1 * 15 + p2) * 15 + kick(1, p1, p2), p1);
+    if (p1) return set(1, p1 * 3375 + kick(3, p1), p1);
+    let top = 0; for (let r = 14; r >= 2; r--) if (eC[r]) { top = r; break; } return set(0, kick(5), top);
+  }
+  /** a hand's heads-up strength against a random hand, roughly (0 to 1): before the flop from the two cards, after it from the made hand over the board */
+  function tStrength(hole, board) {
+    if (!board.length) {
+      const a = rk(hole[0]), b = rk(hole[1]), hi = Math.max(a, b), lo = Math.min(a, b);
+      const s = a === b ? 0.50 + 0.35 * (a - 2) / 12 : 0.30 + 0.25 * (hi - 2) / 12 + 0.10 * (lo - 2) / 12 + (su(hole[0]) === su(hole[1]) ? 0.03 : 0) + (hi - lo <= 2 ? 0.02 : 0);
+      return Math.min(0.95, s);
+    }
+    const cs = hole.concat(board), v = bestAny(cs), c = catOf(v), p = prim;
+    const cnt = {}; let bc = 0, pairs = 0; for (const x of board) { const r = rk(x); cnt[r] = (cnt[r] || 0) + 1; } for (const r in cnt) { if (cnt[r] === 2) pairs++; bc = Math.max(bc, cnt[r] === 4 ? 7 : cnt[r] === 3 ? 3 : 0); } if (!bc) bc = pairs >= 2 ? 2 : pairs;
+    let s;
+    if (c <= bc) s = 0.22 + 0.06 * Math.max(...hole.map(rk)) / 14;   // playing the board
+    else s = [0.30, 0.45, 0.80, 0.88, 0.92, 0.94, 0.97, 0.99, 0.995, 1][c] + (c === 1 ? 0.30 * (p - 2) / 12 : 0);
+    if (board.length < 5 && c < 5) { const sc = [0, 0, 0, 0]; for (const x of cs) sc[su(x)]++; if (Math.max(...sc) === 4) s = Math.max(s, 0.5) + 0.10; }   // four to a flush
+    return Math.min(1, s);
+  }
+  /* the share of the pot a starting hand wins against k random hands (k = 1..6), dealt out once per process from a fixed seeded stream and kept */
+  const eqTab = new Map(), eqDeck = new Int8Array(52);
+  function preClass(a, b) { const ra = a % 13, rb = b % 13, hi = Math.max(ra, rb), lo = Math.min(ra, rb), sut = su(a) === su(b); return ra === rb ? ra * 13 + ra : sut ? hi * 13 + lo : lo * 13 + hi; }
+  function eqPreK(cls, k) {
+    const key = cls * 8 + k; let v = eqTab.get(key); if (v !== undefined) return v;
+    const r = rngFor(16, 'eqpre', cls, k), i = (cls / 13) | 0, j = cls % 13, a = i, b = i === j ? j + 13 : i > j ? j : j + 13;   // suited if the first index is higher, else offsuit
+    const hole = [a, b], N = 300; let win = 0;
+    for (let t = 0; t < N; t++) {
+      let m = 0; for (let c = 0; c < 52; c++) if (c !== a && c !== b) eqDeck[m++] = c;
+      const need = 5 + 2 * k; for (let q = 0; q < need; q++) { const z = q + Math.floor(r() * (m - q)), s = eqDeck[q]; eqDeck[q] = eqDeck[z]; eqDeck[z] = s; }
+      const board = [eqDeck[0], eqDeck[1], eqDeck[2], eqDeck[3], eqDeck[4]], me = bestAny(hole.concat(board)); let best = 0, ties = 0;
+      for (let o = 0; o < k; o++) { const x = bestAny([eqDeck[5 + 2 * o], eqDeck[6 + 2 * o]].concat(board)); if (x > best) { best = x; ties = 0; } else if (x === best) ties++; }
+      if (me > best) win += 1; else if (me === best) win += 1 / (ties + 2);
+    }
+    v = win / N; eqTab.set(key, v); return v;
+  }
+  /** before the flop: the share of the pot against n opponents */
+  function eqPre(hole, n) {
+    const k = Math.min(6, n); let best = eqPreK(preClass(hole[0], hole[1]), k);
+    if (n > 6) best = Math.pow(best, n / 6);
+    return Math.min(0.97, best);
+  }
+  /** Optimal after the flop: the share of the pot from a few dealt-out boards against up to three random hands (more opponents: by the power) */
+  function eqPost(hole, board, n, r, sims) {
+    const k = Math.min(3, n), used = new Set(hole.concat(board)); let m = 0; for (let c = 0; c < 52; c++) if (!used.has(c)) eqDeck[m++] = c;
+    const left = 5 - board.length, need = left + 2 * k; let win = 0;
+    for (let t = 0; t < sims; t++) {
+      for (let q = 0; q < need; q++) { const z = q + Math.floor(r() * (m - q)), s = eqDeck[q]; eqDeck[q] = eqDeck[z]; eqDeck[z] = s; }
+      const bd = board.slice(); for (let q = 0; q < left; q++) bd.push(eqDeck[q]);
+      const me = bestAny(hole.concat(bd)); let best = 0, ties = 0;
+      for (let o = 0; o < k; o++) { const x = bestAny([eqDeck[left + 2 * o], eqDeck[left + 2 * o + 1]].concat(bd)); if (x > best) { best = x; ties = 0; } else if (x === best) ties++; }
+      if (me > best) win += 1; else if (me === best) win += 1 / (ties + 2);
+    }
+    const e = (win + 0.5) / (sims + 1);
+    return n > k ? Math.pow(e, n / k) : e;
+  }
+  /** a flush or straight draw after the flop (Dreamer) */
+  function hasDraw(hole, board) {
+    const cs = hole.concat(board), sc = [0, 0, 0, 0], rs = new Set(); for (const x of cs) { sc[su(x)]++; rs.add(rk(x)); } if (rs.has(14)) rs.add(1);
+    if (Math.max(...sc) === 4) return true;
+    for (let lo = 1; lo <= 10; lo++) { let c = 0; for (let r = lo; r < lo + 5; r++) if (rs.has(r)) c++; if (c === 4) return true; }
+    return false;
+  }
+
+  /* ---------------- the computer's decision (Pyramid step 16c: tDecide, tOpt) ----------------
+     v: { street, toCall, pot, stack, bb, nOpp, s (strength), minTo, maxTo, cur, mine, pos (0 first to act .. 1 last), raises (this street), agg (the last raiser's seat) }
+     p: the seat (hole, x its situation: sL what busting costs 0..1), H the hand, u a roll, r the stream for Optimal's dealt-out boards. Returns [action, to]. */
+  function tDecide(T, k, v, u, p, H, r) {
+    const n = Math.max(1, v.nOpp), call = Math.min(v.toCall, v.stack), pot = v.pot, bb = Math.max(1, v.bb), x = (p && p.x) || {};
+    const pre = v.street === 0, canRaise = v.maxTo > v.cur && v.stack > call, sL = x.sL !== undefined ? x.sL : T.bustLeft;
+    const hole = p && p.hole, board = H ? H.shown : [];
+    let eq = hole && hole.length >= 2 ? (pre ? eqPre(hole, n) : k.opt && r ? eqPost(hole, board, n, r, k.sims || 24) : Math.pow(v.s, Math.pow(n, T.eqPow))) : Math.pow(v.s || 0.5, Math.pow(n, T.eqPow));
+    if (pre) eq *= 1 + T.looseK * (k.loose - 0.4) * (k.opt ? 0 : 1);
+    const pos = v.pos !== undefined ? v.pos : 0.5; eq *= 1 + 0.15 * k.pos * (pos - 0.5);
+    if (k.draw && !pre && v.street < 3 && hole && hasDraw(hole, board)) eq += k.draw;
+    if (call > 0) {   // a bet is read as strength (the Prodigy reads the bettor's own style; a bluffer's bet says less)
+      let rd = k.read;
+      if (k.prod && v.agg >= 0 && H && H.seats[v.agg]) { const o = H.seats[v.agg].kr || H.seats[v.agg].k || {}; rd = k.read * clamp01(1.25 - 2.2 * (o.bluff || 0) - 0.45 * ((o.loose || 0.4) - 0.4) + 0.3 * ((o.care || 0.6) - 0.6)) * 1.3; }
+      if (k.opt) rd *= (1 + (k.late || 0.4) * v.street) * (1 + 0.25 * Math.max(0, (v.raises || 0) - 1));
+      eq = Math.pow(clamp01(eq), 1 + rd * Math.min(2, call / Math.max(bb, pot - call)) * (1 + 0.25 * Math.max(0, (v.raises || 0) - 1)));
+    }
+    eq = clamp01(eq);
+    const fair = 1 / (n + 1), rel = eq / fair, stackAll = v.stack + v.mine;
+    const raiseTo = mult => { const want = v.cur + Math.max(pre ? 2 * bb : bb, (pot + call) * mult); const to = Math.max(v.minTo, Math.round(want)); return to >= v.maxTo * 0.8 ? ['allin', v.maxTo] : ['raise', Math.min(v.maxTo, to)]; };
+    const bustCost = (risk, e) => risk >= v.stack ? T.bustW * (0.15 + k.care) * (0.3 + 0.7 * sL) * v.stack * (1 - e) : 0;
+    const Mbb = stackAll / bb;   // a short stack: all in or fold (by its push line, in big blinds)
+    if (pre && Mbb <= k.push && n >= 1) {
+      const thr = (k.opt ? 1.25 : 1.35 - 0.35 * k.loose) * (0.75 + 0.025 * Mbb) * (1 + 0.15 * (k.care - 0.6));
+      if (rel >= thr || (call <= 0 && rel >= thr * 0.85)) return ['allin', v.maxTo];
+      return call <= 0 ? ['check', 0] : ['fold', 0];
+    }
+    if (k.opt) return tOpt(T, k, v, u, p, H, eq, rel, sL, raiseTo, bustCost, call, canRaise, n);
+    const strong = rel >= 1.9 - 0.5 * k.agg, trap = k.trap && v.street <= 1 && rel >= 2.2 && u < k.trap;
+    const bluff = !pre && n <= 2 && rel < 1 && u < k.bluff * (v.street === 3 ? 1 : 0.6) * (call > 0 ? 0.4 : 1);
+    const safe = to => (to - v.mine) / Math.max(1, v.stack) < 0.2 + 0.6 * (1 - Math.min(1, k.care)) + 0.3 * Math.max(0, rel - 2);
+    if (call <= 0) {
+      if (canRaise && !trap && ((strong && u < 0.35 + 0.6 * k.agg) || bluff || (pre && pos > 0.7 && rel > 1.2 && u < k.agg * k.pos))) { const d = raiseTo(k.size); if (safe(d[1]) || rel > 3) return d; }
+      return ['check', 0];
+    }
+    const risk = call / Math.max(1, v.stack);
+    const ev = eq * (pot + call) - call * (1 + T.fear * k.care * risk) - bustCost(call, eq) + (k.callB || 0) * pot;
+    if (canRaise && !trap && strong && rel > 2.2 - 0.6 * k.agg && u < 0.2 + 0.6 * k.agg) { const d = raiseTo(k.size); if (safe(d[1]) || rel > 3) return d; }
+    if (canRaise && bluff && u < k.bluff * 0.3) { const d = raiseTo(k.size); if (safe(d[1])) return d; }
+    if (ev >= 0) return call >= v.stack ? ['allin', v.maxTo] : ['call', 0];
+    return ['fold', 0];
+  }
+  /** Optimal and the Prodigy */
+  function tOpt(T, k, v, u, p, H, eq, rel, sL, raiseTo, bustCost, call, canRaise, n) {
+    const pre = v.street === 0, pot = v.pot, pos = v.pos !== undefined ? v.pos : 0.5;
+    let foldy = 0.5, cally = 0.5;   // the Prodigy: how readily the teams still in fold, and call
+    if (k.prod && H) { const o = H.seats.filter(q => q !== p && !q.fold); if (o.length) { foldy = o.reduce((a, q) => { const z = q.kr || q.k || {}; return a + clamp01(0.3 + 0.5 * (z.care || 0.6) - 0.4 * (z.loose || 0.4) - (z.callB || 0) * 2); }, 0) / o.length; cally = 1 - foldy; } }
+    const value = rel >= k.rth + 0.2 * Math.max(0, n - 1) * (pre ? 0 : 1) || (!pre && eq >= k.vbet);
+    const sz = k.size * (k.prod ? 0.8 + 0.6 * cally : 1);
+    if (call <= 0) {
+      if (!canRaise) return ['check', 0];
+      if (value) { const d = raiseTo(sz); if (d[0] !== 'allin' || eq * (pot + 2 * v.stack) - v.stack - bustCost(v.stack, eq) > 0) return d; }
+      if (pre && pos >= 0.6 && rel >= k.steal * (1.2 - 0.3 * pos) && v.raises === 0) return raiseTo(0.8);   // a steal from a late seat
+      if (!pre && v.street === 1 && n === 1 && H && H.lastAggPre === p && u < k.cbet * (k.prod ? 0.6 + 0.8 * foldy : 1)) return raiseTo(0.5);   // a continuation bet heads-up
+      if (!pre && n === 1 && v.street === 3 && eq < 0.15 && u < 0.12 * (k.prod ? 2 * foldy : 1)) return raiseTo(0.6);   // a rare river bluff
+      return ['check', 0];
+    }
+    const risk = call / Math.max(1, v.stack);
+    const ev = eq * (pot + call) - call * (1 + 0.6 * T.fear * k.care * risk * (0.3 + 0.7 * sL)) - bustCost(call, eq);
+    const commit = to => { const put = to - v.mine; if (put < 0.35 * v.stack) return true; const e2 = Math.pow(eq, 1.15); return e2 * (pot + call + 2 * v.stack) - v.stack - bustCost(v.stack, e2) > 0; };
+    if (canRaise && rel >= k.rth + 0.6 + 0.3 * (v.raises || 0)) { const d = raiseTo(sz); if (commit(d[1])) return d; }
+    if (ev >= 0) return call >= v.stack ? ['allin', v.maxTo] : ['call', 0];
+    return ['fold', 0];
+  }
+
+  /* ---------------- one hand ----------------
+     seats: [{ id, chips, k (style line), kn (this hand's numbers), x (situation), kr (the Prodigy's read of a person), human (p, v, H) -> [action, to] or null }]
+     btn: the button's index in seats. cards: 2 per seat in seat order, then the five board cards. o: { T settings, bb, du (rolls), er (Optimal's boards), seen }.
+     Changes each seat's chips; returns the hand H (hist: [id, action, chips in this street, street], board, pot). */
+  function playHand(o, seats, btn, cards) {
+    const n = seats.length, T = o.T, bb = o.bb, sb = Math.max(1, Math.round(bb * T.sb));
+    let c = 0; for (const p of seats) { p.hole = [cards[c++], cards[c++]]; p.c0 = p.chips; p.in = 0; p.street = 0; p.fold = false; p.all = false; p.seen = false; p.won = 0; p.acted = false; }
+    const board = cards.slice(c, c + 5);
+    const H = { board, shown: [], pot: 0, street: 0, hist: [], bb, sb, btn, seats, lastAgg: -1, lastAggPre: null };
+    const put = (p, x) => { x = Math.min(x, p.chips); p.chips -= x; p.in += x; p.street += x; if (p.chips <= 0) p.all = true; return x; };
+    const live = () => seats.filter(p => !p.fold), able = () => seats.filter(p => !p.fold && !p.all);
+    if (n === 1) seats[0].seen = true;
+    else {
+      const sI = n === 2 ? btn : (btn + 1) % n, bI = (sI + 1) % n;   // heads-up: the button posts the small blind
+      put(seats[sI], sb); put(seats[bI], bb); H.hist.push([seats[sI].id, 'sb', seats[sI].street, 0], [seats[bI].id, 'bb', seats[bI].street, 0]);
+      for (let st = 0; st < 4 && live().length > 1; st++) {
+        H.street = st; H.shown = st === 0 ? [] : board.slice(0, st + 2);
+        if (st > 0) for (const p of seats) p.street = 0;
+        let cur = st === 0 ? Math.max(...seats.map(p => p.street)) : 0, minR = bb, raises = 0; H.lastAgg = -1;
+        for (const p of seats) p.acted = false;
+        let i = st === 0 ? (n === 2 ? sI : (bI + 1) % n) : (n === 2 ? bI : (btn + 1) % n), guard = 0;
+        if (able().length >= 2 || able().some(p => p.street < cur)) for (;;) {
+          if (++guard > 400) break;
+          const p = seats[i];
+          if (!p.fold && !p.all && (!p.acted || p.street < cur)) {
+            if (live().length <= 1) break;
+            const toCall = cur - p.street, pot = seats.reduce((a, q) => a + q.in, 0), others = live().length - 1;
+            const minTo = Math.min(p.street + p.chips, cur + minR), maxTo = p.street + p.chips;
+            const v = { street: st, toCall, pot, stack: p.chips, bb, nOpp: others, minTo, maxTo, cur, mine: p.street, pos: n > 1 ? ((i - btn - 1 + n) % n) / (n - 1) : 1, raises, agg: H.lastAgg };
+            let d = p.human ? p.human(p, v, H) : null;
+            if (d && o.seen) o.seen(p, st, d[0]);
+            if (!d) { v.s = tStrength(p.hole, H.shown); d = tDecide(T, p.kn || p.k, v, o.du(), p, H, o.er); }
+            let [a, amt] = d;
+            if (a === 'fold' && toCall <= 0) a = 'check';
+            if (a === 'bet') a = 'raise';
+            if (a === 'raise' && !(amt > cur)) a = toCall > 0 ? 'call' : 'check';
+            if (a === 'check' && toCall > 0) a = 'fold';
+            if (a === 'fold') p.fold = true;
+            else if (a === 'check') { /* nothing */ }
+            else if (a === 'call') { put(p, toCall); if (p.chips <= 0) a = 'allin'; }
+            else {   // raise or all-in: to a total this street
+              const to = a === 'allin' ? maxTo : Math.max(minTo, Math.min(maxTo, Math.round(amt)));
+              if (to <= cur) put(p, toCall);
+              else { const inc = to - cur; put(p, to - p.street); if (inc >= minR) minR = inc; cur = Math.max(cur, p.street); raises++; H.lastAgg = i; if (st === 0) H.lastAggPre = p; for (const q of seats) if (q !== p) q.acted = false; }
+              if (p.chips <= 0) a = 'allin'; else if (a === 'allin') a = 'call';
+            }
+            p.acted = true; H.hist.push([p.id, a, p.street, st]);
+          }
+          if (!seats.some(q => !q.fold && !q.all && (!q.acted || q.street < cur))) break;
+          i = (i + 1) % n;
+        }
+        if (st === 0) for (const p of seats) p.seen = !p.fold;
+      }
+    }
+    // the pots: side pots by what each put in; the best hand among those still in wins each, split evenly (odd chips from the button's left)
+    const vals = seats.map(p => { const v = bestAny(p.hole.concat(board)); p.val = v; p.cat = catOf(v); return p.fold ? -1 : v; });
+    const lv = [...new Set(seats.filter(p => !p.fold).map(p => p.in))].sort((x, y) => x - y); let prev = 0;
+    for (let li = 0; li < lv.length; li++) {
+      const L = lv[li], top = li === lv.length - 1;
+      let pot = 0; for (const p of seats) pot += Math.max(0, Math.min(p.in, top ? Infinity : L) - Math.min(p.in, prev));   // (the last pot also takes the folded seats' chips above it)
+      const el = seats.map((p, j) => j).filter(j => !seats[j].fold && seats[j].in >= L); let best = -1; for (const j of el) best = Math.max(best, vals[j]);
+      const win = el.filter(j => vals[j] === best).sort((x, y) => ((x - btn - 1 + n) % n) - ((y - btn - 1 + n) % n)), share = Math.floor(pot / win.length);
+      win.forEach((j, q) => { const w = share + (q < pot - share * win.length ? 1 : 0); seats[j].chips += w; seats[j].won += w; });
+      prev = L;
+    }
+    H.pot = seats.reduce((a, p) => a + p.in, 0);
+    return H;
+  }
+
+  /* ---------------- a table session ----------------
+     o = {
+       seed, key (the table's name, e.g. '1950|t2-1': each table gets its own streams),
+       seats: [{ id, chips, style (a STYLES name), mgr (the manager's id, for his jitter; default the team id) }] in seat order (2 to 6 with chips),
+       btn: the team on the button before the first hand (it moves on one seat before hand 1), or omitted for a seeded draw,
+       settings: changes to SETTINGS,
+       mine: [team ids the person plays], dec: his decisions so far [{ a: 'fold'|'check'|'call'|'raise'|'allin', to }],
+       auto: true lets the computer play his seats once his decisions run out (the shortcut), as: the style it plays them in (default his manager's),
+       record: true keeps every hand (for the replay screen), stats: {} counts each team's play (for the lab)
+     }
+     Returns { done: true, order: [ids, champion first], chips: {id: chips}, hands, btn, busts: [{ id, hand }], hash, record } or,
+     when the person must decide, { done: false, need: { id, hn, street, hole, board, pot, toCall, stack, minTo, maxTo, canCheck, canRaise, bb, nOpp, chips } }:
+     add his decision to dec and call again (the whole session is played again from the start, so nothing is saved until it is over). */
+  function playSession(o) {
+    try { return runSession(o); } catch (e) { if (e && e.need) return { done: false, need: e.need }; throw e; }
+  }
+  function runSession(o) {
+    const T = Object.assign({}, SETTINGS, o.settings || {}), seed = o.seed >>> 0, key = String(o.key || 'table');
+    const S = o.seats.filter(s => s.chips > 0).map(s => Object.assign({}, s, { chips: Math.round(s.chips) }));
+    if (S.length > 6) throw new Error('holdem: at most 6 seats at a table (' + S.length + ' given)');
+    const ids = S.map(s => s.id); if (new Set(ids).size !== ids.length) throw new Error('holdem: a team is seated twice');
+    const cd = rngFor(seed, 'hold', key, 'cards'), du = rngFor(seed, 'hold', key, 'dice'), er = rngFor(seed, 'hold', key, 'eq'), bd = rngFor(seed, 'hold', key, 'btn');
+    const mine = new Set(o.mine || []), dec = o.dec || []; let di = 0;
+    const jit = (mgr, salt) => f => hash32(seed, 'tj:' + mgr + salt + ':' + f) / 2147483648 - 1;
+    const base = {}, wild = {}, tilt = {}, rd = {};
+    for (const s of S) { const m = s.mgr !== undefined ? s.mgr : s.id; base[s.id] = styleLine(s.style, jit(m, ''), T.jitter); s.mgr = m; tilt[s.id] = 0; rd[s.id] = [0, 0]; }
+    const asLine = o.as && STYLES[o.as] ? styleLine(o.as, null, 0) : null;
+    const lineFor = (s, level) => {   // the Wildcard: a new common style at every level (owner, 15 Dec 2026)
+      const b = base[s.id]; if (!b.wild) return b;
+      const w = wild[s.id] || (wild[s.id] = {}); if (w[level]) return w[level];
+      const nm = COMMON[hash32(seed, 'wild:' + key + ':' + s.mgr + ':' + level) % COMMON.length];
+      return (w[level] = Object.assign(styleLine(nm, jit(s.mgr, ''), T.jitter), { wildAs: nm }));
+    };
+    const readOf = id => { const r = rd[id]; if (!r || r[0] < 10) return null; const vp = r[1] / r[0]; return { loose: clamp01((vp - 0.15) / 0.5), care: 1 - 0.6 * clamp01((vp - 0.15) / 0.5), bluff: 0.1 }; };
+    const seen = (p, st, a) => { if (st === 0 && rd[p.id]) { rd[p.id][0]++; if (a !== 'fold' && a !== 'check') rd[p.id][1]++; } };   // what a person's play shows: hands, and hands he put chips in before the flop
+    const humanFor = id => {
+      if (!mine.has(id)) return null;
+      return (p, v, H) => {
+        if (di < dec.length) { const d = dec[di++]; return [d.a, d.to || 0]; }
+        if (o.auto) { if (asLine) p.kn = tNow(asLine, p.x); return null; }
+        const chips = {}; for (const s of S) chips[s.id] = s.chips;
+        for (const q of H.seats) chips[q.id] = q.chips;
+        throw { need: { id, hn, street: v.street, hole: p.hole.slice(), board: H.shown.slice(), pot: v.pot, toCall: Math.min(v.toCall, v.stack), stack: v.stack, minTo: v.minTo, maxTo: v.maxTo, canCheck: v.toCall <= 0, canRaise: v.maxTo > v.cur && v.stack > v.toCall, bb: H.bb, sb: H.sb, nOpp: v.nOpp, chips, used: di } };
+      };
+    };
+    let btnId = o.btn, hn = 0, level = -1, bb = 0, h = 2166136261;
+    const busts = [], record = o.record ? [] : null, total = S.reduce((a, s) => a + s.chips, 0);
+    for (;;) {
+      const alive = S.filter(s => s.chips > 0);
+      if (alive.length <= 1 || hn >= T.maxHands) break;
+      hn++;
+      const lvNow = Math.min(T.blinds.length - 1, Math.floor((hn - 1) / T.levelHands));
+      const sc = alive.map(s => s.chips).sort((x, y) => x - y), med = Math.max(1, sc[sc.length >> 1]);
+      if (lvNow !== level) { level = lvNow; bb = Math.max(T.minBB, Math.round(med * T.blinds[level])); }   // blinds set again at each level from the stacks still in
+      let bi;   // the button moves to the next team still in after the last one
+      if (btnId === undefined || btnId === null || ids.indexOf(btnId) < 0) bi = Math.floor(bd() * alive.length);
+      else { const from = ids.indexOf(btnId); bi = -1; for (let k = 1; k <= ids.length && bi < 0; k++) { const id = ids[(from + k) % ids.length]; const j = alive.findIndex(s => s.id === id); if (j >= 0) bi = j; } }
+      btnId = alive[bi].id;
+      const late = alive.length <= 3 || level >= T.blinds.length - 1;
+      const seats = alive.map(s => {
+        const k = lineFor(s, level), x = { lead: s.chips / med, tilt: tilt[s.id], late, sL: T.bustLeft }, hu = humanFor(s.id);
+        return { id: s.id, chips: s.chips, k, kn: tNow(k, x), x, kr: hu ? readOf(s.id) : null, human: hu };
+      });
+      const need = 2 * seats.length + 5, deck = []; for (let i = 0; i < 52; i++) deck.push(i);
+      for (let i = 0; i < need; i++) { const j = i + Math.floor(cd() * (52 - i)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+      const H = playHand({ T, bb, du, er, seen }, seats, bi, deck.slice(0, need));
+      const lost = [];
+      for (const p of seats) {
+        const s = S.find(q => q.id === p.id); s.chips = p.chips;
+        const t = p.k.tilt; if (tilt[p.id] > 0) tilt[p.id]--; if (t && p.in - p.won >= t.big * bb) tilt[p.id] = t.hands;
+        if (p.chips <= 0) lost.push(p);
+      }
+      lost.sort((x, y) => x.c0 - y.c0 || ids.indexOf(y.id) - ids.indexOf(x.id));   // two out in one hand: the smaller stack at the start of the hand finishes lower
+      for (const p of lost) busts.push({ id: p.id, hand: hn });
+      if (o.stats) for (const p of seats) {
+        const z = o.stats[p.id] || (o.stats[p.id] = { style: base[p.id].name, hands: 0, vpip: 0, pfr: 0, flops: 0, showdowns: 0, sdWon: 0, bets: 0, calls: 0 });
+        z.hands++; if (p.seen) z.flops++;
+        let vp = false, pr = false; for (const a of H.hist) if (a[0] === p.id) { if (a[3] === 0 && (a[1] === 'call' || a[1] === 'raise' || a[1] === 'allin')) vp = true; if (a[3] === 0 && (a[1] === 'raise' || (a[1] === 'allin' && a[2] > H.bb))) pr = true; if (a[1] === 'raise' || a[1] === 'allin') z.bets++; else if (a[1] === 'call') z.calls++; }
+        if (vp) z.vpip++; if (pr) z.pfr++;
+        if (!p.fold && seats.filter(q => !q.fold).length > 1) { z.showdowns++; if (p.won > 0) z.sdWon++; }
+      }
+      h = hashStep(h, hn + '|' + btnId + '|' + bb + '|' + H.board.join(',') + '|' + seats.map(p => p.id + ':' + p.hole.join(',') + ':' + p.chips).join(';') + '|' + H.hist.map(a => a.join(':')).join(';'));
+      if (record) record.push({ hn, level, bb: H.bb, sb: H.sb, btn: btnId, board: H.board.slice(), hist: H.hist.map(a => a.slice()),
+        seats: seats.map(p => ({ id: p.id, c0: p.c0, hole: p.hole.slice(), cat: p.cat, hand: HAND_NAMES[p.cat], seen: p.seen, in: p.in, won: p.won, fold: p.fold, chips: p.chips, style: p.k.wildAs ? 'Wildcard (' + p.k.wildAs + ')' : p.k.name })) });
+      const now = S.reduce((a, s) => a + s.chips, 0); if (now !== total) throw new Error('holdem: chips changed in hand ' + hn + ' (' + total + ' -> ' + now + ')');
+    }
+    const still = S.filter(s => s.chips > 0).sort((x, y) => y.chips - x.chips || ids.indexOf(x.id) - ids.indexOf(y.id));
+    const order = still.map(s => s.id).concat(busts.slice().reverse().map(b => b.id));
+    const chips = {}; for (const s of o.seats) chips[s.id] = 0; for (const s of S) chips[s.id] = s.chips;
+    return { done: true, order, chips, hands: hn, btn: btnId, busts, hash: h >>> 0, record, used: di };
+  }
+
+  const api = { SETTINGS, STYLES, SHARES, COMMON, HAND_NAMES, pickStyle, playSession, playHand, bestAny, catOf, rankName: v => HAND_NAMES[catOf(v)],
+    internals: { tDecide, tStrength, tNow, styleLine, eqPre, eqPost } };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else { root.PP = root.PP || {}; root.PP.holdem = api; }
+})(typeof window !== 'undefined' ? window : globalThis);
