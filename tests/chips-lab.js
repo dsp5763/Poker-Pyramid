@@ -9,7 +9,7 @@ for (const a of process.argv) { const m = a.match(/^--cfg\.(\w+)=(.*)$/); if (m)
 for (const a of process.argv) { const m = a.match(/^--pp\.(\w+)=(.*)$/); if (m) PP.BAL[m[1]] = m[2].includes(',') ? m[2].split(',').map(Number) : isNaN(+m[2]) ? m[2] : +m[2]; }
 const D = PP.loadData(JSON.parse(fs.readFileSync(root + '/data/game-data.json', 'utf8')), fs.readFileSync(root + '/data/teams.csv', 'utf8'));
 const seed = +(arg('seed') || 12345), years = +(arg('years') || 106), every = +(arg('every') || 10);
-const agg = {}, G = PP.newGame(D, seed), k0 = Math.round, f = v => v >= 10000 ? k0(v / 1000) + 'k' : String(k0(v));
+const agg = {}, G = PP.newGame(D, seed); if (process.argv.includes('--endless')) G.endless = true; const k0 = Math.round, f = v => v >= 10000 ? k0(v / 1000) + 'k' : String(k0(v));
 for (let k = 0; k < years; k++) {
   const S = G.seasons[G.seasons.length - 1];
   const start = Object.assign({}, G.chips);
@@ -27,7 +27,7 @@ for (let k = 0; k < years; k++) {
       const ids = tables.flatMap(tb => tb.seat); if (!ids.length) return;
       const bank = ids.map(c => start[c] || 0), sum = bank.reduce((a, b) => a + b, 0);
       const moved = ids.reduce((a, c) => a + Math.abs((G.chips[c] || 0) - (start[c] || 0)), 0) / 2;
-      const inc = ids.reduce((a, c) => a + D.score(c, S.year), 0);
+      const inc = ids.reduce((a, c) => a + (S.income[c] || 0), 0);
       const pay = S.pay ? ids.reduce((a, c) => a + (S.pay[c] || 0), 0) : 0;
       const fl = PP.mgr.floorOf(G, S.year, T, ids[0]);
       const above = ids.reduce((a, c) => a + Math.max(0, (start[c] || 0) - fl), 0);
