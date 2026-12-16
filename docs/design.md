@@ -72,6 +72,7 @@ The rules below come from the owner. Don't add any of these back without the own
 - **Game:** no-limit Texas Hold'em with blinds, a moving button, four betting rounds, all-ins and side pots.
 - **Reuse:** the multi-way Hold'em table from `dsp5763/Pyramid` (`game/src/poker.js`, from `PG.tableNew` / `PG.tableDay` on: seats, blinds, side pots, hand ranking and equity), without its football bonus and drive hooks. The Hold'em personalities (`tDecide`, `tOpt`, `match.tbl.styles`, `eqPre`) come across too.
 - **Styles belong to managers (owner):** each manager has a poker style (tight or loose, passive or aggressive, how often he bluffs). When a manager moves clubs, his style moves with him.
+- **Poker AI: variety and difficulty (owner, 16 Dec 2026).** The whole game hinges on intelligent poker AI where every opponent plays differently and difficulty varies. **Lower tiers should be easy to read and make bad decisions** (obvious tells in how they bet, calling too much, bluffing at the wrong times, chasing draws, misjudging hand strength). **Higher tiers should be hard to beat** (balanced, harder to read, adjusting to opponents). Difficulty belongs to the manager, like his style: each manager has a **skill** as well as a style, and the manager market (good managers poached by rich, high-reputation teams) is what pushes skill up the pyramid. **To decide:** how strongly skill should follow tier (only through the market, or also a floor or ceiling by tier), and whether a manager's skill grows with experience.
 - **Your team:** you make every decision at your own table. Shortcuts hand the rest of a hand, a session or a season to the computer.
 
 ## Managers and your career
@@ -128,6 +129,7 @@ The game is a single offline web page, laid out to make good use of a 2560-wide 
 - Team reputation: the size of each finish's boost and how fast it fades. Manager reputation: how much each part counts, and the levels' names and thresholds. Manager pay: what pay means to a manager, what a brand-new manager costs, and when pay is taken.
 - **For Balance, worth considering (owner, 15 Dec 2026; tier numbers updated 16 Dec 2026 for the poker league):** starting blinds proportional to the average chip count at that tier's tables, rather than one fixed schedule for every tier; and an even number of hands for the fixed-hand tiers below the poker league (tier 6 and down) — 12 suggested, rather than 8 — so the button passes round the table an equal number of times. Neither is decided — both can change when Balance is actually tuned.
 - Which of Pyramid's Hold'em personalities come across as they are, and which need re-tuning.
+- Poker AI difficulty: how strongly skill follows tier, and whether a manager's skill grows with experience (step 10).
 
 ## Build order
 
@@ -137,6 +139,8 @@ Revised 16 Dec 2026 for the poker league and manager pay. Steps 1–5 and 8 of t
 - **6. Your table:** the playable table screen for 3 to 10 seats, multi-table events (your table moving and breaking), relegation tables, the shortcuts (sessions to one winner can be long), a replay of your hands, saving and loading.
 - **7. Managers and team reputation:** team reputation from finishes; team goals (including win the World Poker Championship, reach the poker league, stay in it); manager reputation and level from beating expectations, the same rules for you and the computer; pay in chips with teams bidding in the off-season carousel; managers who can't be paid leave; poker styles owned by managers (replacing step 4's stand-in styles); job offers for you; famous names for computer managers (ported from the old games' `names.js`); manager pages with each manager's team history and results; the manager column in team history.
 - **9. Balance:** blinds per tier (including blinds from a tier's average chips), the 8- or 12-hand question below the poker league, personalities at 8- to 10-seat tables (they were tuned for 6), reputation and pay sizes, how much movement each season; ending with a full 1920–2025 play-through.
+
+- **10. AI variety and enhancements** (last; the game hinges on it). Many distinct personalities that feel different to play against; a skill level for each manager, from easy-to-read players who make bad decisions (lower tiers) to strong, hard-to-read players who adjust to opponents (higher tiers); checking at the table, as a player, that each level feels right; and re-balancing anything it changes.
 
 Steps 6 and 7 both change how a season runs; run them one after the other (either order), after 4b.
 
