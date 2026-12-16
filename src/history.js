@@ -204,7 +204,7 @@
     if (!hist.length) return h + '<div class="empty">This team has no seasons in the game yet.</div>';
     h += '<div class="panel">' + tierChart(G, hist, c) + '</div>';
     h += '<div class="panel"><div class="tscroll"><table class="wide"><thead><tr><th>Year</th><th>Tier · division</th><th class="r">Finish</th><th>Arrived</th><th class="r" title="Chips carried over from last season">Carried</th>' +
-      '<th class="r">Income</th><th class="r">End chips</th><th title="Needs step 7 (managers)">Manager</th><th>Next</th></tr></thead><tbody>' +
+      '<th class="r">Income</th><th class="r">End chips</th><th title="The team’s manager that season">Manager</th><th>Next</th></tr></thead><tbody>' +
       hist.slice().reverse().map(x => {
         if (!x.in) return '<tr class="z-out"><td class="num">' + x.year + '</td><td colspan="8">' + (x.waiting ? 'Hiatus · not in the pyramid yet (no income)' : 'Out of the pyramid · hiatus, no income') + '</td></tr>';
         const nx = x.next ? NEXT[x.next] : null;
@@ -212,11 +212,18 @@
           '<td>' + x.tier + ' · ' + esc(x.div[style]) + '</td><td class="r num">' + (x.finish ? ord(x.finish) + ' of ' + x.p.n : '') +
           (x.wpc ? ' <span class="tag" style="background:var(--gold);color:#000">WORLD CHAMPION</span>' : '') + (x.rel ? '<br><small class="dim">' + esc(relText(x.rel)) + '</small>' : '') + '</td>' +
           '<td>' + (ARRIVED[x.arrived] || x.arrived) + '</td><td class="r num">' + fmt(x.carried) + '</td><td class="r num">' + (x.income ? '+' + fmt(x.income) : '<span class="dim">0 · hiatus</span>') + '</td>' +
-          '<td class="r num">' + (x.end != null ? fmt(x.end) : '') + '</td><td class="dim" title="Step 7 adds managers">—</td>' +
+          '<td class="r num">' + (x.end != null ? fmt(x.end) : '') + '</td>' + mgrCell(G, x.year, c) +
           '<td>' + (nx ? '<span class="mv ' + nx[0] + '">' + nx[1] + '</span>' : (x.played ? '' : '<span class="dim">not played yet</span>')) + '</td></tr>';
       }).join('') + '</tbody></table></div></div>';
     return h;
   }
 
+  /** step 7a: the season's manager (name, with who he is named after on hover; his page comes in step 7b) */
+  function mgrCell(G, y, c) {
+    const S = G.seasons[y - G.D.y0], m = S && S.mgr && PP.mgr ? PP.mgr.byId(G, S.mgr[c]) : null;
+    if (!m) return '<td class="dim">—</td>';
+    const t = PP.mgr.namedAfter(m), pay = S.pay && S.pay[c] ? 'pay ' + S.pay[c] + ' chips' : '';
+    return '<td title="' + esc([t, m.style + ' style', pay].filter(Boolean).join(' · ')) + '">' + esc(m.name) + '</td>';
+  }
   PP.history = { results, team, teamHistory, placeOf, moveOf, relOf };
 })(typeof window !== 'undefined' ? window : globalThis);

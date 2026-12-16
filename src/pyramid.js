@@ -4,7 +4,9 @@
    and comes back when it has income again; a new tier opens when the bottom one overflows. */
 (function (root) {
   const PP = root.PP = root.PP || {};
-  const SEATS = 6, MIN_SEATS = 3;
+  // step 7a: managers (src/managers.js) and their famous names (src/names.js); the page includes them, node loads them here
+  if (typeof module !== 'undefined' && module.exports && typeof require === 'function') { if (!PP.names) PP.names = require('./names.js'); if (!PP.mgr) require('./managers.js'); }
+  const SEATS = 6, MIN_SEATS = 4;   // owner, 16 Dec 2026: a division never has fewer than 4 teams
   /** step 4b, the poker league (design.md, "The pyramid", owner 16 Dec 2026): tiers 1-5, 130 teams, a fixed number of starting tables each.
       down: how many go down; rel: 'out' (the first team out goes down), 'hu' (heads-up of the first out at each table), 'table' (a relegation table of them) */
   const LEAGUE = [{ n: 8, tables: 1, down: 1, rel: 'out' }, { n: 10, tables: 1, down: 1, rel: 'out' }, { n: 16, tables: 2, down: 1, rel: 'hu' },
@@ -13,18 +15,20 @@
 
   /** How many teams each tier holds when M teams are in the pyramid: the poker league's five tiers (8, 10, 16, 32, 64), then tier 6 with
       2 tables of 6 and every tier below twice the tables, full except the bottom one, which holds the rest. If that leaves the bottom with
-      fewer than 3 teams (too few for a table), the tier above gives up a team or two. */
+      fewer than 4 teams (owner, 16 Dec 2026: the minimum for a division), that tier doesn't open yet: its teams stay in the tier above as
+      extra seats (some tables there have 7) until there are enough; then the usual overflow relegates the extras. */
   function tierSizes(M) {
     const s = []; let left = M;
     for (let t = 0; t < LT && left > 0; t++) { const n = Math.min(LEAGUE[t].n, left); s.push(n); left -= n; }
     for (let t = LT; left > 0; t++) { const n = Math.min(SEATS * (2 << (t - LT)), left); s.push(n); left -= n; }
     const B = s.length;
-    if (B > LT + 1 && s[B - 1] < MIN_SEATS) { const need = MIN_SEATS - s[B - 1]; s[B - 2] -= need; s[B - 1] += need; }
+    if (B > LT + 1 && s[B - 1] < MIN_SEATS) s[B - 2] += s.pop();
     return s;
   }
   /** Tables in a tier: the poker league's starting tables (1, 1, 2, 4, 8); tier 6 has 2, each tier below twice as many; the bottom tier
       (below the poker league) uses as few tables as keep every table at 6 or fewer. */
-  const tableCount = (sizes, t) => t < LT ? LEAGUE[t].tables : t < sizes.length - 1 ? (2 << (t - LT)) : Math.max(1, Math.ceil(sizes[t] / SEATS));
+  const tableCount = (sizes, t) => t < LT ? LEAGUE[t].tables : t < sizes.length - 1 || sizes[t] >= SEATS * (2 << (t - LT)) ? (2 << (t - LT))   // a full tier, or one holding extra teams (7 at some tables)
+    : Math.max(1, Math.min(Math.ceil(sizes[t] / SEATS), Math.floor(sizes[t] / MIN_SEATS)));   // the bottom tier: tables of 4 to 7
 
   /* ---------------- a new game: the 1920 placement ---------------- */
   function newGame(D, seed) {
@@ -72,11 +76,8 @@
   }
 
   /* ---------------- a season, played at the Hold'em table (step 4) ---------------- */
-  /** STEP 7 TODO: styles belong to managers (design.md, "Managers and your career"); when a manager moves clubs, his style
-      moves with him. Managers don't exist yet, so every team gets a stand-in style here instead: drawn once, deterministically,
-      from the game's seed and the team's own id (the same weighted draw a new manager would get, PP.holdem.pickStyle), so a
-      team plays the same way all game, the way a manager's style would stay with him. Step 7 replaces this call with the
-      team's actual manager's style and removes it. */
+  /** Step 4's stand-in style for a team (from the seed and the team's id). Since step 7a every team plays in its manager's style
+      (PP.mgr.styleOf); this is only used before a game has managers (a preview of a new game). */
   function stubManagerStyle(G, c) {
     return PP.holdem.pickStyle(PP.rngFor(G.seed, 'stub-manager-style', c)());
   }
@@ -90,11 +91,10 @@
   const OTHER_TIER_HANDS = 8;       // every tier below the poker league plays exactly this many hands; the chip standings after them decide promotion and relegation
 
   /** The tie-break (design.md, owner 16 Dec 2026), as one number per team (higher stays up): the team's rating for the year (its researched
-      score), then a seeded coin flip. STEP 7 TODO: team reputation goes between the two (rating, then reputation, then the coin flip) once
-      step 7 adds it; change only this function. */
+      score, a whole number), then its team reputation (step 7a; 0-100, to 0.01), then a seeded coin flip. */
   function tieBreak(G, y) {
     const D = G.D, tie = {};
-    for (let c = 0; c < D.N; c++) tie[c] = D.score(c, y) + PP.hash32(G.seed, 'tie:' + y + ':' + c) / 4294967296;
+    for (let c = 0; c < D.N; c++) tie[c] = D.score(c, y) + Math.round(PP.mgr.teamRep(G, c) * 100) / 10001 * 0.99 + PP.hash32(G.seed, 'tie:' + y + ':' + c) / 4294967296 * 1e-6;
     return tie;
   }
 
@@ -133,7 +133,7 @@
     const groups = tables.map((tb, j) => tb.seat.map(c => {
       start[c] = G.chips[c]; home[c] = j;
       const stake = Math.min(G.chips[c], capFor(S.year)); sitOut[c] = G.chips[c] - stake;
-      return { id: c, chips: stake, style: stubManagerStyle(G, c), mgr: c };
+      return { id: c, chips: stake, style: PP.mgr.styleOf(G, c), mgr: PP.mgr.seatMgr(G, c) };
     }));
     const key = S.year + '|t' + (t + 1);
     const res = yield* session(G, S, Object.assign({ seed: G.seed, key, tie, settings: { maxHands: TOP_TIER_MAX_HANDS } }, groups.length > 1 ? { tables: groups } : { seats: groups[0] }), { kind: 'main', t, name: tables[0].names.tier, tables: groups.length }, tk);
@@ -154,7 +154,7 @@
       rel = { kind: L.rel, teams: group.slice(), reserve, nonBuy, stake: {}, played: false, order: null, hands: 0 };
       if (nonBuy.length >= L.down) down = nonBuy.slice(0, L.down);
       else {
-        const seats = buyers.map(c => { const st = Math.min(REL_CAP, reserve[c]); rel.stake[c] = st; return { id: c, chips: st, style: stubManagerStyle(G, c), mgr: c }; });
+        const seats = buyers.map(c => { const st = Math.min(REL_CAP, reserve[c]); rel.stake[c] = st; return { id: c, chips: st, style: PP.mgr.styleOf(G, c), mgr: PP.mgr.seatMgr(G, c) }; });
         const r2 = yield* session(G, S, { seed: G.seed, key: key + '|rel', seats, tie, settings: { maxHands: TOP_TIER_MAX_HANDS } }, { kind: L.rel, t, name: tables[0].names.tier, down: L.down - nonBuy.length }, tk);
         for (const c of buyers) G.chips[c] = reserve[c] - rel.stake[c] + r2.chips[c];
         rel.played = true; rel.order = r2.order; rel.hands = r2.hands;
@@ -189,6 +189,7 @@
   function* seasonSteps(G, tk) {
     const S = G.seasons[G.seasons.length - 1];
     if (S.played) return;
+    PP.mgr.carousel(G, S);   // step 7a: the off-season's managers and pay, before the first hand
     const tie = tieBreak(G, S.year), B = S.tiers.length;
     S.league = []; S.fate = {};
     for (let t = 0; t < B; t++) { const tables = S.tiers[t];
@@ -196,7 +197,7 @@
       for (let j = 0; j < tables.length; j++) { const tb = tables[j];
         const ids = tb.seat, start = {};
         for (const c of ids) start[c] = G.chips[c];
-        const seats = ids.map(c => ({ id: c, chips: G.chips[c], style: stubManagerStyle(G, c), mgr: c }));
+        const seats = ids.map(c => ({ id: c, chips: G.chips[c], style: PP.mgr.styleOf(G, c), mgr: PP.mgr.seatMgr(G, c) }));
         const res = yield* session(G, S, { seed: G.seed, key: S.year + '|t' + (t + 1) + '-' + (j + 1), seats, tie, settings: { maxHands: OTHER_TIER_HANDS } }, { kind: 'div', t, name: tb.names.mix, hands: OTHER_TIER_HANDS }, tk);
         const none = ids.filter(c => !(start[c] > 0)).sort((a, b) => tie[b] - tie[a]);
         for (const c of ids) G.chips[c] = res.chips[c] || 0;
@@ -216,6 +217,7 @@
   function advance(G) {
     const D = G.D, S = G.seasons[G.seasons.length - 1], y = S.year, ny = y + 1;
     if (!S.played) playSeason(G);
+    PP.mgr.seasonEnd(G, S);   // step 7a: careers, reputations, sacking, retiring
     if (ny > D.y1) return false;
     const B = S.tiers.length, L = [], ev = { joined: [], returned: [], left: [], newTier: false }, move = {};
     // 1. movement as playSeason decided it (S.fate): the poker league's winners up and its relegated down; below it, each table's top up and
@@ -295,13 +297,14 @@
   function saveGame(G, mid) {
     const S = G.seasons[G.seasons.length - 1], log = {};
     for (const k in G.log) log[k] = G.log[k].map(encD).join(' ');
-    return { game: 'poker-pyramid', v: 1, seed: G.seed, my: G.my, year: S.year, played: !!S.played, mid: !!mid && !S.played, auto: Object.assign({}, G.auto), autoRest: Object.assign({}, G.autoRest), log, hash: gameHash(G) };
+    return { game: 'poker-pyramid', v: 2, seed: G.seed, my: G.my0 != null ? G.my0 : G.my, jobs: Object.assign({}, G.jobs), year: S.year, played: !!S.played, mid: !!mid && !S.played, auto: Object.assign({}, G.auto), autoRest: Object.assign({}, G.autoRest), log, hash: gameHash(G) };
   }
   /** Loading, as a generator (so the page can show progress): yields { G } first, then ticks; it ends where the save was made, or yields
       the { need } the save stopped at (a save made in the middle of your table). */
   function* loadSteps(D, sv) {
-    if (!sv || sv.game !== 'poker-pyramid' || sv.v !== 1) throw new Error('This is not a Poker Pyramid save.');
-    const G = newGame(D, sv.seed); G.my = sv.my; G.auto = Object.assign({}, sv.auto); G.autoRest = Object.assign({}, sv.autoRest);
+    if (sv && sv.game === 'poker-pyramid' && sv.v === 1) throw new Error('This save was made before managers were added (step 7a) and no longer loads. Please start a new game.');
+    if (!sv || sv.game !== 'poker-pyramid' || sv.v !== 2) throw new Error('This is not a Poker Pyramid save.');
+    const G = newGame(D, sv.seed); G.my = sv.my; G.jobs = Object.assign({}, sv.jobs || {}); G.auto = Object.assign({}, sv.auto); G.autoRest = Object.assign({}, sv.autoRest);
     for (const k in sv.log) G.log[k] = sv.log[k] ? sv.log[k].split(' ').map(decD) : [];
     yield { G };
     while (G.year < sv.year) {
@@ -316,7 +319,7 @@
   /** a short fingerprint of the whole game so far (to prove a replay matches) */
   function gameHash(G) {
     let h = 0;
-    for (const S of G.seasons) for (const tables of S.tiers) for (const tb of tables) h = PP.hashStep(h, S.year + ':' + (tb.finish || tb.seat).join(',') + ':' + (tb.c1 || []).join(','));
+    for (const S of G.seasons) for (const tables of S.tiers) for (const tb of tables) h = PP.hashStep(h, S.year + ':' + (tb.finish || tb.seat).join(',') + ':' + (tb.c1 || []).join(',') + ':' + (S.mgr ? tb.seat.map(c => S.mgr[c] + '/' + S.pay[c]).join(',') : ''));
     return h;
   }
 

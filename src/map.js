@@ -44,7 +44,7 @@
 
   /** push apart dots that touch (items [{x, y, r}], moved in place). Fixed passes and order, so always the same. */
   function separate(items, gap) {
-    for (let pass = 0; pass < 150; pass++) {
+    for (let pass = 0; pass < 600; pass++) {   // stops as soon as nothing touches (150 was not always enough on a phone in 2025: step 7a)
       let moved = false; const cell = 2 * Math.max(4, ...items.map(o => o.r)) + gap, grid = new Map();
       items.forEach((o, i) => { const k = Math.floor(o.x / cell) + ':' + Math.floor(o.y / cell); (grid.get(k) || grid.set(k, []).get(k)).push(i); });
       items.forEach((a, i) => {

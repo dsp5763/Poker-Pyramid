@@ -56,11 +56,12 @@ for (const [my, label] of [[myTop, 'tier 3 team'], [myLow, 'tier 8 team']]) {
     const before = total(G);
     const r = playOwn(G, decide, s === 1 ? { sessionAt: 5 } : s === 2 ? { seasonAt: 3 } : {});
     asks += r.asks;
-    check(total(G) === before, label + ' ' + G.year + ': a season keeps every chip (' + before + ' -> ' + total(G) + ')');
+    const pay = sum(Object.values(G.seasons[G.seasons.length - 1].pay));   // step 7a: managers are paid at the season's start
+    check(total(G) === before - pay, label + ' ' + G.year + ': a season keeps every chip, less the managers\' pay (' + before + ' - ' + pay + ' -> ' + total(G) + ')');
     const y = G.year;
     PP.advance(G);
     const paid = sum(D.clubs.map((c, i) => G.inP[i] ? D.score(i, G.year) : 0));
-    check(total(G) === before + paid, label + ' ' + y + '->' + G.year + ': the off-season adds exactly the income paid');
+    check(total(G) === before - pay + paid, label + ' ' + y + '->' + G.year + ': the off-season adds exactly the income paid');
   }
   check(asks > 10, label + ': the person was asked ' + asks + ' decisions over 4 seasons');
   check(G.seasons.some(S => S.mine && S.mine.some(m => m.record && m.record.length)), label + ': his hands were recorded for the replay');
@@ -89,8 +90,9 @@ for (const [my, label] of [[myTop, 'tier 3 team'], [myLow, 'tier 8 team']]) {
 }
 // a team's whole season handed to the computer gives the same result as the computer-only game
 {
-  const A = PP.newGame(D, 4242), B = PP.newGame(D, 4242); A.my = myTop;
-  PP.playSeason(A); PP.playSeason(B);
+  // (step 7a: you are a manager now, so both games have you; one hands the whole season to the computer at your first decision)
+  const A = PP.newGame(D, 4242), B = PP.newGame(D, 4242); A.my = myTop; B.my = myTop;
+  playOwn(A, () => ({ auto: 'season', as: '' })); PP.playSeason(B);
   check(PP.gameHash(A) === PP.gameHash(B), 'a season the computer plays for you matches the computer-only game');
 }
 console.log(passes + ' passed, ' + fails + ' failed');
