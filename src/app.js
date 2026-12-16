@@ -1,4 +1,4 @@
-/* Poker Pyramid, the page: the pyramid screen (step 1). */
+/* Poker Pyramid, the page: the pyramid screen (step 1), beside the map home screen (step 5, src/map.js). */
 (function () {
   const PP = window.PP, $ = id => document.getElementById(id);
   const D = PP.loadData(window.PP_RAW, window.PP_TEAMS_CSV);
@@ -7,6 +7,13 @@
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const fmt = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n.toLocaleString('en-US');
   const teamName = c => D.clubs[c].name;
+
+  // step 5: the map. "History" opens step 8's team history page in the side panel. G.my = your team, once there is one.
+  const MAP = PP.mapView($('map'), D, { my: () => (G && G.my != null ? G.my : -1), onHistory: c => { sel = c; tab('pyr'); show('team'); MAP.show(G.seasons[view], style, sel); $('side').scrollTop = 0; } });
+  const tab = which => { $('home').classList.toggle('pyr', which === 'pyr'); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === which)); if (which === 'map') MAP.redraw(); };
+  $('tabs').onclick = e => { if (e.target.dataset.tab) tab(e.target.dataset.tab); };
+  const fitHeader = () => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
+  window.addEventListener('resize', fitHeader); fitHeader();
 
   function newSeed() { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % 1e9; }
   function start(seed) { G = PP.newGame(D, seed); view = 0; sel = -1; $('seed').value = seed; render(); }
@@ -47,7 +54,7 @@
           const a = S.arrival[c], tag = a === 'new' ? '<span class="tag new">NEW</span>' : a === 'returned' ? '<span class="tag ret">BACK</span>' : '';
           const cl = D.clubs[c];
           h += '<div class="row' + (c === sel ? ' sel' : '') + '" data-c="' + c + '" title="' + esc(cl.name + ' · ' + cl.sport + ' · ' + cl.town + ', ' + cl.state + ' · ' + cl.region + ' · income ' + S.income[c]) + '">' +
-            '<span class="f">' + (S.played ? pos + 1 : '') + '</span><span class="t"><i>' + SPORT[cl.sport] + '</i>' + esc(cl.name) + tag + '</span>' +
+            '<span class="f">' + (S.played ? pos + 1 : '') + '</span><span class="t"><img src="' + PP.logoUrl(cl.id) + '" alt=""><i>' + SPORT[cl.sport] + '</i>' + esc(cl.name) + tag + '</span>' +
             '<span class="c' + (chips[pos] === 0 ? ' z' : '') + '">' + fmt(chips[pos]) + '</span>' + mv + '</div>';
         });
         h += '</div>';
@@ -56,6 +63,7 @@
     });
     $('pyr').innerHTML = h;
     if (screen !== 'pyr') show(screen);   // step 8: keep the open history screen in step
+    MAP.show(S, style, sel);
   }
 
   /* step 8: three screens (Pyramid, Results, Team history). Clicking any team (data-team, or a pyramid row) opens its history. */
@@ -70,6 +78,7 @@
     const q = '<div class="panel"><input id="tq" placeholder="Type a team name or town" size="30" list="teamlist" value="' + (sel >= 0 ? esc(teamName(sel)) : '') + '"> <span class="note">or click any team in the game</span></div>';
     $('hist').innerHTML = q + (sel >= 0 ? PP.history.team(G, sel, style) : '<div class="empty">Pick a team to follow it through the pyramid, season by season.</div>');
     $('tq').onchange = e => findTeam(e.target.value);
+    const spot = document.querySelector('[data-team-logo]'); if (spot) { const u = PP.logoUrl(D.clubs[+spot.dataset.teamLogo].id); if (u) { spot.innerHTML = '<img src="' + u + '" alt="" style="max-width:60px;max-height:60px">'; spot.style.border = '0'; spot.title = ''; } }   // step 5
   }
   function findTeam(v) {
     v = v.toLowerCase();
@@ -77,8 +86,8 @@
     if (c) { sel = c.i; show('team'); }
   }
   $('s-pyr').onclick = () => show('pyr'); $('s-res').onclick = () => show('res'); $('s-team').onclick = () => show('team');
-  document.addEventListener('click', e => { const el = e.target.closest('[data-team]'); if (el) { sel = +el.dataset.team; show('team'); window.scrollTo(0, 0); } });
-  $('pyr').onclick = e => { const r = e.target.closest('.row'); if (r) { sel = +r.dataset.c; show('team'); window.scrollTo(0, 0); } };
+  document.addEventListener('click', e => { const el = e.target.closest('[data-team]'); if (el) { sel = +el.dataset.team; show('team'); window.scrollTo(0, 0); $('side').scrollTop = 0; } });
+  $('pyr').onclick = e => { const r = e.target.closest('.row'); if (r) { sel = +r.dataset.c; show('team'); window.scrollTo(0, 0); $('side').scrollTop = 0; MAP.focus(sel); } };
   $('prev').onclick = () => { if (view > 0) { view--; render(); } };
   $('next').onclick = () => { if (view < G.seasons.length - 1) { view++; render(); } };
   $('play').onclick = () => { PP.playSeason(G); render(); };
@@ -90,7 +99,7 @@
   $('find').onchange = e => {
     const v = e.target.value.toLowerCase(), c = D.clubs.find(c => (c.name + ' — ' + c.town + ', ' + c.state).toLowerCase() === v) || D.clubs.find(c => c.name.toLowerCase().includes(v) || c.town.toLowerCase().includes(v));
     if (!c) return;
-    sel = c.i; show('team');
+    sel = c.i; show('team'); MAP.focus(sel);
   };
   start(newSeed());
 })();

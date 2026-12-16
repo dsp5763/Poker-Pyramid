@@ -25,6 +25,23 @@ main{padding:0 16px 40px}
 #team{margin:10px 16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);display:none}
 #team .path{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}#team .path span{font-size:10px;width:30px;text-align:center;border-radius:3px;padding:2px 0;background:#ffffff10}
 .legend{color:var(--dim);font-size:12px}
+/* step 5: the map home screen, with the pyramid beside it (a second tab at phone width) */
+#home{display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,36vw,940px);height:calc(100vh - var(--hh,60px))}
+#mapcol{position:relative;min-height:0;display:flex;flex-direction:column}#side{overflow:auto;border-left:1px solid var(--line)}
+#tabs{display:none}
+#map{flex:1;display:flex;flex-direction:column;min-height:0}
+.mbar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 10px;color:var(--dim);font-size:12px;border-bottom:1px solid var(--line)}
+.mbar button{padding:2px 8px;font-size:12px}.mtiers button[data-t]:not([data-t=all]){border-left:6px solid var(--c)}.mtiers button.off{opacity:.35}
+.msize i{display:inline-block;border:1px solid #ccc;border-radius:50%;vertical-align:middle;margin:0 3px 0 6px}
+.mwrap{position:relative;flex:1;min-height:0;overflow:hidden}.mwrap canvas{display:block;cursor:grab}
+.mnote{position:absolute;left:10px;bottom:8px;color:var(--dim);font-size:12px;pointer-events:none;text-shadow:0 1px 2px #000}
+.mcard{display:none;position:absolute;top:10px;left:10px;width:250px;background:#0b100eee;border:1px solid var(--line);border-radius:10px;padding:10px;line-height:1.5}
+.mcard img{display:block;max-width:72px;max-height:72px;margin-bottom:6px}.mcard .mx{float:right;padding:0 6px}.mcard .mh{margin-top:6px}
+.tdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.row .t img{width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:4px}
+@media (max-width:900px){#tabs{display:flex;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line)}#tabs button.on{border-color:var(--gold);color:var(--gold)}
+  #home{display:block;height:auto}#mapcol{height:calc(100vh - var(--hh,60px) - 44px)}#side{border:0}
+  #home.pyr #mapcol,#home:not(.pyr) #side{display:none}}
 /* step 8: history screens */
 [hidden]{display:none!important}
 #hist .tables{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}#hist .tier:first-child .tables{grid-template-columns:minmax(310px,430px);justify-content:start}
@@ -54,11 +71,12 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
   <div class="grp"><input id="find" placeholder="Find a team or town" size="18" list="teamlist"><datalist id="teamlist"></datalist></div>
   <div class="grp"><label for="seed">Seed</label><input id="seed" size="10"><button id="new">New game</button></div>
 </header>
-<div id="summary"></div>
-<main id="pyr"></main>
-<main id="hist" hidden></main>
+<nav id="tabs"><button data-tab="map" class="on">Map</button><button data-tab="pyr">Pyramid</button></nav>
+<div id="home"><section id="mapcol"><div id="map"></div></section>
+<aside id="side"><div id="summary"></div><main id="pyr"></main><main id="hist" hidden></main></aside></div>
 <script>/*@data*/</script>
 <script>/*@include core.js*/</script>
 <script>/*@include pyramid.js*/</script>
 <script>/*@include history.js*/</script>
+<script>/*@include map.js*/</script>
 <script>/*@include app.js*/</script>
