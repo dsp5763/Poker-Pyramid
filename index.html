@@ -724,6 +724,8 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
   /** design.md, "A season" (owner, 15-16 Dec 2026): the poker league (tiers 1-5) plays tournaments to one winner with a capped buy-in;
       every tier below plays a fixed 8 hands a table with the full stack. */
   const TOP_TIER_CAP = 1000;        // the poker league's buy-in maximum; chips above it sit out, unaffected, and return to the team after the session
+  const EARLY_CAP = 500, EARLY_CAP_UNTIL = 1980;   // owner, 16 Dec 2026: a smaller cap in the early years, so teams keep a reserve for the relegation buy-in (switch year: see design.md)
+  const capFor = y => y < EARLY_CAP_UNTIL ? EARLY_CAP : TOP_TIER_CAP;
   const REL_CAP = 200;              // the second buy-in for a relegation table or heads-up, from the team's bank (less if that's all it has)
   const TOP_TIER_MAX_HANDS = 20000; // effectively unlimited: the session plays until only the champion has chips (a finite cap so a bug can't hang it)
   const OTHER_TIER_HANDS = 8;       // every tier below the poker league plays exactly this many hands; the chip standings after them decide promotion and relegation
@@ -742,7 +744,7 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     const D = G.D, tables = S.tiers[t], L = LEAGUE[t], start = {}, sitOut = {}, home = {};
     const groups = tables.map((tb, j) => tb.seat.map(c => {
       start[c] = G.chips[c]; home[c] = j;
-      const stake = Math.min(G.chips[c], TOP_TIER_CAP); sitOut[c] = G.chips[c] - stake;
+      const stake = Math.min(G.chips[c], capFor(S.year)); sitOut[c] = G.chips[c] - stake;
       return { id: c, chips: stake, style: stubManagerStyle(G, c), mgr: c };
     }));
     const key = S.year + '|t' + (t + 1);
@@ -840,28 +842,23 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
       (L[B - 1] = L[B - 1] || []).push({ c, cls: 3, fin: k, from: -1, ret: G.ever[c] });
       G.inP[c] = true; G.ever[c] = true;
     });
-    // 4. fit the tiers to their sizes, top down: a tier with too many sends its lowest down, and (usually) one with too
-    // few takes the best from below to top back up to its target. The one exception: the tier right above the bottom
-    // one, while the bottom tier is still too small to have caught up to proper doubling (fewer than twice this tier's
-    // own tables) -- typically for some years just after a new tier opens. During that stretch, this tier only tops up
-    // to the 3-seat minimum its fixed table count needs; past that floor, its slack flows on down instead of being
-    // borrowed straight back. That's what lets a newly opened bottom tier actually fill up over the next few seasons
-    // (design.md, "Growing the pyramid"), rather than this tier refilling to its full (6-seat) target from below every
-    // single season and undoing most of that season's relegations. Once the bottom tier has caught up, this tier goes
-    // back to filling all the way, same as any other tier. The bottom tier itself takes whatever lands there -- there
-    // is nothing below it to borrow from or push to.
+    // 4. fit the tiers to their sizes, top down: a tier with too many sends its lowest down, and one with too few is filled from below
+    // (upKey). Every tier but the bottom one is always full (owner, 16 Dec 2026; this replaces the 15 Dec exception that let the tier above
+    // a new bottom tier stay part-empty). The bottom tier takes whatever lands there.
     let M = 0; for (const l of L) if (l) M += l.length;
     const sizes = tierSizes(M);
     const key = (a, b) => a.cls - b.cls || a.fin - b.fin || G.chips[b.c] - G.chips[a.c] || a.c - b.c;
+    // owner, 16 Dec 2026: higher tiers are always full first. An empty place is filled from the tier below by promoting another team ("double
+    // promotion"): the best finishers who stayed there first, then teams that had just come up, then newcomers; a team that was just relegated
+    // only comes back up if nobody else is left.
+    const UP = [0, 3, 1, 2], upKey = (a, b) => UP[a.cls] - UP[b.cls] || a.fin - b.fin || G.chips[b.c] - G.chips[a.c] || a.c - b.c;
     for (let t = 0; t < sizes.length - 1; t++) {
       const cur = L[t] = (L[t] || []).sort(key);
       while (cur.length > sizes[t]) { const e = cur.pop(); e.cls = 1; (L[t + 1] = L[t + 1] || []).push(e); }
-      const immature = t >= LT && t === sizes.length - 2 && tableCount(sizes, t + 1) < tableCount(sizes, t);
-      const need = immature ? Math.min(sizes[t], MIN_SEATS * tableCount(sizes, t)) : sizes[t];
-      while (cur.length < need) {
+      while (cur.length < sizes[t]) {
         let u = t + 1; while (u < L.length && !(L[u] && L[u].length)) u++;
         if (u >= L.length) break;
-        L[u].sort(key); const e = L[u].shift(); e.cls = 2; cur.push(e);
+        L[u].sort(upKey); const e = L[u].shift(); e.cls = 2; cur.push(e);
       }
     }
     const bt = sizes.length - 1, bottom = L[bt] = (L[bt] || []).sort(key);
@@ -873,7 +870,7 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     if (sizes.length > B) ev.newTier = true;
     for (let t = sizes.length; t < L.length; t++) if (L[t] && L[t].length) throw new Error('tier fit left teams over');
     // 5. tables: each tier's teams split into its regions. The bottom tier's own table count comes from how many teams
-    // actually landed there (realSizes), not the aggregate target (sizes) -- see the comment above step 4.
+    // actually landed there (realSizes).
     const realSizes = sizes.slice(); realSizes[bt] = L[bt].length;
     const arrival = {}, tiers = [];
     for (let t = 0; t < sizes.length; t++) {
@@ -979,7 +976,7 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     return out;
   }
 
-  Object.assign(PP, { SEATS, LEAGUE, LT, LEAGUE_SIZE, TOP_TIER_CAP, REL_CAP, tierSizes, tableCount, newGame, playSeason, advance, gameHash, nameTier, MIX, stubManagerStyle, tieBreak,
+  Object.assign(PP, { SEATS, LEAGUE, LT, LEAGUE_SIZE, TOP_TIER_CAP, EARLY_CAP, EARLY_CAP_UNTIL, capFor, REL_CAP, tierSizes, tableCount, newGame, playSeason, advance, gameHash, nameTier, MIX, stubManagerStyle, tieBreak,
     LEAGUE_NAME_SETS, leagueNames: () => LEAGUE_NAME_SETS[LEAGUE_NAME_SET].slice(), setLeagueNames: k => { if (LEAGUE_NAME_SETS[k]) LEAGUE_NAME_SET = k; } });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
