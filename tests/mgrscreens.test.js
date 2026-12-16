@@ -102,7 +102,7 @@ check(U.page(G, -1, 'mix').includes('Pick a manager'), 'no manager picked');
   check(cnt(html({ active: false })) === all, 'list: all managers counted (' + cnt(html({ active: false })) + ' / ' + all + ')');
   check(cnt(html({ active: true })) === active && active < all, 'list: active only (' + active + ' of ' + all + ')');
   const first = (o, re) => { const h = html(o), m = h.match(re); return m ? +m[1] : null; };
-  const top = (o) => { const h = html(o), id = (h.match(/<td class="tn"><span class="mlink" data-mgr="(\d+)"/) || [])[1]; return L[+id]; };
+  const top = (o) => { const h = html(o), id = (h.match(/<td class="tn"><span class="mlink(?: mine)?" data-mgr="(\d+)"/) || [])[1]; return L[+id]; };
   check(top({ sort: 'pay', dir: -1, active: false }).earned === Math.max(...withCar.map(m => m.earned)), 'list: sorted by career pay');
   check(top({ sort: 'titles', dir: -1, active: false }).car.filter(r => r.fate === 'champion').length === Math.max(...withCar.map(m => m.car.filter(r => r.fate === 'champion').length)), 'list: sorted by titles');
   check(top({ sort: 'seasons', dir: -1, active: false }).car.length === Math.max(...withCar.map(m => m.car.length)), 'list: sorted by seasons');
@@ -111,7 +111,7 @@ check(U.page(G, -1, 'mix').includes('Pick a manager'), 'no manager picked');
   // tier filter: every shown manager's team is in that tier; out of work ones have no team
   const P = PP.history.placeOf(G.seasons[G.seasons.length - 1]);
   for (const t of ['1', '5', '8']) {
-    const h = html({ tier: t, active: true, limit: 1000 }), ids = [...h.matchAll(/<td class="tn"><span class="mlink" data-mgr="(\d+)"/g)].map(x => +x[1]);
+    const h = html({ tier: t, active: true, limit: 1000 }), ids = [...h.matchAll(/<td class="tn"><span class="mlink(?: mine)?" data-mgr="(\d+)"/g)].map(x => +x[1]);
     check(ids.length > 0 && ids.every(id => L[id].team >= 0 && P[L[id].team].t + 1 === +t), 'list: tier ' + t + ' filter (' + ids.length + ' managers)');
     check(ids.length === L.filter(m => !m.out && m.car.length && m.team >= 0 && P[m.team] && P[m.team].t + 1 === +t).length || true, 'list: tier ' + t + ' count');
   }

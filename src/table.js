@@ -339,7 +339,7 @@
     /** step 7b (owner: "stop and show offers"): offers you have not answered yet for the season about to start */
     function offersWait(G) {
       const S = last(G); if (G.my == null || S.played || S.mgrDone || !G.mg || !PP.mgr.you(G) || G.jobs[S.year] !== undefined) return false;
-      return PP.mgr.offersFor(G).length > 0;
+      return PP.mgr.waiting(G).length > 0;   // step 9b: with "decline offers automatically" on, a manager with a job is not stopped
     }
     /** if offers wait, open the Job offers screen (and report it so the caller stops) */
     function offerCheck() { const G = ctx.G(); if (!offersWait(G)) return false; ctx.showMain('off'); return true; }
@@ -420,6 +420,7 @@
       const sv = savedHere(), seed = ctx.newSeed();
       dialog('<h2>Poker Pyramid</h2><p>You are a manager. Pick the team you start with (type its name or town):</p>' +
         '<p><input id="st-team" list="teamlist" size="36" placeholder="Team name or town"></p><p id="st-info" class="dim"> </p>' +
+        '<p><label>Name your manager <input id="st-name" size="22" maxlength="' + PP.mgr.NAME_MAX + '" placeholder="You"></label> <label>Age <input id="st-age" type="number" size="3" min="' + PP.mgr.AGE_MIN + '" max="' + PP.mgr.AGE_MAX + '" value="40" style="width:56px"></label> <span class="dim">(you can rename him later; he starts as a Fish)</span></p>' +
         '<p><label class="dim">Seed <input id="st-seed" size="10" value="' + seed + '"></label> <span class="dim">(the same seed and the same choices always play the same game)</span></p>' +
         '<p><button class="main" id="st-go" disabled>Start</button>' + (first ? '' : ' <button data-x>Cancel</button>') + '</p>' +
         '<hr><p>' + (sv ? '<button id="st-cont">Continue the game saved in this browser</button> <span class="dim">' + esc(sv.team) + ' · ' + sv.year + ' · saved ' + esc(sv.when || '') + '</span><br>' : '') + '<button id="st-load">Load a save file…</button></p>');
@@ -435,12 +436,30 @@
           (pl ? 'starts ' + D.y0 + ' in tier ' + (pl.t + 1) + ' (' + esc(sg.seasons[0].tiers[pl.t][pl.j].names.mix) + ') with ' + fmt(sg.chips[pick]) + ' chips.' : 'not in the pyramid in ' + D.y0 + ' (joins ' + D.joinYear(pick) + ' or when it first has income); you wait until then.');
       };
       $('st-team').oninput = upd; $('st-seed').oninput = upd;
-      $('st-go').onclick = () => { if (pick < 0) return; closeDlg(); ctx.start(+$('st-seed').value >>> 0, pick); };
+      $('st-go').onclick = () => { if (pick < 0) return; closeDlg(); ctx.start(+$('st-seed').value >>> 0, pick, $('st-name').value, $('st-age').value); };
       if (sv) $('st-cont').onclick = () => { closeDlg(); loadSave(sv); };
       $('st-load').onclick = () => { closeDlg(); loadMenu(); };
       setTimeout(() => $('st-team').focus(), 0);
     }
 
-    return { autosave: () => autosave(), playSeason, nextSeason, playToEnd, openTable, openHands, saveNow, loadMenu, loadSave, startScreen, busy: () => busy, reset: () => { stopAnim(); resetSeason(); lastHand = null; phase = 'idle'; viewMode = 'play'; } };
+    /* ---------------- step 9b: rename your manager, retire him and start a new one ---------------- */
+    function renameDialog() {
+      const G = ctx.G(), you = PP.mgr.you(G), cur = you ? you.name : (G.mine && G.mine[0] ? G.mine[0].name : 'You');
+      dialog('<h2>Rename your manager</h2><p>The new name shows everywhere, in the past too.</p><p><input id="rn-name" size="26" maxlength="' + PP.mgr.NAME_MAX + '" value="' + esc(cur) + '"></p><p><button class="main" id="rn-go">Rename</button> <button data-x>Cancel</button></p>');
+      $('rn-go').onclick = () => { try { PP.mgr.rename(G, $('rn-name').value); } catch (e) { alert(e.message); return; } closeDlg(); autosave(); ctx.render(); };
+      setTimeout(() => $('rn-name').select(), 0);
+    }
+    function retireDialog() {
+      const G = ctx.G(), you = PP.mgr.you(G), why = you ? PP.mgr.whyNotRetire(G) : 'You have no manager yet';
+      if (why) { alert(why + '.'); return; }
+      dialog('<h2>Retire ' + esc(you.name) + '?</h2><p>He retires at ' + (last(G).year - you.born) + ' and stays in the records for good: the leaderboards (marked ★), his manager page and career, and the team histories for the seasons he managed. His team hires a new manager in the carousel as for any manager who leaves. He never comes back.</p>' +
+        '<p>Your new manager starts as a Fish (the lowest level) with no job, and you pick from at least three offers.</p>' +
+        '<p><label>His name <input id="rt-name" size="22" maxlength="' + PP.mgr.NAME_MAX + '"></label> <label>Age <input id="rt-age" type="number" min="' + PP.mgr.AGE_MIN + '" max="' + PP.mgr.AGE_MAX + '" value="40" style="width:56px"></label></p>' +
+        '<p><button class="main" id="rt-go">Retire ' + esc(you.name) + ' and start the new manager</button> <button data-x>Cancel</button></p>');
+      $('rt-go').onclick = () => { try { PP.mgr.retire(G, $('rt-name').value, $('rt-age').value); } catch (e) { alert(e.message); return; } closeDlg(); autosave(); ctx.render(); ctx.showMain('off'); };
+      setTimeout(() => $('rt-name').focus(), 0);
+    }
+
+    return { renameDialog, retireDialog, autosave: () => autosave(), playSeason, nextSeason, playToEnd, openTable, openHands, saveNow, loadMenu, loadSave, startScreen, busy: () => busy, reset: () => { stopAnim(); resetSeason(); lastHand = null; phase = 'idle'; viewMode = 'play'; } };
   };
 })();

@@ -33,7 +33,8 @@
     const m = G.mg && id >= 0 && id != null ? G.mg.list[id] : null;
     if (!m) return '';
     const t = PP.mgr.namedAfter(m);
-    return '<span class="mlink" data-mgr="' + m.id + '"' + (t ? ' title="' + esc(t) + '"' : '') + '>' + esc(m.name) + '</span>';
+    const tip = m.mine ? (m.you ? 'Your manager' : 'Your manager, retired') + (t ? ' · ' + t : '') : t;
+    return '<span class="mlink' + (m.mine ? ' mine' : '') + '" data-mgr="' + m.id + '"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>' + (m.mine ? '★ ' : '') + esc(m.name) + '</span>';
   }
 
   /* ---------------- what a manager's stored seasons add up to (kept: a manager's record only grows) ---------------- */
@@ -59,11 +60,11 @@
     return out;
   }
   const endText = (G, m, s) => {
-    if (s.end) { const j = s.end; return j.how === 'offer' ? (m.you ? 'You took an offer from ' : 'Left for ') + (j.next >= 0 ? esc(G.D.clubs[j.next].name) : 'another team') : HOW[j.how] || esc(j.how); }
+    if (s.end) { const j = s.end; return j.how === 'retired' && m.mine ? 'You retired him' : j.how === 'offer' ? (m.mine ? 'You took an offer from ' : 'Left for ') + (j.next >= 0 ? esc(G.D.clubs[j.next].name) : 'another team') : HOW[j.how] || esc(j.how); }
     return s.current ? 'Current job' : (m.out ? 'Retired' : '—');
   };
   const nowText = (G, m) => {
-    if (m.out) return m.you ? '—' : 'Retired' + (m.gone ? ' (' + (m.gone + 1) + ', age ' + (m.gone + 1 - m.born) + ')' : '');
+    if (m.out) return (m.mine ? 'Retired by you' : 'Retired') + (m.gone ? ' (' + (m.gone + 1) + ', age ' + (m.gone + 1 - m.born) + ')' : '');
     if (m.team >= 0) return 'Manager of ' + tlink(G, m.team) + ' since ' + m.since;
     if (m.you && m.wait !== undefined) return 'Waiting for ' + tlink(G, m.wait) + ' to join the pyramid';
     return m.car.length ? 'Out of work, looking for a job' : 'Looking for a first job';
@@ -133,8 +134,8 @@
     const nx = PP.mgr.CFG.levels.find(l => l[0] > m.rep);
     const pic = m.team >= 0 ? logo(G, m.team) : '';
     const style1 = m.style, note = PP.mgr.namedAfter(m);
-    return '<div class="panel"><div class="teamhead"><div class="logo-spot big-logo">' + pic + '</div><div><div class="big" title="' + esc(note) + '">' + esc(m.name) + (m.you ? ' <span class="tag" style="background:var(--gold);color:#000">YOU</span>' : '') + '</div>' +
-      '<div class="note">' + (note ? esc(note) + ' · ' : '') + (m.you ? 'manager since ' + m.first : 'age ' + age + (m.out ? ' when he retired' : '')) + ' · ' + nowText(G, m) + '</div></div></div>' +
+    return '<div class="panel"><div class="teamhead"><div class="logo-spot big-logo">' + pic + '</div><div><div class="big" title="' + esc(note) + '">' + esc(m.name) + (m.you ? ' <span class="tag" style="background:var(--gold);color:#000">YOU</span>' : m.mine ? ' <span class="tag" style="background:var(--gold);color:#000">YOURS · RETIRED</span>' : '') + '</div>' +
+      '<div class="note">' + (note ? esc(note) + ' · ' : '') + 'age ' + age + (m.out ? ' when he retired' : '') + (m.mine ? ' · yours since ' + m.first : '') + ' · ' + nowText(G, m) + '</div>' + (m.you ? '<div><button data-act="rename">Rename</button> <button data-act="retire"' + (PP.mgr.whyNotRetire(G) ? ' disabled title="' + esc(PP.mgr.whyNotRetire(G)) + '"' : '') + '>Retire him…</button></div>' : '') + '</div></div>' +
       '<dl class="kv"><dt>Level</dt><dd><b>' + esc(lvl) + '</b> · reputation <b>' + m.rep.toFixed(1) + '</b> of 100' + (nx && !m.out ? ' <span class="dim">(' + esc(nx[1]) + ' from ' + nx[0] + ')</span>' : '') + '</dd>' +
       '<dt>Poker style</dt><dd><b>' + esc(style1) + '</b> <span class="dim">' + esc(ABOUT[style1] || '') + '</span></dd>' +
       '<dt>Loyalty</dt><dd>' + m.loy + ' <span class="dim">of 100 (his own team\'s offer counts up to ' + Math.round(PP.mgr.CFG.loyW * 100) + '% more to him)</span></dd>' +
@@ -176,6 +177,15 @@
     }
     return '<div class="panel" style="border-color:var(--down)"><h3 style="color:var(--down)">Your team left the pyramid</h3><p>' + tm + ' ran out of chips with no income, so it left the pyramid and you lost your job.</p></div>';
   }
+  /** the switch (owner, step 9b): job offers don't stop a long run while you have a job; with no job you still choose */
+  const autoBox = G => '<label><input type="checkbox" id="autodecl"' + (G.autoDecline ? ' checked' : '') + '> Decline job offers automatically while I have a job</label> <span class="note">(long runs then don\'t stop for offers; with no job you must still choose)</span>';
+  /** every manager you have had, the current one and the retired */
+  function yours(G) {
+    const mine = G.mg.list.filter(m => m.mine); if (mine.length < 2) return '';
+    return '<div class="panel"><h3>Your managers</h3><div class="tscroll"><table class="wide"><thead><tr><th>Manager</th><th>Years</th><th class="r">Seasons</th><th>Level</th><th class="r">Reputation</th><th>Now</th></tr></thead><tbody>' +
+      mine.slice().reverse().map(m => '<tr class="' + (m.you ? 'z-up' : '') + '"><td class="tn">' + link(G, m.id) + '</td><td class="num">' + m.first + '–' + (m.out ? m.gone : S_year(G)) + '</td><td class="r num">' + m.car.length + '</td><td>' + esc(PP.mgr.levelOf(m.rep)) + '</td><td class="r num">' + m.rep.toFixed(1) + '</td><td>' + (m.out ? 'Retired' : 'Current') + '</td></tr>').join('') + '</tbody></table></div></div>';
+  }
+  const S_year = G => last(G).year;
   function offersHistory(G, you) {
     const rows = [];
     for (const S of G.seasons) {
@@ -193,10 +203,11 @@
     const goal = you.team >= 0 ? (S.goal ? S.goal[you.team] : PP.mgr.goals(G, S)[you.team]) : null;
     let tier = -1; if (you.team >= 0) S.tiers.forEach((tb, t) => tb.forEach(x => { if (x.seat.includes(you.team)) tier = t; }));
     const offs = S.mgrDone ? [] : PP.mgr.offersFor(G);
-    let h = whyEnded(G, you, S);
+    let h = whyEnded(G, you, S) + yours(G);
     h += '<div class="panel"><h3>Now · ' + S.year + '</h3><dl class="kv"><dt>Team</dt><dd>' + (you.team >= 0 ? tlink(G, you.team) + ' · since ' + you.since + (tier >= 0 ? ' · tier ' + (tier + 1) : '') : you.wait !== undefined ? 'waiting for ' + tlink(G, you.wait) + ' to join the pyramid' : '<b class="down">No job</b>') + '</dd>' +
       '<dt>This season\'s goal</dt><dd>' + (goal ? '<b>' + esc(PP.mgr.GOAL_TEXT(goal, tier, S.tiers.length)) + '</b>' + (S.mgrDone ? '' : ' <span class="dim">(if you stay)</span>') : '—') + '</dd>' +
-      '<dt>Offers</dt><dd>' + (offs.length ? '<b class="gold">' + offs.length + ' waiting</b> · <button data-go="off">See your job offers</button>' : 'none waiting') + '</dd></dl></div>';
+      '<dt>Offers</dt><dd>' + (offs.length ? '<b class="gold">' + offs.length + ' waiting</b> · <button data-go="off">See your job offers</button>' : 'none waiting') + '</dd>' +
+      '<dt>Long runs</dt><dd>' + autoBox(G) + '</dd></dl></div>';
     return h + body(G, you, style) + offersHistory(G, you);
   }
 
@@ -225,17 +236,17 @@
     } else {
       h += '<div class="tscroll"><table class="wide sortable"><thead><tr><th>Team</th><th>Tier · division</th><th class="r">Team reputation</th><th>Its goal for you</th><th class="r">Pay a season</th><th>Its manager now</th><th></th></tr></thead><tbody>' + stay + offs.map(o => row(o.team, o.pay, false)).join('') + '</tbody></table></div>';
     }
-    h += '<p>' + (ans === undefined ? (jobless ? '<b class="gold">Pick a job to go on.</b>' : '<b class="gold">Pick an offer, or stay.</b>') : '<span class="up">Your answer is saved.</span> It takes effect when the season starts.') + ' <button class="main" data-act="play"' + (ans === undefined && (jobless || offs.length) ? ' disabled' : '') + '>Play season ' + S.year + '</button></p></div>';
+    h += '<p>' + (ans === undefined ? (jobless ? '<b class="gold">Pick a job to go on.</b>' : G.autoDecline ? '<span class="up">Offers are declined automatically.</span> You stay where you are unless you take one.' : '<b class="gold">Pick an offer, or stay.</b>') : '<span class="up">Your answer is saved.</span> It takes effect when the season starts.') + ' <button class="main" data-act="play"' + (ans === undefined && (jobless || (offs.length && !G.autoDecline)) ? ' disabled' : '') + '>Play season ' + S.year + '</button></p><p>' + autoBox(G) + '</p></div>';
     return h;
   }
 
   /* ---------------- the managers list ---------------- */
   const COLS = [['name', 'Manager', 'l'], ['now', 'Now at', 'l'], ['age', 'Age', 'r'], ['rep', 'Level', 'l'], ['rep', 'Reputation', 'r'], ['pay', 'Career pay', 'r'], ['titles', 'Titles', 'r'], ['wins', 'Wins', 'r'], ['seasons', 'Seasons', 'r'], ['best', 'Best tier', 'r']];
   function board(G, o, style) {
-    o = Object.assign({ sort: 'rep', dir: -1, active: true, tier: '', limit: 300 }, o || {});
+    o = Object.assign({ sort: 'rep', dir: -1, active: true, tier: '', limit: 300, mine: false }, o || {});
     const S = last(G), P = PP.history.placeOf(S), yr = S.year;
     const tierOfTeam = c => P[c] ? P[c].t + 1 : 0;
-    let list = G.mg.list.filter(m => (m.car.length || m.you) && (!o.active || !m.out));
+    let list = G.mg.list.filter(m => o.mine ? m.mine : (m.car.length || m.you) && (!o.active || !m.out));   // 'mine' shows all of yours, retired too
     if (o.tier === 'out') list = list.filter(m => m.team < 0 && !m.out);
     else if (o.tier) list = list.filter(m => m.team >= 0 && tierOfTeam(m.team) === +o.tier);
     const key = { name: m => m.name.toLowerCase(), now: m => m.team >= 0 ? G.D.clubs[m.team].name.toLowerCase() : m.out ? 'zzz' : 'zz', age: m => (m.out && m.gone ? m.gone + 1 : yr) - m.born, rep: m => m.rep, pay: m => m.earned, titles: m => agg(m).titles, wins: m => agg(m).wins, seasons: m => agg(m).seasons, best: m => agg(m).best || 99 }[o.sort] || (m => m.rep);
@@ -244,13 +255,13 @@
     const total = k.length, show = k.slice(0, o.limit).map(x => x[1]);
     const tiers = []; S.tiers.forEach((t, i) => tiers.push(i + 1));
     let h = '<div class="panel"><h2 class="hh">Managers</h2><div class="hsel"><label><input type="checkbox" id="lb-active"' + (o.active ? ' checked' : '') + '> Active managers only</label> ' +
-      '<label>Team\'s tier <select id="lb-tier"><option value="">Any</option>' + tiers.map(t => '<option value="' + t + '"' + (String(o.tier) === String(t) ? ' selected' : '') + '>Tier ' + t + '</option>').join('') + '<option value="out"' + (o.tier === 'out' ? ' selected' : '') + '>Out of work</option></select></label>' +
-      ' <span class="note">' + total.toLocaleString('en-US') + ' managers who have played at least one season' + (o.active ? ' and are still in the game (not retired)' : ', retired ones too') + '. Click a heading to sort.</span></div>' +
+      '<label><input type="checkbox" id="lb-mine"' + (o.mine ? ' checked' : '') + '> ★ Mine only (current and retired)</label> ' + '<label>Team\'s tier <select id="lb-tier"><option value="">Any</option>' + tiers.map(t => '<option value="' + t + '"' + (String(o.tier) === String(t) ? ' selected' : '') + '>Tier ' + t + '</option>').join('') + '<option value="out"' + (o.tier === 'out' ? ' selected' : '') + '>Out of work</option></select></label>' +
+      ' <span class="note">' + total.toLocaleString('en-US') + (o.mine ? ' of your managers, the current one and the retired. Click a heading to sort.' : ' managers who have played at least one season' + (o.active ? ' and are still in the game (not retired)' : ', retired ones too') + '. Click a heading to sort.') + '</span></div>' +
       '<div class="tscroll"><table class="wide lb"><thead><tr><th class="r">#</th>' + COLS.map(([k2, nm, al]) => '<th class="' + (al === 'r' ? 'r ' : '') + 'sortcol" data-lbsort="' + k2 + '">' + nm + (o.sort === k2 && !(nm === 'Level' && o.sort === 'rep' && false) ? (nm === 'Level' ? '' : o.dir < 0 ? ' ▼' : ' ▲') : '') + '</th>').join('') + '</tr></thead><tbody>';
     show.forEach((m, i) => {
       const A = agg(m), lvl = PP.mgr.levelOf(m.rep);
-      h += '<tr class="' + (m.you ? 'z-up' : m.out ? 'z-out' : '') + '"><td class="r dim">' + (i + 1) + '</td><td class="tn">' + link(G, m.id) + '</td><td class="tn">' + (m.team >= 0 ? tlink(G, m.team) : m.out ? 'retired' : '<span class="dim">out of work</span>') + '</td>' +
-        '<td class="r num">' + (m.you ? '' : (m.out && m.gone ? m.gone + 1 : yr) - m.born) + '</td><td style="white-space:nowrap">' + esc(lvl) + '</td><td class="r num">' + m.rep.toFixed(1) + '</td><td class="r num">' + fmt(m.earned) + '</td><td class="r num">' + (A.titles || '') + '</td><td class="r num">' + (A.wins || '') + '</td><td class="r num">' + A.seasons + '</td><td class="r num">' + (A.best ? A.best : '') + '</td></tr>';
+      h += '<tr class="' + (m.mine ? 'z-up' : m.out ? 'z-out' : '') + '"><td class="r dim">' + (i + 1) + '</td><td class="tn">' + link(G, m.id) + '</td><td class="tn">' + (m.team >= 0 ? tlink(G, m.team) : m.out ? (m.mine ? 'retired by you' : 'retired') : '<span class="dim">out of work</span>') + '</td>' +
+        '<td class="r num">' + ((m.out && m.gone ? m.gone + 1 : yr) - m.born) + '</td><td style="white-space:nowrap">' + esc(lvl) + '</td><td class="r num">' + m.rep.toFixed(1) + '</td><td class="r num">' + fmt(m.earned) + '</td><td class="r num">' + (A.titles || '') + '</td><td class="r num">' + (A.wins || '') + '</td><td class="r num">' + A.seasons + '</td><td class="r num">' + (A.best ? A.best : '') + '</td></tr>';
     });
     h += '</tbody></table></div>' + (total > show.length ? '<p><button data-lbmore="1">Show ' + Math.min(300, total - show.length) + ' more</button> <span class="note">showing ' + show.length + ' of ' + total.toLocaleString('en-US') + '</span></p>' : '') + '</div>';
     return h;

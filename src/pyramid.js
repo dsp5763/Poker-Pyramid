@@ -370,7 +370,7 @@
   function saveGame(G, mid) {
     const S = G.seasons[G.seasons.length - 1], log = {};
     for (const k in G.log) log[k] = G.log[k].map(encD).join(' ');
-    return { game: 'poker-pyramid', v: 3, seed: G.seed, my: G.my0 != null ? G.my0 : G.my, jobs: Object.assign({}, G.jobs), year: S.year, played: !!S.played, mid: !!mid && !S.played, auto: Object.assign({}, G.auto), autoRest: Object.assign({}, G.autoRest), log, hash: gameHash(G), ...(G.endless ? { endless: true } : {}) };
+    return { game: 'poker-pyramid', v: 3, seed: G.seed, my: G.my0 != null ? G.my0 : G.my, jobs: Object.assign({}, G.jobs), year: S.year, played: !!S.played, mid: !!mid && !S.played, auto: Object.assign({}, G.auto), autoRest: Object.assign({}, G.autoRest), log, hash: gameHash(G), ...(G.endless ? { endless: true } : {}), ...(G.mine ? { mine: G.mine.map(e => Object.assign({}, e)) } : {}), ...(G.autoDecline ? { autoDecline: true } : {}) };
   }
   /** Loading, as a generator (so the page can show progress): yields { G } first, then ticks; it ends where the save was made, or yields
       the { need } the save stopped at (a save made in the middle of your table). */
@@ -379,6 +379,8 @@
     if (sv && sv.game === 'poker-pyramid' && sv.v === 2) throw new Error('This save was made before the game was rebalanced (step 9) and no longer loads. Please start a new game.');
     if (!sv || sv.game !== 'poker-pyramid' || sv.v !== 3) throw new Error('This is not a Poker Pyramid save.');
     const G = newGame(D, sv.seed); G.my = sv.my; G.jobs = Object.assign({}, sv.jobs || {}); G.auto = Object.assign({}, sv.auto); G.autoRest = Object.assign({}, sv.autoRest); G.endless = !!sv.endless;
+    if (sv.mine) G.mine = sv.mine.map(e => ({ name: String(e.name), age: +e.age, ...(e.ret !== undefined ? { ret: +e.ret } : {}) }));   // step 9b: your managers' names, ages and retirements
+    if (sv.autoDecline) G.autoDecline = true;
     for (const k in sv.log) G.log[k] = sv.log[k] ? sv.log[k].split(' ').map(decD) : [];
     yield { G };
     while (G.year < sv.year) {
@@ -387,6 +389,7 @@
       advance(G); yield { tick: 0, year: G.year };
     }
     if (sv.played || sv.mid) yield* seasonSteps(G, true);
+    else if (PP.mgr) PP.mgr.sync(G);   // a save made between seasons: the retirement made before this season has happened
     return G;
   }
 
