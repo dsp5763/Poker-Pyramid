@@ -1,11 +1,17 @@
 /* node tests/pyramid.test.js : runs 1920-2025 and checks the pyramid rules every season, and that a seed replays exactly. */
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
-for (const f of ['core.js', 'pyramid.js']) {
+for (const f of ['rng.js', 'core.js', 'pyramid.js', 'holdem.js']) {
   const src = fs.readFileSync(path.join(root, 'src', f), 'utf8');
-  if (/Math\.random/.test(src)) throw new Error('Math.random found in ' + f);
-  eval(src);
+  if (/Math\.random\s*\(/.test(src)) throw new Error('Math.random found in ' + f);
 }
+// required (not eval'd), so each file's own require('./rng.js') resolves against src/, not tests/.
+// rng.js and holdem.js export via module.exports in node instead of setting globalThis.PP, so attach them here too.
+globalThis.PP = globalThis.PP || {};
+globalThis.PP.rng = require(path.join(root, 'src', 'rng.js'));
+require(path.join(root, 'src', 'core.js'));
+require(path.join(root, 'src', 'pyramid.js'));
+globalThis.PP.holdem = require(path.join(root, 'src', 'holdem.js'));
 const PP = globalThis.PP;
 const D = PP.loadData(JSON.parse(fs.readFileSync(path.join(root, 'data/game-data.json'), 'utf8')), fs.readFileSync(path.join(root, 'data/teams.csv'), 'utf8'));
 let fails = 0;

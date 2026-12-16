@@ -1,37 +1,10 @@
-/* Poker Pyramid, core: seeded random numbers, the team data, geography.
+/* Poker Pyramid, core: the team data, geography. Random numbers live only in rng.js (mulberry32 / hash32 / rngFor / shuffle / hashStep);
+   this file re-exposes them on PP so existing callers (pyramid.js, app.js, tests) keep working unchanged.
    Deterministic: no unseeded randomness anywhere, so a game (seed + choices) replays exactly. */
 (function (root) {
   const PP = root.PP = root.PP || {};
-
-  /* ---- random numbers (the old game's mulberry32 / hash32 / rngFor) ---- */
-  function mulberry32(a) {
-    a = a >>> 0;
-    return function () {
-      a = (a + 0x6D2B79F5) >>> 0;
-      let t = a;
-      t = Math.imul(t ^ (t >>> 15), t | 1);
-      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-  }
-  function hash32(seed, str) {
-    let h = (seed ^ 0x811C9DC5) >>> 0;
-    for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619) >>> 0; }
-    h ^= h >>> 15; h = Math.imul(h, 0x2C1B3C6D) >>> 0; h ^= h >>> 12;
-    return h >>> 0;
-  }
-  /** One independent random stream per purpose: rngFor(seed, 1931, 'finish', 3, 2). */
-  const rngFor = (seed, ...parts) => mulberry32(hash32(seed >>> 0, parts.join('|')));
-  function shuffle(arr, u) {
-    for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(u() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
-    return arr;
-  }
-  /** FNV-1a over a string, to prove two runs match. */
-  function hashStep(h, str) {
-    h = h >>> 0;
-    for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619) >>> 0; }
-    return h >>> 0;
-  }
+  const RNG = typeof module !== 'undefined' && module.exports ? require('./rng.js') : root.PP.rng;
+  const { mulberry32, hash32, rngFor, shuffle, hashStep } = RNG;
 
   /* ---- region names for provinces/states that teams.csv has no football team in (not in the data file; decided in code, see design notes) ---- */
   const EXTRA_REGION = { NS: 'Northeastern', NB: 'Northeastern', PE: 'Northeastern', MX: 'Southwestern' };
