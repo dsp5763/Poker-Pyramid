@@ -198,7 +198,7 @@
     const groups = tables.map((tb, j) => tb.seat.map(c => {
       start[c] = G.chips[c]; home[c] = j;
       const stake = Math.min(G.chips[c], cap); sitOut[c] = G.chips[c] - stake;
-      return { id: c, chips: stake, style: PP.mgr.styleOf(G, c), mgr: PP.mgr.seatMgr(G, c) };
+      return { id: c, chips: stake, style: PP.mgr.styleOf(G, c), mgr: PP.mgr.seatMgr(G, c), skill: PP.mgr.skillOf(G, c) };
     }));
     const key = S.year + '|t' + (t + 1);
     const res = yield* session(G, S, Object.assign({ seed: G.seed, key, tie, settings: setTop() }, groups.length > 1 ? { tables: groups } : { seats: groups[0] }), { kind: 'main', t, name: tables[0].names.tier, tables: groups.length }, tk);
@@ -219,7 +219,7 @@
       rel = { kind: L.rel, teams: group.slice(), reserve, nonBuy, stake: {}, played: false, order: null, hands: 0 };
       if (nonBuy.length >= L.down) down = nonBuy.slice(0, L.down);
       else {
-        const seats = buyers.map(c => { const st = Math.min(REL_CAP, reserve[c]); rel.stake[c] = st; return { id: c, chips: st, style: PP.mgr.styleOf(G, c), mgr: PP.mgr.seatMgr(G, c) }; });
+        const seats = buyers.map(c => { const st = Math.min(REL_CAP, reserve[c]); rel.stake[c] = st; return { id: c, chips: st, style: PP.mgr.styleOf(G, c), mgr: PP.mgr.seatMgr(G, c), skill: PP.mgr.skillOf(G, c) }; });
         const r2 = yield* session(G, S, { seed: G.seed, key: key + '|rel', seats, tie, settings: setTop() }, { kind: L.rel, t, name: tables[0].names.tier, down: L.down - nonBuy.length }, tk);
         for (const c of buyers) G.chips[c] = reserve[c] - rel.stake[c] + r2.chips[c];
         rel.played = true; rel.order = r2.order; rel.hands = r2.hands;
@@ -262,7 +262,7 @@
       for (let j = 0; j < tables.length; j++) { const tb = tables[j];
         const ids = tb.seat, start = {};
         for (const c of ids) start[c] = G.chips[c];
-        const seats = ids.map(c => ({ id: c, chips: G.chips[c], style: PP.mgr.styleOf(G, c), mgr: PP.mgr.seatMgr(G, c) }));
+        const seats = ids.map(c => ({ id: c, chips: G.chips[c], style: PP.mgr.styleOf(G, c), mgr: PP.mgr.seatMgr(G, c), skill: PP.mgr.skillOf(G, c) }));
         const res = yield* session(G, S, { seed: G.seed, key: S.year + '|t' + (t + 1) + '-' + (j + 1), seats, tie, settings: setLow(ids.length) }, { kind: 'div', t, name: tb.names.mix, hands: lowHandsFor(ids.length) }, tk);
         const none = ids.filter(c => !(start[c] > 0)).sort((a, b) => tie[b] - tie[a]);
         for (const c of ids) G.chips[c] = res.chips[c] || 0;
@@ -370,14 +370,15 @@
   function saveGame(G, mid) {
     const S = G.seasons[G.seasons.length - 1], log = {};
     for (const k in G.log) log[k] = G.log[k].map(encD).join(' ');
-    return { game: 'poker-pyramid', v: 3, seed: G.seed, my: G.my0 != null ? G.my0 : G.my, jobs: Object.assign({}, G.jobs), year: S.year, played: !!S.played, mid: !!mid && !S.played, auto: Object.assign({}, G.auto), autoRest: Object.assign({}, G.autoRest), log, hash: gameHash(G), ...(G.endless ? { endless: true } : {}), ...(G.mine ? { mine: G.mine.map(e => Object.assign({}, e)) } : {}), ...(G.autoDecline ? { autoDecline: true } : {}) };
+    return { game: 'poker-pyramid', v: 4, seed: G.seed, my: G.my0 != null ? G.my0 : G.my, jobs: Object.assign({}, G.jobs), year: S.year, played: !!S.played, mid: !!mid && !S.played, auto: Object.assign({}, G.auto), autoRest: Object.assign({}, G.autoRest), log, hash: gameHash(G), ...(G.endless ? { endless: true } : {}), ...(G.mine ? { mine: G.mine.map(e => Object.assign({}, e)) } : {}), ...(G.autoDecline ? { autoDecline: true } : {}) };
   }
   /** Loading, as a generator (so the page can show progress): yields { G } first, then ticks; it ends where the save was made, or yields
       the { need } the save stopped at (a save made in the middle of your table). */
   function* loadSteps(D, sv) {
     if (sv && sv.game === 'poker-pyramid' && sv.v === 1) throw new Error('This save was made before managers were added (step 7a) and no longer loads. Please start a new game.');
     if (sv && sv.game === 'poker-pyramid' && sv.v === 2) throw new Error('This save was made before the game was rebalanced (step 9) and no longer loads. Please start a new game.');
-    if (!sv || sv.game !== 'poker-pyramid' || sv.v !== 3) throw new Error('This is not a Poker Pyramid save.');
+    if (sv && sv.game === 'poker-pyramid' && sv.v === 3) throw new Error('This save was made before managers\' skill changed how they play (step 10) and no longer loads. Please start a new game.');
+    if (!sv || sv.game !== 'poker-pyramid' || sv.v !== 4) throw new Error('This is not a Poker Pyramid save.');
     const G = newGame(D, sv.seed); G.my = sv.my; G.jobs = Object.assign({}, sv.jobs || {}); G.auto = Object.assign({}, sv.auto); G.autoRest = Object.assign({}, sv.autoRest); G.endless = !!sv.endless;
     if (sv.mine) G.mine = sv.mine.map(e => ({ name: String(e.name), age: +e.age, ...(e.ret !== undefined ? { ret: +e.ret } : {}) }));   // step 9b: your managers' names, ages and retirements
     if (sv.autoDecline) G.autoDecline = true;

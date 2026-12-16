@@ -128,12 +128,13 @@
       const ss = {}; for (const s of h.seats) ss[s.id] = { put: 0, bet: 0, fold: false, all: false, act: '' };
       let st = 0, max = 0, lastId = null; const log = [];
       for (let i = 0; i < k; i++) {
-        const [id, a, tot, street] = h.hist[i];
+        const [id, a, tot, street, cue] = h.hist[i];   // step 10: cue, a weak player's give-away ('hesitates', 'bets fast', 'calls at once')
         if (street > st) { for (const q of Object.values(ss)) { q.put += q.bet; q.bet = 0; q.act = q.fold ? 'Folded' : q.all ? 'All in' : ''; } st = street; max = 0; log.push('— ' + STREET[st] + ' —'); }
         const q = ss[id]; if (!q) continue;
         const lab = a === 'fold' ? 'Fold' : a === 'check' ? 'Check' : a === 'call' ? 'Call ' + fmt(tot - q.bet) : a === 'raise' ? (max === 0 && st > 0 ? 'Bet ' : 'Raise to ') + fmt(tot) : a === 'allin' ? 'All in (' + fmt(tot) + ')' : a === 'sb' ? 'Small blind ' + fmt(tot) : 'Big blind ' + fmt(tot);
         q.bet = tot; if (a === 'fold') q.fold = true; if (a === 'allin') q.all = true; q.act = lab; max = Math.max(max, tot); lastId = id;
-        log.push(nm(id) + ': ' + lab);
+        log.push(nm(id) + ': ' + lab + (cue ? ' — ' + cue : ''));
+        if (cue) q.act = lab + ' · ' + cue;
       }
       let pot = 0; for (const id in ss) { const q = ss[id], s = h.seats.find(z => z.id === +id || z.id === id); q.chips = s.c0 - q.put - q.bet; pot += q.put; }
       return { ss, st, pot, lastId, log };
