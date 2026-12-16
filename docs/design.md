@@ -41,7 +41,7 @@ The rules below come from the owner. Don't add any of these back without the own
 - **New and returning teams** join the bottom tier at the table for their region.
 - **First season, 1920 (owner):** teams are placed by their 1920 score: the best scores fill the top table, and lower tiers are filled by score within each region.
 - **Geography:** tables in each tier are drawn as regions of the map, and every team plays at the table for its region in its tier. Same-city teams start together where they can.
-- **Division names (owner: a mixture):** names come from three sources, mixed: the existing regions in `teams.csv` (for example "Plains & Rockies"), invented real-sounding league names (for example "Great Lakes League"), and names built from the states or towns at the table (for example "Ohio Valley"). **To decide:** which kind is used where.
+- **Division names (owner: a mixture):** names come from three sources, mixed: the existing regions in `teams.csv` (for example "Plains & Rockies"), invented real-sounding league names (for example "Great Lakes League"), and names built from the states or towns at the table (for example "Ohio Valley"). **Decided (owner, 15 Dec 2026): mix by tier.** Tier 1 is the "National Table"; tiers 2–4 take region names (tier 2 Western/Eastern Table, then the regions in `teams.csv`, with North/South, East/West or a town where a tier has two or more tables in one region); tiers 5–6 take invented league names; tier 7 and below take the names of the states (and, where needed, a town) at the table.
 
 ## A season
 
@@ -94,7 +94,6 @@ The game is a single offline web page, laid out to make good use of a 2560-wide 
 
 ## Still to decide
 
-- Which kind of division name is used where.
 - How much each part of reputation counts, and what reputation a job needs.
 - Blinds and session length (in Balance).
 - Which of Pyramid's Hold'em personalities come across as they are, and which need re-tuning.
