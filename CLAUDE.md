@@ -8,7 +8,7 @@
 - **Repos:** work in `dsp5763/Poker-Pyramid`. `dsp5763/Pyramid-Owners` is the data source (read only). `dsp5763/Pyramid` is reference only (its Hold'em table is in `game/src/poker.js`).
 - **GitHub access:** attaching a repo or getting write access may take 2 tries. Tell the owner in every note how many tries it took.
 - **Build:** `python3 build.py` writes `index.html` (never edit it by hand; edit `src/`).
-- **Test:** `node tests/pyramid.test.js`
+- **Test:** `node tests/pyramid.test.js` (also `tests/holdem-tests.js`, `history.test.js`, `map.test.js`, and step 6's `table.test.js`: your table, saves replay exactly, chips never created or lost)
 - **The page must work offline:** one single file, no outside fonts, scripts or links that load anything.
 - **Play it through:** every step ends with a play-through as a player would (open the page, look at the 1920 pyramid, play a season, look at the results, play on to 2025, and look at whatever the step changed), looked at on screen. Report any problem met in testing; never work around it in silence.
 - **Porting from the old game:** list the old game's features in the area first (its design doc and code), compare them with this game, and ask the owner about every gap before building.
