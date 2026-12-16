@@ -75,6 +75,7 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
 .cd{display:inline-block;width:24px;height:34px;border-radius:4px;background:#f4f1e8;color:#111;font:700 13px/18px system-ui;margin:0 2px;vertical-align:middle;box-shadow:0 1px 2px #0008}.cd i{display:block;font-style:normal;line-height:12px}
 .cd.red{color:#c21d1d}.cd.b{background:repeating-linear-gradient(45deg,#7b2230 0 4px,#5c1823 4px 8px);border:1px solid #ddd}.cd.e{background:#ffffff10;box-shadow:none;border:1px dashed #ffffff30}
 .mid .cd{width:44px;height:62px;font-size:20px;line-height:30px}.mid .cd i{line-height:22px;font-size:22px}.cd.big{width:52px;height:74px;font-size:24px;line-height:36px}.cd.big i{font-size:26px;line-height:26px}
+.tfact{margin:6px 16px 0;min-height:1.4em;text-align:center;font-size:14px;color:var(--dim,#9aa)}.tfact .fx{cursor:pointer;font-style:italic}.tfact .fx::before{content:'✦ ';color:var(--gold)}.tfact .fx.new{color:var(--gold)}
 #tbar{border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;min-height:110px}
 .mycards{display:flex;gap:4px;align-items:center}.mycards .dim{margin-left:8px;font-size:12px}
 .acts{display:flex;flex-direction:column;gap:8px}.acts .row1,.acts .row2{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -112,7 +113,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
 <nav id="tabs"><button data-tab="map" class="on">Map</button><button data-tab="pyr">Pyramid</button></nav>
 <div id="home"><section id="mapcol"><div id="map"></div></section>
 <aside id="side"><div id="summary"></div><main id="pyr"></main><main id="hist" hidden></main></aside></div>
-<section id="tscr" hidden><div class="tmain"><div id="oval"></div><div id="tbar"></div></div><aside id="tinfo"></aside></section>
+<section id="tscr" hidden><div class="tmain"><div id="oval"></div><div id="tfact" class="tfact"></div><div id="tbar"></div></div><aside id="tinfo"></aside></section>
 <div id="dlg" hidden></div>
 <script>/*@data*/</script>
 <script>/*@include rng.js*/</script>
@@ -122,6 +123,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
 <script>/*@include managers.js*/</script>
 <script>/*@include pyramid.js*/</script>
 <script>/*@include history.js*/</script>
+<script>/*@include flavour.js*/</script>
 <script>/*@include mgrscreens.js*/</script>
 <script>/*@include map.js*/</script>
 <script>/*@include table.js*/</script>

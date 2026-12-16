@@ -207,6 +207,7 @@
     if (!hist.length) return h + '<div class="empty">This team has no seasons in the game yet.</div>';
     h += '<div class="panel">' + tierChart(G, hist, c) + '</div>';
     if (PP.mgrUI) h += PP.mgrUI.teamManagers(G, c);
+    h += rivalsCard(G, c, last);
     h += '<div class="panel"><div class="tscroll"><table class="wide"><thead><tr><th>Year</th><th>Tier · division</th><th class="r">Finish</th><th>Arrived</th><th class="r" title="Chips carried over from last season">Carried</th>' +
       '<th class="r">Income</th><th class="r">End chips</th><th title="The team’s manager that season">Manager</th><th>Next</th></tr></thead><tbody>' +
       hist.slice().reverse().map(x => {
@@ -222,6 +223,14 @@
     return h;
   }
 
+  /** step 11: the team's rivals (ported from the old game's club page): major first, with their tier now and the seasons they shared a table */
+  function rivalsCard(G, c, last) {
+    const riv = PP.flavour ? PP.flavour.rivalsOf(G, c) : [], P = placeOf(last);
+    return '<div class="panel"><h3>Rivals</h3>' + (riv.length ? '<table class="wide nosort"><thead><tr><th>Team</th><th>Rivalry</th><th>Tier now</th><th class="r">Seasons at the same table</th></tr></thead><tbody>' +
+      riv.map(r => '<tr><td>' + link(G, r.c) + (r.town ? ' <small class="dim">same town</small>' : '') + '</td><td>' + (r.major ? '<b style="color:var(--gold)">Major</b>' : 'Minor') + '</td><td>' +
+        (P[r.c] ? 'Tier ' + (P[r.c].t + 1) : '<span class="dim">not in the pyramid</span>') + '</td><td class="r num">' + r.met + '</td></tr>').join('') + '</tbody></table>'
+      : '<div class="note">None yet: rivalries grow from sharing a table season after season, big moments together (a title race, a fight against the drop, a final table, a relegation table) and being close by.</div>') + '</div>';
+  }
   /** the season's manager: his name, linking to his page (step 7b); who he is named after shows on hover */
   function mgrCell(G, y, c) {
     const S = G.seasons[y - G.D.y0], m = S && S.mgr && PP.mgr ? PP.mgr.byId(G, S.mgr[c]) : null;

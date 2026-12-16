@@ -521,6 +521,7 @@
         });
         const need = 2 * seats.length + 5, deck = []; for (let i = 0; i < 52; i++) deck.push(i);
         for (let i = 0; i < need; i++) { const j = i + Math.floor(tb.cd() * (52 - i)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+        const cpu0 = autoAll;   // step 11: the computer plays this whole hand for you (a session or season shortcut); kept in the record for the fun facts
         const H = yield* playHandG({ T, bb, du: tb.du, er: tb.er, seen }, seats, bi, deck.slice(0, need));
         for (const p of seats) {
           byId[p.id].chips = p.chips;
@@ -539,7 +540,7 @@
           if (!p.fold && seats.filter(q => !q.fold).length > 1) { z.showdowns++; if (p.won > 0) z.sdWon++; }
         }
         h = hashStep(h, (multi ? tb.j + '/' : '') + hn + '|' + tb.btnId + '|' + bb + '|' + H.board.join(',') + '|' + seats.map(p => p.id + ':' + p.hole.join(',') + ':' + p.chips).join(';') + '|' + H.hist.map(a => a.join(':')).join(';'));
-        if (record && (o.recordFor === undefined || seats.some(p => p.id === o.recordFor))) record.push({ hn, table: tb.j, level, bb: H.bb, sb: H.sb, btn: tb.btnId, board: H.board.slice(), hist: H.hist.map(a => a.slice()),
+        if (record && (o.recordFor === undefined || seats.some(p => p.id === o.recordFor))) record.push({ hn, table: tb.j, level, ft: !!finalTable, cpu: cpu0, bb: H.bb, sb: H.sb, btn: tb.btnId, board: H.board.slice(), hist: H.hist.map(a => a.slice()),
           seats: seats.map(p => ({ id: p.id, c0: p.c0, hole: p.hole.slice(), cat: p.cat, hand: HAND_NAMES[p.cat], seen: p.seen, in: p.in, won: p.won, fold: p.fold, chips: p.chips, style: lbl(p.k) })) });
       }
       // two or more out in one round (at one table or several): the smaller stack at the start of the hand finishes lower; then the tie-break (o.tie, higher stays up)
