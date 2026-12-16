@@ -426,7 +426,7 @@
       }
       if (!finalTable && open.length === 1) { finalTable = aliveAt(open[0]); live.finalAt = hn; }
     }
-    let level = -1, bb = 0, h = 2166136261;
+    let level = -1, step = -1, bb = 0, h = 2166136261;
     const busts = [], record = o.record ? [] : null, total = S.reduce((a, s) => a + s.chips, 0);
     live.record = record;
     for (;;) {
@@ -434,9 +434,9 @@
       live.left = aliveAll.length; live.open = tables.filter(tb => !tb.broken).length; live.final = !!finalTable; live.hn = hn;
       if (aliveAll.length <= 1 || hn >= T.maxHands) break;
       hn++;
-      const lvNow = Math.min(T.blinds.length - 1, Math.floor((hn - 1) / T.levelHands));
+      const stNow = Math.floor((hn - 1) / T.levelHands), lvNow = Math.min(T.blinds.length - 1, stNow);
       const scAll = aliveAll.map(s => s.chips).sort((x, y) => x - y), medAll = Math.max(1, scAll[scAll.length >> 1]);
-      if (lvNow !== level) { level = lvNow; bb = Math.max(T.minBB, Math.round(medAll * T.blinds[level])); }   // blinds set again at each level from the stacks still in (the whole event)
+      if (stNow !== step) { step = stNow; level = lvNow; bb = Math.max(T.minBB, Math.round(medAll * T.blinds[level])); }   // blinds set again at each level from the stacks still in (the whole event); step 9: the last level repeats, set again each time from the stacks (before, it froze, and long events dragged on for thousands of hands)
       const late = aliveAll.length <= 3 || level >= T.blinds.length - 1, lost = [];
       for (const tb of tables) {
         if (tb.broken) continue;

@@ -76,14 +76,15 @@
   /** { tier (0-based) of each team in season S, tier average chips } */
   function tiersOf(G, S) {
     const tier = {}, avg = [];
-    S.tiers.forEach((tables, t) => { let s = 0, n = 0; for (const tb of tables) for (const c of tb.seat) { tier[c] = t; s += G.chips[c]; n++; } avg[t] = n ? s / n : 0; });
-    return { tier, avg };
+    const mid = [];
+    S.tiers.forEach((tables, t) => { let s = 0, n = 0; const v = []; for (const tb of tables) for (const c of tb.seat) { tier[c] = t; s += G.chips[c]; n++; v.push(c); } avg[t] = n ? s / n : 0; mid[t] = PP.capBase(S, v, G.chips); });
+    return { tier, avg, mid };
   }
   /** the spending floor (owner, 16 Dec 2026): the poker league keeps next season's buy-in, plus the 200-chip relegation buy-in in tiers 3-5
       (the tiers that have a relegation table or heads-up); below the poker league a bid never takes a team below its tier's average chips. */
   function floorOf(G, y, T, c) {
     const t = T.tier[c];
-    if (t < PP.LT) return PP.capFor(y) + (PP.LEAGUE[t].rel === 'out' ? 0 : PP.REL_CAP);
+    if (t < PP.LT) return PP.tierCap(y + 1, T.mid[t]) + (PP.LEAGUE[t].rel === 'out' ? 0 : PP.REL_CAP);
     return T.avg[t] * CFG.lowFloor;
   }
   /** the most team c will bid for manager m this off-season */
@@ -238,7 +239,7 @@
     const D = G.D, y = S.year, M = state(G), P = places(S), B = S.tiers.length;
     const tierOf = {}; S.tiers.forEach((tables, t) => tables.forEach(tb => tb.seat.forEach(c => { tierOf[c] = t; })));
     const c1 = {}; S.tiers.forEach(tables => tables.forEach(tb => tb.finish.forEach((c, i) => { c1[c] = tb.c1[i]; })));
-    const stack = c => tierOf[c] < PP.LT ? Math.min(S.c0[c], PP.capFor(y)) : S.c0[c];
+    const stack = c => tierOf[c] < PP.LT ? Math.min(S.c0[c], S.cap && S.cap[tierOf[c]] || PP.capFor(y)) : S.c0[c];
     const tmark = {};
     for (const c in S.mgr) {
       const cc = +c, m = M.list[S.mgr[c]], [pos, n, grp] = P[cc], t = tierOf[cc];
