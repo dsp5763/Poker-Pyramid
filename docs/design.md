@@ -37,7 +37,7 @@ The rules below come from the owner. Don't add any of these back without the own
 - **One table is one division (owner):** 6-max no-limit Hold'em, 3 to 6 seats.
 - **Shape (owner):** tier 1 is a single national table. Each tier below has **twice** as many tables (1, 2, 4, 8, 16, 32 …), and each table covers a smaller geographic region than the one above it.
 - **Movement (owner):** each table's **champion goes up** a tier, and its **bottom two go down**. Because each tier has twice the tables of the one above, the champions coming up exactly fill the places of the teams going down. Nobody goes down from the bottom tier.
-- **Growing the pyramid (owner):** active teams grow from about 326 in 1920 to 541 in 2025. Six doubling tiers seat 378 teams. When the bottom tier overflows, a new tier opens below it (expected around the 1990s).
+- **Growing the pyramid (owner):** active teams grow from about 326 in 1920 to 541 in 2025. Six doubling tiers seat 378 teams. When the bottom tier overflows, a new tier opens below it (expected around the 1990s). **Found in testing, 15 Dec 2026:** with the real data, active teams actually reach 378 by about 1926 and keep climbing to roughly 1,150 by 2025 (not 541), so a new tier opens twice in this game (around 1926 and 1999), ending at 8 tiers in 2025, not 6-7. The owner may want to revisit the 541/1990s estimate, but the mechanics (below) now handle any number of tier-openings correctly. **Also found and fixed, 15 Dec 2026:** for some years just after a new tier opens, the tier right above it was being topped back up to its full size from below every season, undoing most of that season's relegations out of it (so "champion up, bottom two down" didn't actually hold during that stretch). Fixed in `advance()`: that tier now only tops up to the 3-seat-per-table minimum while the new tier below it is still much smaller than proper doubling would need, letting the new tier actually fill up over the next several seasons.
 - **New and returning teams** join the bottom tier at the table for their region.
 - **First season, 1920 (owner):** teams are placed by their 1920 score: the best scores fill the top table, and lower tiers are filled by score within each region.
 - **Geography:** tables in each tier are drawn as regions of the map, and every team plays at the table for its region in its tier. Same-city teams start together where they can.
@@ -45,7 +45,7 @@ The rules below come from the owner. Don't add any of these back without the own
 
 ## A season
 
-- **Each table plays one tournament-style session** (owner). Every team brings its chips; blinds rise on a schedule; the session ends when one team has all the chips or after a set number of hands. Finishing order is the order of busting out, or chip count at the end.
+- **Each table plays one tournament-style session** (owner; refined by the owner, 15 Dec 2026): every team brings its chips, and blinds rise on a schedule. **Tier 1 (the National Table)** plays until only the champion still has chips, with a **1,000-chip buy-in maximum** — a team with more than that sits the rest out, safely, and gets it back after the session. **Every other tier** plays a fixed **8 hands** with its full stack; whatever the chip standings are at the end of those 8 hands decides who goes up and down. Finishing order, either way, is the order of busting out, then chip count at the end. Champions are always promoted.
 - After every table has played: champions up, bottom two down, new and returning teams join, a tier is added if needed, and income is paid for the next season.
 - **Manager carousel** in the off-season (see Managers).
 - **The last season is 2025** (owner). The game ends after it.
@@ -97,7 +97,7 @@ The game is a single offline web page, laid out to make good use of a 2560-wide 
 ## Still to decide
 
 - How much each part of reputation counts, and what reputation a job needs.
-- Blinds and session length (in Balance).
+- The blind schedule itself (how fast it rises) is still a placeholder for Balance; the session length (tier 1 to one champion, every other tier 8 hands) and the 1,000-chip top-table cap are decided (owner, 15 Dec 2026; see "A season").
 - Which of Pyramid's Hold'em personalities come across as they are, and which need re-tuning.
 
 ## Build order

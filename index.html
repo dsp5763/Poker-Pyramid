@@ -653,23 +653,46 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     return season;
   }
 
-  /* ---------------- a season with random finishes (stand-in for poker) ---------------- */
-  /** Finishing order is random. Chips (placeholder until step 3): each team stakes half its stack into a pot shared out by finish
-      (1st gets the biggest share); one time in four the last-placed team stakes everything and gets nothing back, i.e. busts. Chips are conserved. */
+  /* ---------------- a season, played at the Hold'em table (step 4) ---------------- */
+  /** STEP 7 TODO: styles belong to managers (design.md, "Managers and your career"); when a manager moves clubs, his style
+      moves with him. Managers don't exist yet, so every team gets a stand-in style here instead: drawn once, deterministically,
+      from the game's seed and the team's own id (the same weighted draw a new manager would get, PP.holdem.pickStyle), so a
+      team plays the same way all game, the way a manager's style would stay with him. Step 7 replaces this call with the
+      team's actual manager's style and removes it. */
+  function stubManagerStyle(G, c) {
+    return PP.holdem.pickStyle(PP.rngFor(G.seed, 'stub-manager-style', c)());
+  }
+  /** design.md, "A season" (owner, 15 Dec 2026): the top table plays to a single champion, with a capped buy-in; every other
+      table plays a fixed 8 hands with the full stack. */
+  const TOP_TIER_CAP = 1000;        // the top table's buy-in maximum; chips above it sit out, unaffected, and return to the team after the session
+  const TOP_TIER_MAX_HANDS = 20000; // effectively unlimited: the session plays until only the champion has chips (a finite cap so a bug can't hang it)
+  const OTHER_TIER_HANDS = 8;       // every tier but the top plays exactly this many hands; the chip standings after them decide promotion and relegation
+  /** Each table plays one Hold'em session (design.md, "A season"). Tier 1 (t === 0): every team buys in for up to
+      TOP_TIER_CAP chips (more sits out safely and comes back after); blinds rise on a schedule; the session plays on until
+      only the champion has chips. Every other tier: every team plays its full stack for a fixed OTHER_TIER_HANDS hands.
+      Finishing order, either way: teams still in by chips (most first), then busted teams in the order they busted (last
+      out first). A busted team has 0 at-risk chips and finishes below every team still in. Chips are conserved (the Hold'em
+      engine itself checks this every hand, and the capped amount sitting out is untouched). Results only are kept here (no
+      hand-by-hand record); step 6 records the hands at the owner's own table. */
   function playSeason(G) {
     const S = G.seasons[G.seasons.length - 1];
     if (S.played) return;
     S.tiers.forEach((tables, t) => tables.forEach((tb, j) => {
-      const u = PP.rngFor(G.seed, S.year, 'finish', t, j);
-      const order = PP.shuffle(tb.seat.slice(), u), n = order.length, bust = u() < 0.25;
-      tb.c0 = order.map(c => G.chips[c]);
-      let pot = 0;
-      const w = order.map((c, pos) => (bust && pos === n - 1) ? 0 : n - pos), sw = w.reduce((a, b) => a + b, 0);
-      order.forEach((c, pos) => { const st = (bust && pos === n - 1) ? G.chips[c] : Math.floor(G.chips[c] / 2); pot += st; G.chips[c] -= st; });
-      let paid = 0;
-      order.forEach((c, pos) => { const g = Math.floor(pot * w[pos] / sw); G.chips[c] += g; paid += g; });
-      G.chips[order[0]] += pot - paid;
-      tb.finish = order; tb.c1 = order.map(c => G.chips[c]);
+      const ids = tb.seat, start = {}, sitOut = {}, top = t === 0;
+      for (const c of ids) start[c] = G.chips[c];
+      const seats = ids.map(c => {
+        const stake = top ? Math.min(G.chips[c], TOP_TIER_CAP) : G.chips[c];
+        sitOut[c] = G.chips[c] - stake;
+        return { id: c, chips: stake, style: stubManagerStyle(G, c), mgr: c };
+      });
+      const key = S.year + '|t' + (t + 1) + '-' + (j + 1);
+      const settings = { maxHands: top ? TOP_TIER_MAX_HANDS : OTHER_TIER_HANDS };
+      const res = PP.holdem.playSession({ seed: G.seed, key, seats, settings });
+      for (const c of ids) G.chips[c] = res.chips[c] + sitOut[c];
+      tb.finish = res.order;
+      tb.c0 = res.order.map(c => start[c]);
+      tb.c1 = res.order.map(c => G.chips[c]);
+      tb.hands = res.hands;
     }));
     S.played = true; G.played = true;
   }
@@ -701,28 +724,48 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
       (L[B - 1] = L[B - 1] || []).push({ c, cls: 3, fin: k, from: -1, ret: G.ever[c] });
       G.inP[c] = true; G.ever[c] = true;
     });
-    // 4. fit the tiers to their sizes, top down: a tier with too many sends its lowest down; one with too few takes the best from below
+    // 4. fit the tiers to their sizes, top down: a tier with too many sends its lowest down, and (usually) one with too
+    // few takes the best from below to top back up to its target. The one exception: the tier right above the bottom
+    // one, while the bottom tier is still too small to have caught up to proper doubling (fewer than twice this tier's
+    // own tables) -- typically for some years just after a new tier opens. During that stretch, this tier only tops up
+    // to the 3-seat minimum its fixed table count needs; past that floor, its slack flows on down instead of being
+    // borrowed straight back. That's what lets a newly opened bottom tier actually fill up over the next few seasons
+    // (design.md, "Growing the pyramid"), rather than this tier refilling to its full (6-seat) target from below every
+    // single season and undoing most of that season's relegations. Once the bottom tier has caught up, this tier goes
+    // back to filling all the way, same as any other tier. The bottom tier itself takes whatever lands there -- there
+    // is nothing below it to borrow from or push to.
     let M = 0; for (const l of L) if (l) M += l.length;
     const sizes = tierSizes(M);
     const key = (a, b) => a.cls - b.cls || a.fin - b.fin || G.chips[b.c] - G.chips[a.c] || a.c - b.c;
-    for (let t = 0; t < sizes.length; t++) {
+    for (let t = 0; t < sizes.length - 1; t++) {
       const cur = L[t] = (L[t] || []).sort(key);
       while (cur.length > sizes[t]) { const e = cur.pop(); e.cls = 1; (L[t + 1] = L[t + 1] || []).push(e); }
-      while (cur.length < sizes[t]) {
-        let u = t + 1; while (!(L[u] && L[u].length)) u++;
+      const immature = t === sizes.length - 2 && tableCount(sizes, t + 1) < tableCount(sizes, t);
+      const need = immature ? Math.min(sizes[t], MIN_SEATS * tableCount(sizes, t)) : sizes[t];
+      while (cur.length < need) {
+        let u = t + 1; while (u < L.length && !(L[u] && L[u].length)) u++;
+        if (u >= L.length) break;
         L[u].sort(key); const e = L[u].shift(); e.cls = 2; cur.push(e);
       }
     }
+    const bt = sizes.length - 1, bottom = L[bt] = (L[bt] || []).sort(key);
+    while (sizes.length > 1 && bottom.length < MIN_SEATS && bottom.length < M) {   // only matters for a very small pyramid
+      let u = bt - 1; while (u >= 0 && !(L[u] && L[u].length)) u--;
+      if (u < 0) break;
+      L[u].sort(key); const e = L[u].pop(); e.cls = 1; bottom.push(e);
+    }
     if (sizes.length > B) ev.newTier = true;
     for (let t = sizes.length; t < L.length; t++) if (L[t] && L[t].length) throw new Error('tier fit left teams over');
-    // 5. tables: each tier's teams split into its regions
+    // 5. tables: each tier's teams split into its regions. The bottom tier's own table count comes from how many teams
+    // actually landed there (realSizes), not the aggregate target (sizes) -- see the comment above step 4.
+    const realSizes = sizes.slice(); realSizes[bt] = L[bt].length;
     const arrival = {}, tiers = [];
     for (let t = 0; t < sizes.length; t++) {
       for (const e of L[t]) {
         arrival[e.c] = e.from < 0 ? (e.ret ? 'returned' : 'new') : e.from === t ? 'stayed' : e.from > t ? 'promoted' : 'relegated';
         move[e.c] = e.from < 0 ? null : e.from === t ? 'stay' : e.from > t ? 'up' : 'down';
       }
-      tiers.push(PP.partition(D, L[t].map(e => e.c), tableCount(sizes, t)));
+      tiers.push(PP.partition(D, L[t].map(e => e.c), tableCount(realSizes, t)));
     }
     S.move = move;
     // 6. next season: income paid on top of the chips carried over
@@ -807,7 +850,7 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}d
     return out;
   }
 
-  Object.assign(PP, { SEATS, tierSizes, tableCount, newGame, playSeason, advance, gameHash, nameTier, MIX });
+  Object.assign(PP, { SEATS, tierSizes, tableCount, newGame, playSeason, advance, gameHash, nameTier, MIX, stubManagerStyle });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>/* Poker Pyramid, step 8: the history screens (design.md: "Season results" and "Team history").
