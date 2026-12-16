@@ -92,11 +92,17 @@ ul.notes{margin:0;padding-left:18px}ul.notes li{margin:3px 0}ul.notes li.new{col
 .dlgbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 22px;max-width:620px;width:92%}.dlgbox h2{color:var(--gold);margin:0 0 8px}.dlgbox hr{border:0;border-top:1px solid var(--line)}
 .dlgbox img{max-width:28px;max-height:28px;vertical-align:middle}a.btn{display:inline-block;background:#2b5a40;border:1px solid #3d7a57;color:var(--ink);border-radius:6px;padding:6px 10px;text-decoration:none}
 @media (max-width:900px){#tscr{display:block;height:auto}#oval{height:62vh}.seat{width:96px;padding:3px}.seat .lg{height:24px}.seat .lg img{max-width:24px;max-height:24px}.seat .nm{font-size:10px}.mid .cd{width:30px;height:42px;font-size:14px;line-height:20px}.mid .cd i{font-size:14px;line-height:16px}#tinfo{border:0}}
+/* step 7b: manager screens */
+.mlink{cursor:pointer}.mlink:hover{color:var(--gold);text-decoration:underline}.lg16{width:16px;height:16px;object-fit:contain;vertical-align:-3px;margin-right:4px}
+.big-logo .lg16{width:auto;height:auto;max-width:60px;max-height:60px;margin:0;vertical-align:0}.big-logo:empty{display:none}.big-logo{border:0}
+table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:hover,th.sortcol:hover{color:var(--gold)}
+.row .mg{display:block;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seat .mg{font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:13px}
+#s-off.pend{border-color:var(--gold);color:var(--gold)}
 </style>
 <header>
   <h1>Poker Pyramid</h1>
   <div class="grp"><button id="prev" title="Previous season">◀</button><div class="yr" id="yr">1920</div><button id="next" title="Next season">▶</button></div>
-  <div class="grp tabs"><button id="s-pyr" class="on">Pyramid</button><button id="s-res">Results</button><button id="s-team">Team history</button><button id="s-tbl">Your table</button><button id="s-hands">My hands</button></div>
+  <div class="grp tabs"><button id="s-pyr" class="on">Pyramid</button><button id="s-res">Results</button><button id="s-team">Team history</button><button id="s-tbl">Your table</button><button id="s-hands">My hands</button><button id="s-mgr">Managers</button><button id="s-car">My career</button><button id="s-off">Job offers</button></div>
   <div class="grp"><button class="main" id="play">Play season</button><button id="go">Next season →</button><button id="all">Play to 2025</button></div>
   <div class="grp"><label for="names">Division names</label><select id="names"><option value="mix">Mix (proposal)</option><option value="regions">Regions</option><option value="leagues">Invented leagues</option><option value="places">States and towns</option></select></div>
   <div class="grp"><input id="find" placeholder="Find a team or town" size="18" list="teamlist"><datalist id="teamlist"></datalist></div>
@@ -116,6 +122,7 @@ ul.notes{margin:0;padding-left:18px}ul.notes li{margin:3px 0}ul.notes li.new{col
 <script>/*@include managers.js*/</script>
 <script>/*@include pyramid.js*/</script>
 <script>/*@include history.js*/</script>
+<script>/*@include mgrscreens.js*/</script>
 <script>/*@include map.js*/</script>
 <script>/*@include table.js*/</script>
 <script>/*@include app.js*/</script>

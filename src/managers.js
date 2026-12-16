@@ -338,5 +338,5 @@
   const teamRep = (G, c) => G.mg ? G.mg.rep[c] : 0;
   const namedAfter = m => m && m.fame ? 'Named after ' + m.name + ': ' + m.field + ', born ' + m.nb : '';
 
-  PP.mgr = { noChoice, CFG, levelOf, ask, carousel, seasonEnd, offersFor, answer, styleOf, seatMgr, mgrOf, byId, you, teamRep, namedAfter, goals, GOAL_TEXT, floorOf, tiersOf };
+  PP.mgr = { noChoice, CFG, levelOf, ask, carousel, seasonEnd, offersFor, answer, styleOf, seatMgr, mgrOf, byId, you, teamRep, namedAfter, goals, GOAL_TEXT, floorOf, tiersOf, maxBid };
 })(typeof window !== 'undefined' ? window : globalThis);

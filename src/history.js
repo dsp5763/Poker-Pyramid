@@ -13,6 +13,7 @@
   const link = (G, c) => '<span class="tlink" data-team="' + c + '">' + esc(G.D.clubs[c].name) + '</span>';
 
   const LT = () => PP.LT || 5;
+  const mgOf = (G, S, c) => (S.mgr && PP.mgrUI && S.mgr[c] !== undefined ? PP.mgrUI.link(G, S.mgr[c]) : '');
   /** Where every team sat in one season: team -> {t (tier, 0 = top), j (table), pos (0 = first), n (seats), k (index at its table: tb.c0/c1)}.
       In the poker league (step 4b) pos and n are the place in the whole tier, since a tier is one tournament. Built once per season and kept. */
   function placeOf(S) {
@@ -75,7 +76,7 @@
       tables.forEach((tb, j) => {
         const order = tb.finish || tb.seat, c1 = tb.c1, n = order.length;
         x += '<div class="tb"><div class="nm"><span>' + esc(tb.names[style]) + '</span><small>' + n + ' seats</small></div>' +
-          '<table class="res"><thead><tr><th></th><th>Team</th><th class="r">Start</th><th class="r">End</th><th></th></tr></thead><tbody>';
+          '<table class="res"><thead><tr><th></th><th>Team</th><th class="r">Start</th><th class="r">End</th><th></th><th>Manager</th></tr></thead><tbody>';
         order.forEach((c, pos) => {
           const m = moveOf(G, S, c, { t, j, pos, n }), cl = D.clubs[c];
           if (m === 'up') up++; else if (m === 'down') down++; else if (m === 'left') left++;
@@ -83,7 +84,7 @@
           x += '<tr class="' + (m === 'up' ? 'z-up' : m === 'down' ? 'z-down' : '') + '"><td class="r dim">' + (S.played ? pos + 1 : '') + '</td>' +
             '<td class="tn"><i class="sp">' + (SPORT[cl.sport] || '') + '</i>' + link(G, c) + tag + '</td>' +
             '<td class="r num dim">' + fmt(tb.c0 ? tb.c0[pos] : S.c0[c]) + '</td><td class="r num' + (c1 && c1[pos] === 0 ? ' z' : '') + '">' + (c1 ? fmt(c1[pos]) : '') + '</td>' +
-            '<td class="mv ' + (m || '') + '" title="' + (m ? NEXT[m][1] : '') + '">' + (m === 'up' ? '▲' : m === 'down' ? '▼' : m === 'left' ? '✕' : '') + '</td></tr>';
+            '<td class="mv ' + (m || '') + '" title="' + (m ? NEXT[m][1] : '') + '">' + (m === 'up' ? '▲' : m === 'down' ? '▼' : m === 'left' ? '✕' : '') + '</td><td class="tn">' + mgOf(G, S, c) + '</td></tr>';
         });
         x += '</tbody></table></div>';
       });
@@ -119,7 +120,7 @@
         x += '</tbody></table></div>';
       }
     }
-    x += '<div class="tb wide1"><table class="res"><thead><tr><th></th><th>Team</th>' + (tables.length > 1 ? '<th>Started at</th>' : '') + '<th class="r">Start</th><th class="r">End</th><th></th></tr></thead><tbody>';
+    x += '<div class="tb wide1"><table class="res"><thead><tr><th></th><th>Team</th>' + (tables.length > 1 ? '<th>Started at</th>' : '') + '<th class="r">Start</th><th class="r">End</th><th></th><th>Manager</th></tr></thead><tbody>';
     all.forEach((c, pos) => {
       const p = P[c], tb = tables[p.j], m = moveOf(G, S, c, p), cl = D.clubs[c]; count(m);
       const tag = S.arrival[c] === 'new' ? '<span class="tag new">NEW</span>' : S.arrival[c] === 'returned' ? '<span class="tag ret">BACK</span>' : '';
@@ -129,7 +130,7 @@
         (rl ? ' <span class="tag ret" title="' + esc(relText(rl)) + '">' + (rl.kind === 'hu' ? 'HEADS-UP' : 'REL. TABLE') + '</span>' : '') + '</td>' +
         (tables.length > 1 ? '<td class="dim">' + esc(tb.names.regions.split(' · ').pop()) + '</td>' : '') +
         '<td class="r num dim">' + fmt(S.c0[c]) + '</td><td class="r num' + (c1 === 0 ? ' z' : '') + '">' + (c1 != null ? fmt(c1) : '') + '</td>' +
-        '<td class="mv ' + (m || '') + '" title="' + (m ? NEXT[m][1] : '') + '">' + (m === 'up' ? '▲' : m === 'down' ? '▼' : m === 'left' ? '✕' : '') + '</td></tr>';
+        '<td class="mv ' + (m || '') + '" title="' + (m ? NEXT[m][1] : '') + '">' + (m === 'up' ? '▲' : m === 'down' ? '▼' : m === 'left' ? '✕' : '') + '</td><td class="tn">' + mgOf(G, S, c) + '</td></tr>';
     });
     return x + '</tbody></table></div></section>';
   }
@@ -203,6 +204,7 @@
       : (now && now.in === false ? 'Not in the pyramid this season (' + (now.waiting ? 'not yet joined' : 'out') + ', no income).' : 'Not in the pyramid.')) + '</span></div>';
     if (!hist.length) return h + '<div class="empty">This team has no seasons in the game yet.</div>';
     h += '<div class="panel">' + tierChart(G, hist, c) + '</div>';
+    if (PP.mgrUI) h += PP.mgrUI.teamManagers(G, c);
     h += '<div class="panel"><div class="tscroll"><table class="wide"><thead><tr><th>Year</th><th>Tier · division</th><th class="r">Finish</th><th>Arrived</th><th class="r" title="Chips carried over from last season">Carried</th>' +
       '<th class="r">Income</th><th class="r">End chips</th><th title="The team’s manager that season">Manager</th><th>Next</th></tr></thead><tbody>' +
       hist.slice().reverse().map(x => {
@@ -218,12 +220,12 @@
     return h;
   }
 
-  /** step 7a: the season's manager (name, with who he is named after on hover; his page comes in step 7b) */
+  /** the season's manager: his name, linking to his page (step 7b); who he is named after shows on hover */
   function mgrCell(G, y, c) {
     const S = G.seasons[y - G.D.y0], m = S && S.mgr && PP.mgr ? PP.mgr.byId(G, S.mgr[c]) : null;
     if (!m) return '<td class="dim">—</td>';
     const t = PP.mgr.namedAfter(m), pay = S.pay && S.pay[c] ? 'pay ' + S.pay[c] + ' chips' : '';
-    return '<td title="' + esc([t, m.style + ' style', pay].filter(Boolean).join(' · ')) + '">' + esc(m.name) + '</td>';
+    return '<td title="' + esc([t, m.style + ' style', pay].filter(Boolean).join(' · ')) + '">' + (PP.mgrUI ? PP.mgrUI.link(G, m.id) : esc(m.name)) + '</td>';
   }
   PP.history = { results, team, teamHistory, placeOf, moveOf, relOf };
 })(typeof window !== 'undefined' ? window : globalThis);
