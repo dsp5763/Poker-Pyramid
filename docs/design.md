@@ -249,6 +249,10 @@ Revised 16 Dec 2026 for the poker league and manager pay. Steps 1–5 and 8 of t
       - **Smaller items:** logos in every list of teams in the results, the poker league's standings, relegation tables and the Rivals card; before a season is played, the pyramid and the results list each table or tier by the chips teams bring, most first.
       - **At phone width** the header no longer stays pinned (it covered a third of the table).
       - **Measured:** Play to 2025 in the browser 59 s (57 s without step 13; the same within noise); all node tests pass.
+    - **After the merge (owner, 16 Dec 2026: "you have no idea when new teams are joining your table", "bigger hands need more drama, it still just flies right through"; branch `presentation-fixes`):**
+      - **Your table changing** (owner picked all four): between hands, the seats of teams that left grey out with "Moved to Table N" or "Out" before the seats close up; a team that sits down carries "New · from Table N" for its first hand; the middle line names arrivals, a new table for you, and "Blinds up"; the side panel notes arrivals, departures and blinds as you see them, other tables broken up ("N tables left"), and your rivals or the three richest teams going out (with teams left). Also in My hands (without the table numbers, which are kept only while the event is played).
+      - **Drama:** every hand plays slower (an action 0.65 s, a new street 1 s, a fold 0.25 s); once the pot is 30% of the average stack at the table a "Big pot" tag and a gold glow, at 80% "Huge pot" in red, and the pace slows by 1.35 and 1.7 times; a big bet (half the pot or more) or an all-in gets an extra 0.6 s; the river waits longer. All judged on what has happened so far, so nothing gives away how a hand ends.
+      - **Reveals:** a river showdown is staged: the last to bet shows first, then the others round the table, one at a time, each named ("Montana show two pair"); cards flip over from their back; the flop's three cards land one after another; your own two cards flip as they are dealt.
 
 Steps 6 and 7 both change how a season runs; run them one after the other (either order), after 4b.
 

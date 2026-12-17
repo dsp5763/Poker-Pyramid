@@ -112,7 +112,12 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
 .fly{position:absolute;transform:translate(-50%,-50%);font:700 14px system-ui;pointer-events:none;z-index:3;text-shadow:0 1px 2px #000;animation:fly .7s ease-out forwards}.fly.dn{color:#ff8b7b}.fly.up{color:var(--up);font-size:16px}
 @keyframes fly{from{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)))}}
 .fly.in{animation:flyin .9s ease-out .15s both}@keyframes flyin{from{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)))}60%{opacity:1}to{opacity:0;transform:translate(-50%,-160%)}}
-.cd.flip{animation:flip .45s ease-out both}@keyframes flip{from{transform:rotateY(90deg) scale(.8);opacity:.2}}
+.cd{position:relative}.cd.flip{animation:flip .6s ease-out both}.cd.flip::after{content:'';position:absolute;inset:-1px;border-radius:4px;background:repeating-linear-gradient(45deg,#7b2230 0 4px,#5c1823 4px 8px);border:1px solid #ddd;animation:cback .6s linear both;animation-delay:inherit}
+@keyframes flip{0%{transform:perspective(500px) rotateY(180deg) translateY(-6px)}100%{transform:perspective(500px) rotateY(0)}}@keyframes cback{0%,49%{opacity:1}50%,100%{opacity:0}}
+.seat.gone{filter:grayscale(1);border-style:dashed}.seat.gone>*:not(.gtag){opacity:.35}.seat .gtag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000d;color:#fff;border-radius:8px;padding:3px 8px;font:700 12px system-ui;white-space:nowrap;z-index:2}.seat.gone .gtag{opacity:1}
+.seat.new{box-shadow:0 0 0 2px #6fb6ff,0 0 14px #6fb6ff88}.seat .ntag{position:absolute;left:50%;top:-14px;transform:translateX(-50%);background:#1f5fa8;color:#fff;border-radius:8px;padding:1px 8px;font:700 13px system-ui;z-index:2;white-space:nowrap;animation:fin .4s ease-out both}
+.mid .bigpot{display:inline-block;margin-bottom:5px;padding:1px 10px;border-radius:12px;background:#e7c35a22;border:1px solid #e7c35a;color:#e7c35a;font-weight:700;font-size:12px;letter-spacing:.4px}.mid .bigpot.huge{background:#7a1f1fcc;border-color:#ff8b7b;color:#ffe9d6;animation:pulse 1.4s ease-in-out infinite}
+#oval.bigm1 .felt{box-shadow:inset 0 0 70px #000c,0 0 0 3px #e7c35a44,0 6px 24px #0009}
 .mid .pot2{font-size:12px}
 #hist>*,#tinfo .div,.moment{animation:fin .3s ease-out both}@keyframes fin{from{opacity:0;transform:translateY(6px)}}
 .story{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;background:#e7c35a14;border:1px solid #e7c35a55;border-radius:8px;padding:6px 10px;margin:8px 0;font-size:13px}.story .s{color:var(--dim)}.story .s.on{color:var(--gold);font-weight:700}.story .s.dn{color:var(--up)}.story .sp2{flex:1}
@@ -3198,7 +3203,7 @@ ul.newsl{margin:0 0 10px;padding-left:18px}ul.newsl li{margin:4px 0}.news h3{mar
   PP.tableUI = function (ctx) {
     const $ = id => document.getElementById(id), D = ctx.D, esc = ctx.esc, fmt = ctx.fmt, HE = PP.holdem;
     const RK = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], SU = ['♠', '♥', '♦', '♣'];
-    const cardH = (c, big, fresh) => c == null ? '<span class="cd e' + (big ? ' big' : '') + '"></span>' : '<span class="cd' + (big ? ' big' : '') + (fresh ? ' flip' : '') + (c >= 13 && c < 39 ? ' red' : '') + '">' + RK[c % 13] + '<i>' + SU[(c / 13) | 0] + '</i></span>';
+    const cardH = (c, big, fresh, dl) => c == null ? '<span class="cd e' + (big ? ' big' : '') + '"></span>' : '<span class="cd' + (big ? ' big' : '') + (fresh ? ' flip' : '') + (c >= 13 && c < 39 ? ' red' : '') + '"' + (fresh && dl ? ' style="animation-delay:' + dl + 's"' : '') + '>' + RK[c % 13] + '<i>' + SU[(c / 13) | 0] + '</i></span>';
     const BACK = '<span class="cd b"></span>', STREET = ['Before the flop', 'Flop', 'Turn', 'River'];
     const nm = c => D.clubs[c].name, logo = c => { const u = PP.logoUrl(D.clubs[c].id); return u ? '<img src="' + u + '" alt="">' : ''; };
     const last = G => G.seasons[G.seasons.length - 1];
@@ -3258,6 +3263,7 @@ ul.newsl{margin:0 0 10px;padding-left:18px}ul.newsl li{margin:4px 0}.news h3{mar
       for (const m of ev.live.moves || []) if (m.id === ctx.G().my && !seen['m' + m.hand + ':' + m.to]) { seen['m' + m.hand + ':' + m.to] = 1; notes.unshift({ hand: m.hand, text: m.why === 'break' ? 'Table ' + (m.from + 1) + ' was broken up: you moved to Table ' + (m.to + 1) + '.' : 'You moved from Table ' + (m.from + 1) + ' to Table ' + (m.to + 1) + ' to even out the tables.' }); }
       if (ev.live.finalAt && !seen['f' + ev.key]) { seen['f' + ev.key] = 1; notes.unshift({ hand: ev.live.finalAt, text: 'The final table: everyone left now sits at one table.' }); }
       if (!seen['s' + ev.key]) { seen['s' + ev.key] = 1; notes.unshift({ hand: 0, text: 'Started: ' + labelOf(ev.label) + '.' }); }
+      eventNotes(S, ev);
       phase = 'anim'; info();
       playQueue(pending(S, ev), () => { phase = 'decide'; draw(partialOf(ev), ev.need.hist.length, 'decide'); bar(); info(); });
     }
@@ -3305,12 +3311,12 @@ ul.newsl{margin:0 0 10px;padding-left:18px}ul.newsl li{margin:4px 0}.news h3{mar
         const rec = (ses.live && ses.live.record) || ses.record || [];
         for (let n = shown[ses.key] || 0; n < rec.length; n++) {
           const from = part && part.key === ses.key && part.hn === rec[n].hn ? part.k : 0;
-          if (!quiet.season && !quiet[ses.key]) out.push({ h: handOf(rec[n], ses, S), from });
+          if (!quiet.season && !quiet[ses.key]) { const h = handOf(rec[n], ses, S); h.prev = n ? handOf(rec[n - 1], ses, S) : null; out.push({ h, from }); }
           lastHand = handOf(rec[n], ses, S);
         }
         shown[ses.key] = rec.length;
       }
-      if (ev) { const h = partialOf(ev), from = part && part.key === ev.key && part.hn === h.hn ? part.k : 0; out.push({ h, from }); part = { key: ev.key, hn: h.hn, k: h.hist.length }; }
+      if (ev) { const h = partialOf(ev), rr = (ev.live && ev.live.record) || []; h.prev = rr.length ? handOf(rr[rr.length - 1], ev.ses, last(ctx.G())) : null; const from = part && part.key === ev.key && part.hn === h.hn ? part.k : 0; out.push({ h, from }); part = { key: ev.key, hn: h.hn, k: h.hist.length }; }
       else part = null;
       return out;
     }
@@ -3329,14 +3335,41 @@ ul.newsl{margin:0 0 10px;padding-left:18px}ul.newsl li{margin:4px 0}.news h3{mar
     /* ---------------- a hand, step by step ---------------- */
     function frames(h, from) {
       const F = []; let st = from ? h.hist[from - 1][3] : 0;
-      if (!from) F.push({ k: 0, t: 'start' });
+      if (!from) { const c = changesOf(h); if (c && c.gone.length) F.push({ k: 0, t: 'gone', gone: c.gone }); F.push({ k: 0, t: 'start' }); }
       for (let i = from; i < h.hist.length; i++) { const a = h.hist[i]; if (a[3] > st) { st = a[3]; F.push({ k: i, t: 'street', st }); } F.push({ k: i + 1, t: 'act', a }); }
       if (h.done) {   // step 13: an all-in is turned face up, then the rest of the board comes one street at a time
         const ro = runOf(h);
-        if (ro) { F.push({ k: h.hist.length, t: 'reveal', st: ro.st, big: ro.big }); for (let s2 = ro.st + 1; s2 <= 3; s2++) F.push({ k: h.hist.length, t: 'run', st: s2, big: ro.big }); }
+        if (ro && ro.st < 3) { F.push({ k: h.hist.length, t: 'reveal', st: ro.st, big: ro.big }); for (let s2 = ro.st + 1; s2 <= 3; s2++) F.push({ k: h.hist.length, t: 'run', st: s2, big: ro.big }); }
+        else { // a showdown on the river: the last to bet shows first, then the others round the table, one at a time
+          const live = h.seats.filter(s => !s.fold);
+          if (live.length > 1) {
+            let lead = null; for (let i = h.hist.length - 1; i >= 0; i--) { const a = h.hist[i]; if (a[3] === 3 && (a[1] === 'raise' || a[1] === 'bet' || a[1] === 'allin')) { lead = a[0]; break; } }
+            const i0 = Math.max(0, live.findIndex(s => s.id === lead)), order = live.slice(i0).concat(live.slice(0, i0)), shown2 = [];
+            for (const s2 of order) { shown2.push(s2.id); F.push({ k: h.hist.length, t: 'show', id: s2.id, shown: shown2.slice(), big: ro && ro.big }); }
+          }
+        }
         F.push({ k: h.hist.length, t: 'result', big: ro && ro.big });
       }
       return F;
+    }
+    /** what changed at your table since the hand before (same event): { arr: [{id, from}], gone: [{id, why: 'out'|'moved', to}], blinds, moved } or null */
+    function changesOf(h) {
+      if (h._chg !== undefined) return h._chg;
+      const p = h.prev; let c = null;
+      if (p) {
+        const my = ctx.G().my, ids = new Set(h.seats.map(s => s.id)), pids = new Set(p.seats.map(s => s.id)), mv = (h.ses && h.ses.live && h.ses.live.moves) || [];
+        const moved = p.table !== undefined && h.table !== undefined && p.table !== h.table;
+        const lastMove = (id, test) => { let m = null; for (const x of mv) if (x.id === id && x.hand <= h.hn && test(x)) m = x; return m; };
+        const arr = moved ? [] : h.seats.filter(s => !pids.has(s.id) && s.id !== my).map(s => { const m = lastMove(s.id, x => x.to === h.table); return { id: s.id, from: m ? m.from : null }; });
+        const gone = moved ? [] : p.seats.filter(s => !ids.has(s.id)).map(s => { if (s.chips <= 0) return { id: s.id, why: 'out' }; const m = lastMove(s.id, x => x.from === p.table); return { id: s.id, why: 'moved', to: m ? m.to : null }; });
+        if (arr.length || gone.length || h.bb > p.bb || moved) c = { arr, gone, blinds: h.bb > p.bb, moved };
+      }
+      return (h._chg = c);
+    }
+    /** how big the pot is so far against the average stack at the table: 0 small, 1 a big pot, 2 a huge one (only what has happened so far: no hint of what is to come) */
+    function potLevel(h, X) {
+      const avg = h.seats.reduce((a, s) => a + s.c0, 0) / Math.max(1, h.seats.length), pot = X.pot + h.seats.reduce((a, s) => a + X.ss[s.id].bet, 0);
+      return pot >= 0.8 * avg ? 2 : pot >= 0.3 * avg ? 1 : 0;
     }
     /** step 13: a hand that ends with two or more teams in and nobody left to bet (someone all in): { st (the last street bet on), live (ids), big } or null */
     function runOf(h) {
@@ -3399,32 +3432,38 @@ ul.newsl{margin:0 0 10px;padding-left:18px}ul.newsl li{margin:4px 0}.news h3{mar
     }
     /** draw the table: h a hand, k hist entries applied, t the frame type ('start', 'street', 'act', 'reveal', 'run', 'result', 'decide'), f the frame */
     function draw(h, k, t, f) {
-      const G = ctx.G(), my = G.my, X = stateAt(h, k), n = h.seats.length, res = t === 'result', ro = h.done ? runOf(h) : null;
-      const live = h.seats.filter(s => !X.ss[s.id].fold), show = res && live.length > 1, open = t === 'reveal' || t === 'run';
+      const G = ctx.G(), my = G.my, X = stateAt(h, k), n = h.seats.length, res = t === 'result' || t === 'gone', anim = !!f && t === 'result', ro = h.done ? runOf(h) : null;
+      const live = h.seats.filter(s => !X.ss[s.id].fold), show = res && live.length > 1, open = t === 'reveal' || t === 'run', sd = t === 'show';
+      const chg = t === 'gone' ? null : changesOf(h), newIds = {}; if (chg) for (const a of chg.arr) newIds[a.id] = a;
+      const goneIds = {}; if (t === 'gone') for (const g of f.gone) goneIds[g.id] = g;
+      const lvl = res || sd ? 0 : potLevel(h, X);
       let st = X.st; if (t === 'street') st = h.hist[k][3]; else if (open) st = f.st;
-      const nb = res ? (show ? 5 : (st ? st + 2 : 0)) : (st ? st + 2 : 0);
+      const nb = res || sd ? (show || sd ? 5 : (st ? st + 2 : 0)) : (st ? st + 2 : 0);
       const odds = open && ro ? oddsOf(h, st) : null;
       const mi = Math.max(0, h.seats.findIndex(s => s.id === my)), seats = h.seats.slice(mi).concat(h.seats.slice(0, mi));
       const ov = $('oval'), W = ov.clientWidth || 800, H = ov.clientHeight || 500, ang = ovalAngles(n, (41 * W) / Math.max(1, 36 * H));
-      const big = f && f.big && (open || res) ? f.big : null;
+      const big = f && f.big && (open || res || sd) ? f.big : null;
       let html = '<div class="felt"></div>';
       seats.forEach((s, i) => {
         const a = ang[i], x = 50 + 41 * Math.cos(a), y = 50 + 36 * Math.sin(a), bx = 50 + 26 * Math.cos(a), by = 50 + 22 * Math.sin(a);
         const q = X.ss[s.id], me = s.id === my, delta = res ? s.chips - s.c0 : 0, out = res && s.chips <= 0;
-        const faceUp = (me || ((show || open) && !s.fold)) && s.hole;
-        const cards = q.fold ? '' : faceUp ? s.hole.map(c => cardH(c)).join('') : BACK + BACK;
+        const shownSd = sd && f.shown.indexOf(s.id) >= 0, faceUp = (me || ((show || open) && !s.fold) || shownSd) && s.hole;
+        const flipNow = !!f && ((t === 'start' && me) || (t === 'reveal' && !s.fold && !me) || (sd && f.id === s.id && !me));
+        const cards = q.fold ? '' : faceUp ? s.hole.map((c, j) => cardH(c, false, flipNow, j * 0.12)).join('') : BACK + BACK;
+        const gn = goneIds[s.id], nw = newIds[s.id];
         const lit = !res && X.lastId === s.id && t === 'act';
         const od = odds && odds[s.id] !== undefined ? '<div class="odds">' + odds[s.id] + '%</div>' : '';
         const gain = res && s.won > 0 && delta > 0;   // (a team that only gets its uncalled chips back has not won the pot)
-        const cnt = res && f && delta ? ' data-cnt="' + (s.c0 - q.put - q.bet) + '" data-to="' + s.chips + '"' : '';
-        html += '<div class="seat' + (me ? ' me' : '') + (q.fold ? ' fold' : '') + (lit ? ' lit' : '') + (gain ? ' win' : '') + (out ? ' bust' : '') + (open && !q.fold ? ' allin' : '') + '" style="left:' + x + '%;top:' + y + '%" data-team="' + s.id + '">' +
+        const cnt = anim && delta ? ' data-cnt="' + (s.c0 - q.put - q.bet) + '" data-to="' + s.chips + '"' : '';
+        html += '<div class="seat' + (me ? ' me' : '') + (q.fold ? ' fold' : '') + (lit ? ' lit' : '') + (gain ? ' win' : '') + (out && !gn ? ' bust' : '') + (open && !q.fold ? ' allin' : '') + (gn ? ' gone' : '') + (nw ? ' new' : '') + (sd && f.id === s.id ? ' lit' : '') + '" style="left:' + x + '%;top:' + y + '%" data-team="' + s.id + '">' +
           '<div class="lg">' + logo(s.id) + (s.id === h.btn ? '<span class="dealer">D</span>' : '') + '</div><div class="nm">' + esc(nm(s.id)) + '</div><div class="mg">' + mgrName(G, s.id) + '</div>' +
           '<div class="ch"><span' + cnt + '>' + (out && !cnt ? '<b class="z">OUT</b>' : fmt(res ? (cnt ? s.c0 - q.put - q.bet : s.chips) : q.chips)) + '</span>' + (res && delta ? ' <b class="' + (delta > 0 ? 'up' : 'down') + '">' + (delta > 0 ? '+' : '−') + fmt(Math.abs(delta)) + '</b>' : '') + '</div>' +
-          '<div class="hc">' + cards + '</div>' + od + '<div class="ac ' + (res ? (gain ? 'k-w' : '') : 'k-' + (q.kind || '')) + '">' + (res ? (show && !s.fold ? esc(s.hand) : gain ? 'Wins' : q.fold ? 'Folded' : '') : esc(q.act || (q.all ? 'All in' : ''))) + '</div></div>';
-        if (q.bet > 0 && !res && !open) html += '<div class="bet" style="left:' + bx + '%;top:' + by + '%">' + fmt(q.bet) + '</div>';
+          (gn ? '<div class="gtag">' + (gn.why === 'out' ? 'Out' : gn.to != null ? 'Moved to Table ' + (gn.to + 1) : 'Moved') + '</div>' : '') + (nw ? '<div class="ntag">New' + (nw.from != null ? ' · from Table ' + (nw.from + 1) : '') + '</div>' : '') +
+          '<div class="hc">' + cards + '</div>' + od + '<div class="ac ' + (res ? (gain ? 'k-w' : '') : sd ? (shownSd ? 'k-r' : '') : 'k-' + (q.kind || '')) + '">' + (sd ? (shownSd ? esc(s.hand) : '') : res ? (show && !s.fold ? esc(s.hand) : gain ? 'Wins' : q.fold ? 'Folded' : '') : esc(q.act || (q.all ? 'All in' : ''))) + '</div></div>';
+        if (q.bet > 0 && !res && !open && !sd) html += '<div class="bet" style="left:' + bx + '%;top:' + by + '%">' + fmt(q.bet) + '</div>';
         // ported from the old game: chips fly off a seat as it bets, and to the winner at the result
         if (f && lit && X.lastPut > 0) html += '<div class="fly dn" style="left:' + x + '%;top:' + y + '%;--dx:' + ((bx - x) * W / 100).toFixed(0) + 'px;--dy:' + ((by - y) * H / 100).toFixed(0) + 'px">−' + fmt(X.lastPut) + '</div>';
-        if (f && gain) html += '<div class="fly up in" style="left:' + x + '%;top:' + y + '%;--dx:' + ((50 - x) * W / 100).toFixed(0) + 'px;--dy:' + ((50 - y) * H / 100).toFixed(0) + 'px">+' + fmt(s.won) + '</div>';
+        if (anim && gain) html += '<div class="fly up in" style="left:' + x + '%;top:' + y + '%;--dx:' + ((50 - x) * W / 100).toFixed(0) + 'px;--dy:' + ((50 - y) * H / 100).toFixed(0) + 'px">+' + fmt(s.won) + '</div>';
       });
       let win = '';
       if (res) { const w = h.seats.filter(s => s.won > 0); win = w.map(s => s.chips - s.c0 < 0 ? esc(nm(s.id)) + ' get back ' + fmt(s.won) + ' not called' : esc(nm(s.id)) + ' wins ' + fmt(s.won) + (show ? ' with ' + esc(s.hand).toLowerCase() : '')).join(' · '); }
@@ -3434,15 +3473,24 @@ ul.newsl{margin:0 0 10px;padding-left:18px}ul.newsl li{margin:4px 0}.news h3{mar
       if (t === 'act' && X.log.length) msg = X.log[X.log.length - 1];
       else if (t === 'reveal') msg = 'All in: the cards are turned over';
       else if (t === 'run') msg = ['', 'The flop', 'The turn', 'The river'][st];
-      else if (t === 'start') { const nt = notes.find(x => x.hand === h.hn && x.hand); msg = nt ? nt.text : 'Hand ' + h.hn + ': the cards are dealt'; }
-      html += '<div class="mid">' + (big ? '<div class="stake">' + esc(big) + '</div>' : '') + '<div class="st">' + (res ? 'Result' : STREET[st]) + ' · hand ' + h.hn + (h.table !== undefined && cur && cur.ev.label.tables > 1 ? ' · Table ' + (h.table + 1) : '') + '</div>' +
-        '<div class="board">' + [0, 1, 2, 3, 4].map(j => cardH(j < nb ? h.board[j] : null, false, (t === 'run' || t === 'street') && j >= (st === 1 ? 0 : st + 1) && j < nb)).join('') + '</div>' +
-        '<div class="pot">' + (res ? '<span class="win">' + win + '</span>' : (open ? 'Pot ' + fmt(X.pot + bets) : 'Pot ' + fmt(X.pot) + (bets ? ' <span class="dim">(+ bets ' + fmt(bets) + ')</span>' : ''))) + '</div>' +
-        (res && f ? '<div class="pot2 dim">Pot <span data-cnt="' + (X.pot + bets) + '" data-to="0">' + fmt(X.pot + bets) + '</span></div>' : '') +
+      else if (t === 'start') {
+        const bits = [];
+        if (chg && chg.moved) bits.push('A new table for you: Table ' + (h.table + 1));
+        if (chg) for (const a of chg.arr) bits.push(nm(a.id) + ' join' + (a.from != null ? ' from Table ' + (a.from + 1) : ''));
+        if (chg && chg.blinds) bits.push('Blinds up: ' + fmt(h.sb) + ' / ' + fmt(h.bb));
+        msg = bits.length ? bits.join(' · ') : 'Hand ' + h.hn + ': the cards are dealt';
+        if (f && viewMode === 'play') changeNotes(h, chg);
+      }
+      else if (t === 'gone') msg = 'Between hands: ' + f.gone.map(g => nm(g.id) + (g.why === 'out' ? ' are out' : g.to != null ? ' move to Table ' + (g.to + 1) : ' move tables')).join(' · ');
+      else if (sd) { const s2 = h.seats.find(x => x.id === f.id); msg = nm(f.id) + ' show ' + String(s2.hand || '').toLowerCase(); }
+      html += '<div class="mid">' + (big ? '<div class="stake">' + esc(big) + '</div>' : '') + (lvl && !big ? '<div class="bigpot' + (lvl > 1 ? ' huge' : '') + '">' + (lvl > 1 ? 'Huge pot' : 'Big pot') + '</div>' : '') + '<div class="st">' + (t === 'gone' ? 'Between hands' : sd ? 'Showdown' : res ? 'Result' : STREET[st]) + ' · hand ' + h.hn + (h.table !== undefined && cur && cur.ev.label.tables > 1 ? ' · Table ' + (h.table + 1) : '') + '</div>' +
+        '<div class="board">' + [0, 1, 2, 3, 4].map(j => cardH(j < nb ? h.board[j] : null, false, !!f && (t === 'run' || t === 'street') && j >= (st === 1 ? 0 : st + 1) && j < nb, st === 1 ? j * 0.22 : 0)).join('') + '</div>' +
+        '<div class="pot">' + (t === 'result' ? '<span class="win">' + win + '</span>' : t === 'gone' ? '' : (open || sd ? 'Pot ' + fmt(X.pot + bets) : 'Pot ' + fmt(X.pot) + (bets ? ' <span class="dim">(+ bets ' + fmt(bets) + ')</span>' : ''))) + '</div>' +
+        (anim ? '<div class="pot2 dim">Pot <span data-cnt="' + (X.pot + bets) + '" data-to="0">' + fmt(X.pot + bets) + '</span></div>' : '') +
         (msg ? '<div class="msg k-' + (t === 'act' ? X.lastKind : t === 'reveal' || t === 'run' ? 'a' : '') + '">' + esc(msg) + '</div>' : '') +
         '<div class="bl dim">Blinds ' + fmt(h.sb) + ' / ' + fmt(h.bb) + '</div></div>';
       ov.innerHTML = html;
-      ov.classList.toggle('bigm', !!big);
+      ov.classList.toggle('bigm', !!big || lvl > 1); ov.classList.toggle('bigm1', lvl === 1 && !big);
       factLine(h);
       shownHand = { h, k, t, X };
       if (viewMode === 'play') { logBox(X.log, h); const t2 = $('ti-hn'); if (t2) t2.textContent = h.hn; }
@@ -3465,7 +3513,20 @@ ul.newsl{margin:0 0 10px;padding-left:18px}ul.newsl li{margin:4px 0}.news h3{mar
 
     /* the queue of hands to play step by step; at each hand's result it stops until you press Next */
     let A = null;
-    const DELAY = { start: 350, street: 650, act: 400, reveal: 1300, run: 1500 };   // step 13: the all-in run-out pauses on each street (longer for a big moment)
+    const DELAY = { start: 700, street: 1000, act: 650, reveal: 1400, run: 1600, show: 1100, gone: 1500 };   // (owner, 16 Dec 2026: it flew right through; bigger hands get more drama)
+    /** how long a frame stays: slower as the pot grows (only what has happened so far), a beat more for a big bet or an all-in, longer still for a big moment */
+    function pace(h, f) {
+      if (f.t === 'act' && f.a[1] === 'fold') return 250;
+      let ms = DELAY[f.t] || 600;
+      const X = shownHand && shownHand.X;
+      if (X && (f.t === 'act' || f.t === 'street')) {
+        const L = potLevel(h, X); ms *= L === 2 ? 1.7 : L === 1 ? 1.35 : 1;
+        if (f.t === 'act' && (f.a[1] === 'allin' || (X.lastPut > 0 && X.lastPut >= 0.5 * Math.max(1, X.pot)))) ms += 600;
+        if (f.t === 'street' && f.st === 3) ms *= 1.2;
+      }
+      if (f.big && (f.t === 'run' || f.t === 'reveal' || f.t === 'show')) ms *= 1.6;
+      return Math.round(ms);
+    }
     function playQueue(items, onEnd) {
       stopAnim();
       items = items.filter(it => frames(it.h, it.from).length);
@@ -3475,9 +3536,10 @@ ul.newsl{margin:0 0 10px;padding-left:18px}ul.newsl li{margin:4px 0}.news h3{mar
     }
     function frame() {
       const it = A.items[A.ii], f = A.F[A.fi];
-      draw(it.h, f.k, f.t, f); A.wait = f.t === 'result'; bar();
+      if (f.t === 'gone') draw(it.h.prev, it.h.prev.hist.length, 'gone', f); else draw(it.h, f.k, f.t, f);
+      A.wait = f.t === 'result'; bar();
       if (f.t === 'result') countUp();
-      if (!A.wait) A.timer = setTimeout(nextFrame, f.t === 'act' && f.a[1] === 'fold' ? 200 : DELAY[f.t] * (f.big && (f.t === 'run' || f.t === 'reveal') ? 1.6 : 1));
+      if (!A.wait) A.timer = setTimeout(nextFrame, pace(it.h, f));
     }
     function nextFrame() { if (!A) return; clearTimeout(A.timer); A.fi++; if (A.fi < A.F.length) frame(); else nextItem(); }
     function nextItem() { A.ii++; if (A.ii >= A.items.length) { const e = A.onEnd; A = null; e(); return; } A.fi = 0; A.F = frames(A.items[A.ii].h, A.items[A.ii].from); frame(); }
@@ -3569,6 +3631,27 @@ ul.newsl{margin:0 0 10px;padding-left:18px}ul.newsl li{margin:4px 0}.news h3{mar
       el.innerHTML = h;
       if (shownHand) logBox(shownHand.X.log, shownHand.h);
     }
+    /** notes for the side panel when your table changes (said once, when you see it) */
+    function changeNotes(h, c) {
+      if (!c) return; let add = 0;
+      const put = (key, text) => { if (seen[key]) return; seen[key] = 1; notes.unshift({ hand: h.hn, text }); add++; };
+      for (const a of c.arr) put('a' + a.id + ':' + h.hn, nm(a.id) + ' join your table' + (a.from != null ? ' from Table ' + (a.from + 1) : '') + '.');
+      for (const g of c.gone) if (g.why === 'moved') put('g' + g.id + ':' + h.hn, nm(g.id) + ' leave your table' + (g.to != null ? ' for Table ' + (g.to + 1) : '') + '.');
+      if (c.blinds) put('b' + h.ses.key + ':' + h.bb, 'Blinds up to ' + fmt(h.sb) + ' / ' + fmt(h.bb) + '.');
+      if (add) info();
+    }
+    /** the rest of the event: tables broken elsewhere, rivals and the richest teams going out */
+    function eventNotes(S, ev) {
+      const lv = ev.live, L = ev.label, G = ctx.G(), my = G.my; if (!lv) return;
+      (lv.broke || []).forEach((b, i) => { const key = 'k' + ev.key + ':' + b.table; if (!seen[key] && lv.tableOf(my) !== b.table) { seen[key] = 1; notes.unshift({ hand: b.hand, text: 'Table ' + (b.table + 1) + ' was broken up: ' + Math.max(1, (L.tables || 1) - i - 1) + ' tables left.' }); } });
+      if (!lv.tableOf || L.kind !== 'main') return;
+      const t = L.t, members = S.tiers[t] ? S.tiers[t].flatMap(tb => tb.seat) : [], here = new Set(members);
+      const watch = new Set(members.slice().sort((a, b) => S.c0[b] - S.c0[a]).slice(0, 3));
+      if (PP.flavour) for (const r of PP.flavour.rivalsOf(G, my)) if (here.has(r.c)) watch.add(r.c);
+      for (const c of watch) if (c !== my && lv.tableOf(c) < 0 && !seen['o' + ev.key + ':' + c]) { seen['o' + ev.key + ':' + c] = 1;
+        const riv = PP.flavour && PP.flavour.rivalsOf(G, my).some(r => r.c === c);
+        notes.unshift({ hand: lv.hn, text: (riv ? 'Your rival ' : 'One of the richest, ') + nm(c) + ', are out. ' + lv.left + ' teams left.' }); }
+    }
     /** step 13: your division beside the table, with its standings as the hands go */
     function divisionNow(G, S) {
       if (!PP.division) return '';
@@ -3609,7 +3692,7 @@ ul.newsl{margin:0 0 10px;padding-left:18px}ul.newsl li{margin:4px 0}.news h3{mar
       replayOne();
     }
     function markRow() { document.querySelectorAll('.hrow').forEach(r => r.classList.toggle('on', +r.dataset.i === R.i)); const on = document.querySelector('.hrow.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
-    function replayOne() { const h = handOf(R.list[R.i], R.ses, R.S); stopAnim(); if (stepOn) { A = { items: [{ h, from: 0 }], ii: 0, fi: 0, F: frames(h, 0), onEnd: () => bar(), wait: false }; frame(); } else { draw(h, h.hist.length, 'result'); bar(); } }
+    function replayOne() { const h = handOf(R.list[R.i], R.ses, R.S); h.prev = R.i ? handOf(R.list[R.i - 1], R.ses, R.S) : null; stopAnim(); if (stepOn) { A = { items: [{ h, from: 0 }], ii: 0, fi: 0, F: frames(h, 0), onEnd: () => bar(), wait: false }; frame(); } else { draw(h, h.hist.length, 'result'); bar(); } }
     function replayStep(d) { if (!R) return; R.i = Math.max(0, Math.min(R.list.length - 1, R.i + d)); markRow(); replayOne(); }
     function backToTable() {
       viewMode = 'play'; stopAnim();
