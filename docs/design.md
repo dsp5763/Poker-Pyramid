@@ -217,6 +217,14 @@ Revised 16 Dec 2026 for the poker league and manager pay. Steps 1–5 and 8 of t
 
 - **11. Team flavour** (built 16 Dec 2026 on branch `step-11-flavour`; see "Team flavour" under Screens) (owner, 16 Dec 2026; after step 10). Now and then, while you play, a short fun fact chimes in about a team at your table, for example "Georgia Tech: their first time at a final table" or "Penn State have had the same manager for 15 years". Facts come from the game's own history (first final table, longest-serving manager, a title drought, back after a hiatus, a run of promotions, a famous name managing them, a rivalry between same-city teams) and only about teams you are playing against at that moment. Occasional, never a stream: at most one at a time, and not the same fact twice. ~~**To decide:** how often, and where it shows~~ (decided and built 16 Dec 2026 on branch `step-11-flavour`; see "Team flavour" under Screens).
 
+- **12. Presentation: the table, standings and transitions** (owner, 16 Dec 2026; after step 11). The game works; this step makes it clear and lively to watch:
+  - **Logos in the standings:** every results and standings list (season results, poker-league tournament standings, relegation tables, team history's season rows, leaderboards) shows team logos, as the pyramid lists already do.
+  - **Flavour at the table (bring it back, as in the old game's table, Pyramid steps 16e and 17):** always clear what is happening: who bet, raised, called, folded or went all-in, and how much; who is winning and losing chips; whose turn it is. **More animations:** cards dealt to each seat and turned on the board, chips moving to the pot and to the winner, stack counts ticking up and down, a seat busting out, the dealer button moving, the winning hand highlighted; table breaks and moves in multi-table events shown as they happen.
+  - **New season sorted by chips (owner):** before a season is played, every table and tier lists its teams by the chips they bring, most first (not by seat).
+  - **End-of-season recap (owner):** when a season ends, a recap shows where everyone ended up: each tier's champion, every promotion and relegation (from where to where), new and returning teams, teams that left, the biggest chip winners and losers, your own team's result and your goal, manager moves and your offers, all with logos, before the next season.
+  - **Transitions with more thought (owner):** moving between season start, your table, the season's results, the recap, the off-season (offers, carousel) and the next season should feel like steps in a story, each leading clearly into the next, not just a jump to a new screen.
+  - **To decide (in that step):** how much animation (with a speed setting or a "less motion" switch?), and the order of the end-of-season screens.
+
 Steps 6 and 7 both change how a season runs; run them one after the other (either order), after 4b.
 
 ## Repository rules
