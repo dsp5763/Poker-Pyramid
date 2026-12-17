@@ -11,6 +11,10 @@
   const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
   const SPORT = { Football: 'FB', Baseball: 'BSB', Hockey: 'HKY', Soccer: 'SOC', Basketball: 'BKB', 'Ultimate Frisbee': 'ULT', Lacrosse: 'LAX' };
   const link = (G, c) => '<span class="tlink" data-team="' + c + '">' + esc(G.D.clubs[c].name) + '</span>';
+  /** step 13: a team's logo, for every list of teams (none in the tests, where there is no page) */
+  const logo = (G, c) => { const u = PP.logoUrl ? PP.logoUrl(G.D.clubs[c].id) : ''; return u ? '<img src="' + u + '" alt="" class="lg16">' : ''; };
+  /** step 13: before a season is played, a table or tier is listed by the chips its teams bring, most first (owner); after, by finish */
+  const byChips = (S, a) => a.map((c, k) => [c, k]).sort((x, y) => S.c0[y[0]] - S.c0[x[0]] || x[1] - y[1]).map(x => x[0]);
 
   const LT = () => PP.LT || 5;
   const mgOf = (G, S, c) => (S.mgr && PP.mgrUI && S.mgr[c] !== undefined ? PP.mgrUI.link(G, S.mgr[c]) : '');
@@ -74,7 +78,7 @@
       if (t < LT()) return leagueTier(G, S, t, style, m => { if (m === 'up') up++; else if (m === 'down') down++; else if (m === 'left') left++; });
       let x = '<section class="tier"><h2>Tier ' + (t + 1) + ' <span>· ' + tables.length + (tables.length === 1 ? ' table' : ' tables') + '</span></h2><div class="tables">';
       tables.forEach((tb, j) => {
-        const order = tb.finish || tb.seat, c1 = tb.c1, n = order.length;
+        const order = tb.finish || byChips(S, tb.seat), c1 = tb.c1, n = order.length;
         x += '<div class="tb"><div class="nm"><span>' + esc(tb.names[style]) + '</span><small>' + n + ' seats</small></div>' +
           '<table class="res"><thead><tr><th></th><th>Team</th><th class="r">Start</th><th class="r">End</th><th></th><th>Manager</th></tr></thead><tbody>';
         order.forEach((c, pos) => {
@@ -82,8 +86,8 @@
           if (m === 'up') up++; else if (m === 'down') down++; else if (m === 'left') left++;
           const tag = S.arrival[c] === 'new' ? '<span class="tag new">NEW</span>' : S.arrival[c] === 'returned' ? '<span class="tag ret">BACK</span>' : '';
           x += '<tr class="' + (m === 'up' ? 'z-up' : m === 'down' ? 'z-down' : '') + '"><td class="r dim">' + (S.played ? pos + 1 : '') + '</td>' +
-            '<td class="tn"><i class="sp">' + (SPORT[cl.sport] || '') + '</i>' + link(G, c) + tag + '</td>' +
-            '<td class="r num dim">' + fmt(tb.c0 ? tb.c0[pos] : S.c0[c]) + '</td><td class="r num' + (c1 && c1[pos] === 0 ? ' z' : '') + '">' + (c1 ? fmt(c1[pos]) : '') + '</td>' +
+            '<td class="tn">' + logo(G, c) + '<i class="sp">' + (SPORT[cl.sport] || '') + '</i>' + link(G, c) + tag + '</td>' +
+            '<td class="r num dim">' + fmt(tb.c0 && tb.finish ? tb.c0[pos] : S.c0[c]) + '</td><td class="r num' + (c1 && c1[pos] === 0 ? ' z' : '') + '">' + (c1 ? fmt(c1[pos]) : '') + '</td>' +
             '<td class="mv ' + (m || '') + '" title="' + (m ? NEXT[m][1] : '') + '">' + (m === 'up' ? '▲' : m === 'down' ? '▼' : m === 'left' ? '✕' : '') + '</td><td class="tn">' + mgOf(G, S, c) + '</td></tr>';
         });
         x += '</tbody></table></div>';
@@ -101,7 +105,7 @@
   /** One poker-league tier in the results: the tournament's standings across all its tables, the champion, and the relegation. */
   function leagueTier(G, S, t, style, count) {
     const D = G.D, tables = S.tiers[t], lg = S.played && S.league && S.league[t], P = placeOf(S);
-    const tierName = tables[0].names.tier || tables[0].names[style], all = lg ? lg.order : tables.flatMap(tb => tb.seat);
+    const tierName = tables[0].names.tier || tables[0].names[style], all = lg ? lg.order : byChips(S, tables.flatMap(tb => tb.seat));
     let x = '<section class="tier"><h2>Tier ' + (t + 1) + ' · ' + esc(tierName) + ' <span>· ' + all.length + ' teams · starts at ' + tables.length + (tables.length === 1 ? ' table' : ' tables') + ' · poker league</span></h2>';
     if (lg) {
       const ch = lg.champion;
@@ -113,7 +117,7 @@
         const ord2 = (r.order || []).concat(r.nonBuy.filter(c => !(r.order || []).includes(c)));
         ord2.forEach((c, i) => {
           const dn = r.down.indexOf(c) >= 0;
-          x += '<tr class="' + (dn ? 'z-down' : '') + '"><td class="r dim">' + (r.nonBuy.indexOf(c) >= 0 ? '' : i + 1) + '</td><td class="tn">' + link(G, c) + '</td><td class="dim">' +
+          x += '<tr class="' + (dn ? 'z-down' : '') + '"><td class="r dim">' + (r.nonBuy.indexOf(c) >= 0 ? '' : i + 1) + '</td><td class="tn">' + logo(G, c) + link(G, c) + '</td><td class="dim">' +
             (r.nonBuy.indexOf(c) >= 0 ? 'no reserve, couldn\'t buy in' : r.played ? 'bought in for ' + fmt(r.stake[c]) : '') + '</td><td class="mv ' + (dn ? 'down' : '') + '">' + (dn ? '▼' : '') + '</td></tr>';
         });
         if (!r.played) x += '<tr><td></td><td colspan="3" class="dim">Not played: ' + (r.nonBuy.length > r.down.length ? 'more teams than places couldn\'t buy in, so the tie-break (rating, then a coin flip) chose who goes down' : 'the teams that couldn\'t buy in go down') + '.</td></tr>';
@@ -126,7 +130,7 @@
       const tag = S.arrival[c] === 'new' ? '<span class="tag new">NEW</span>' : S.arrival[c] === 'returned' ? '<span class="tag ret">BACK</span>' : '';
       const rl = relOf(S, t, c), c1 = tb.c1 ? tb.c1[p.k] : null;
       x += '<tr class="' + (m === 'up' ? 'z-up' : m === 'down' ? 'z-down' : '') + '"><td class="r dim">' + (S.played ? pos + 1 : '') + '</td>' +
-        '<td class="tn"><i class="sp">' + (SPORT[cl.sport] || '') + '</i>' + link(G, c) + tag + (t === 0 && S.played && pos === 0 ? ' <span class="tag" style="background:var(--gold);color:#000">WORLD CHAMPION</span>' : '') +
+        '<td class="tn">' + logo(G, c) + '<i class="sp">' + (SPORT[cl.sport] || '') + '</i>' + link(G, c) + tag + (t === 0 && S.played && pos === 0 ? ' <span class="tag" style="background:var(--gold);color:#000">WORLD CHAMPION</span>' : '') +
         (rl ? ' <span class="tag ret" title="' + esc(relText(rl)) + '">' + (rl.kind === 'hu' ? 'HEADS-UP' : 'REL. TABLE') + '</span>' : '') + '</td>' +
         (tables.length > 1 ? '<td class="dim">' + esc(tb.names.regions.split(' · ').pop()) + '</td>' : '') +
         '<td class="r num dim">' + fmt(S.c0[c]) + '</td><td class="r num' + (c1 === 0 ? ' z' : '') + '">' + (c1 != null ? fmt(c1) : '') + '</td>' +
@@ -227,7 +231,7 @@
   function rivalsCard(G, c, last) {
     const riv = PP.flavour ? PP.flavour.rivalsOf(G, c) : [], P = placeOf(last);
     return '<div class="panel"><h3>Rivals</h3>' + (riv.length ? '<table class="wide nosort"><thead><tr><th>Team</th><th>Rivalry</th><th>Tier now</th><th class="r">Seasons at the same table</th></tr></thead><tbody>' +
-      riv.map(r => '<tr><td>' + link(G, r.c) + (r.town ? ' <small class="dim">same town</small>' : '') + '</td><td>' + (r.major ? '<b style="color:var(--gold)">Major</b>' : 'Minor') + '</td><td>' +
+      riv.map(r => '<tr><td>' + logo(G, r.c) + link(G, r.c) + (r.town ? ' <small class="dim">same town</small>' : '') + '</td><td>' + (r.major ? '<b style="color:var(--gold)">Major</b>' : 'Minor') + '</td><td>' +
         (P[r.c] ? 'Tier ' + (P[r.c].t + 1) : '<span class="dim">not in the pyramid</span>') + '</td><td class="r num">' + r.met + '</td></tr>').join('') + '</tbody></table>'
       : '<div class="note">None yet: rivalries grow from sharing a table season after season, big moments together (a title race, a fight against the drop, a final table, a relegation table) and being close by.</div>') + '</div>';
   }

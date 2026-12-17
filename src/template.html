@@ -60,7 +60,7 @@ td.tn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
 .logo-spot{width:64px;height:64px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:11px;flex:none}
 dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0}dl.kv dt{color:var(--dim)}dl.kv dd{margin:0}
 .empty{margin:16px;color:var(--dim)}.tb table.res{margin-top:2px}
-@media (max-width:600px){.tables{grid-template-columns:1fr}header{gap:8px}}
+@media (max-width:600px){.tables{grid-template-columns:1fr}header{gap:8px;position:static}}
 /* step 6: your table */
 #prog{flex-basis:100%;gap:10px;color:var(--dim);font-size:13px}#prog .pbar{flex:1;max-width:420px;height:8px;background:#ffffff14;border-radius:4px;overflow:hidden}#prog .pbar i{display:block;height:100%;background:var(--gold)}
 #tscr{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,24vw,520px);height:calc(100vh - var(--hh,60px))}
@@ -99,11 +99,33 @@ ul.notes{margin:0;padding-left:18px}ul.notes li{margin:3px 0}ul.notes li.new{col
 table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:hover,th.sortcol:hover{color:var(--gold)}
 .row .mg{display:block;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seat .mg{font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:13px}
 #s-off.pend{border-color:var(--gold);color:var(--gold)}
+/* step 13: a living world */
+.seat .ac.k-f{color:#8a8f8c}.seat .ac.k-k{color:#9fc4ff}.seat .ac.k-c{color:#9fe0b8}.seat .ac.k-r{color:#ffb15a}.seat .ac.k-a{color:#ff6b5b;font-weight:700}.seat .ac.k-b{color:var(--dim)}.seat .ac.k-w{color:var(--up);font-weight:700}
+.mid .msg{margin-top:4px;font-size:14px;color:#e8e3d0;min-height:1.3em;text-shadow:0 1px 2px #000}.mid .msg.k-f{color:#b5bab7}.mid .msg.k-r{color:#ffb15a}.mid .msg.k-a{color:#ff8b7b;font-weight:700}.mid .msg.k-c{color:#9fe0b8}.mid .msg.k-k{color:#9fc4ff}
+.mid .stake{display:inline-block;margin-bottom:6px;padding:3px 12px;border-radius:14px;background:#7a1f1fcc;border:1px solid #ff8b7b;color:#ffe9d6;font-weight:700;letter-spacing:.3px;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 18px #ff6b5b99}}
+#oval.bigm .felt{box-shadow:inset 0 0 70px #000c,0 0 0 3px #ff6b5b55,0 6px 24px #0009}
+.seat.allin{box-shadow:0 0 0 2px #ff6b5b,0 0 16px #ff6b5b77}.seat.win.allin{box-shadow:0 0 0 2px var(--up),0 0 22px #5fd08aaa}
+.seat .odds{font:700 15px system-ui;color:#fff;background:#000b;border-radius:8px;display:inline-block;padding:0 8px;margin-top:2px;font-variant-numeric:tabular-nums}.seat .odds.w{color:var(--up)}.seat .odds.l{display:none}
+.seat.bust{animation:bust .9s ease-out .3s both}@keyframes bust{30%{transform:translate(-50%,-50%) rotate(-3deg)}60%{transform:translate(-50%,-50%) rotate(3deg)}100%{transform:translate(-50%,-50%);opacity:.5;filter:grayscale(1)}}
+.fly{position:absolute;transform:translate(-50%,-50%);font:700 14px system-ui;pointer-events:none;z-index:3;text-shadow:0 1px 2px #000;animation:fly .7s ease-out forwards}.fly.dn{color:#ff8b7b}.fly.up{color:var(--up);font-size:16px}
+@keyframes fly{from{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)))}}
+.fly.in{animation:flyin .9s ease-out .15s both}@keyframes flyin{from{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)))}60%{opacity:1}to{opacity:0;transform:translate(-50%,-160%)}}
+.cd.flip{animation:flip .45s ease-out both}@keyframes flip{from{transform:rotateY(90deg) scale(.8);opacity:.2}}
+.mid .pot2{font-size:12px}
+#hist>*,#tinfo .div,.moment{animation:fin .3s ease-out both}@keyframes fin{from{opacity:0;transform:translateY(6px)}}
+.story{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap;background:#e7c35a14;border:1px solid #e7c35a55;border-radius:8px;padding:6px 10px;margin:8px 0;font-size:13px}.story .s{color:var(--dim)}.story .s.on{color:var(--gold);font-weight:700}.story .s.dn{color:var(--up)}.story .sp2{flex:1}
+ul.newsl{margin:0 0 10px;padding-left:18px}ul.newsl li{margin:4px 0}.news h3{margin:12px 0 4px}
+.div h4{margin:10px 0 4px;font-size:13px;color:var(--ink)}.div .zone{font-size:12px;color:var(--dim);margin-bottom:4px}
+.dst{width:100%;border-collapse:collapse;font-size:12px}.dst td{padding:2px 4px;border-top:1px solid #ffffff10}.dst tr.me td{color:var(--gold);font-weight:700}.dst tr.up td:first-child{box-shadow:inset 3px 0 var(--up)}.dst tr.down td:first-child{box-shadow:inset 3px 0 var(--down)}.dst tr.out td{color:var(--dim);text-decoration:line-through}.dst .r{text-align:right}
+.riv{font-size:12px;margin:3px 0}.riv b{color:var(--ink)}.newsd li{font-size:12px}
+.moment{text-align:center}.moment .big{font-size:34px;font-weight:800;margin:6px 0}.moment.m-up .big{color:var(--up)}.moment.m-down .big{color:var(--down)}.moment.m-gold .big{color:var(--gold)}.moment .ms{margin:8px 0;color:var(--gold)}.moment .lgx img{max-width:72px;max-height:72px}
+@media (max-width:900px){.mid .stake{font-size:11px;padding:2px 8px}.seat .odds{font-size:12px}.mid .msg{font-size:12px}}
 </style>
 <header>
   <h1>Poker Pyramid</h1>
   <div class="grp"><button id="prev" title="Previous season">◀</button><div class="yr" id="yr">1920</div><button id="next" title="Next season">▶</button></div>
-  <div class="grp tabs"><button id="s-pyr" class="on">Pyramid</button><button id="s-res">Results</button><button id="s-team">Team history</button><button id="s-tbl">Your table</button><button id="s-hands">My hands</button><button id="s-mgr">Managers</button><button id="s-car">My career</button><button id="s-off">Job offers</button></div>
+  <div class="grp tabs"><button id="s-pyr" class="on">Pyramid</button><button id="s-res">Results</button><button id="s-news">News</button><button id="s-team">Team history</button><button id="s-tbl">Your table</button><button id="s-hands">My hands</button><button id="s-mgr">Managers</button><button id="s-car">My career</button><button id="s-off">Job offers</button></div>
   <div class="grp"><button class="main" id="play">Play season</button><button id="go">Next season →</button><button id="all">Play to 2025</button></div>
   <div class="grp"><label for="names">Division names</label><select id="names"><option value="mix">Mix (proposal)</option><option value="regions">Regions</option><option value="leagues">Invented leagues</option><option value="places">States and towns</option></select></div>
   <div class="grp"><input id="find" placeholder="Find a team or town" size="18" list="teamlist"><datalist id="teamlist"></datalist></div>
@@ -124,6 +146,8 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
 <script>/*@include pyramid.js*/</script>
 <script>/*@include history.js*/</script>
 <script>/*@include flavour.js*/</script>
+<script>/*@include news.js*/</script>
+<script>/*@include division.js*/</script>
 <script>/*@include mgrscreens.js*/</script>
 <script>/*@include map.js*/</script>
 <script>/*@include table.js*/</script>
