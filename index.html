@@ -257,6 +257,10 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     openRel: 1.05, openBase: 0.05, openAgg: 0.8,   // step 10: the opening raise before the flop (no raise yet): from this share of a fair pot, chance base + agg² x this
     skNoise: 1.2, skCall: 0.25, skDraw: 0.12, skSims: 0.5, skAgg: 0.5, skPush: 0.35, skBold: 0.6, skTell: 3, skLine: 1, skLineTo: 0.65, skOpen: 0, skCallLine: 0, skRead: 1,   // skTell: how well a good player reads a weak bettor's size
       // skBold: how much less a good player fears busting (he plays for chips)
+    // step 12 (owner, 16 Dec 2026): the strong player's all-in plan (tStrong). sgOn: on; sgBB: used at or under this many big blinds (and whenever a call
+    // would put in this share of his stack, sgCommit); sgU: 1 reads each team at three rolls (slower); sgSurv: how much a good player who is better than his
+    // table weighs busting (survival sense); sgCheck: what checking in the big blind is worth (a share of his fair pot)
+    sgOn: 1, sgBB: 15, sgCommit: 0.4, sgU: 0, sgSurv: 1.5, sgCheck: 0.5, sgPick: 1, sgPost: 1, sgPostN: 120,   // sgPost: the big call after the flop (sgPostN hands imagined for the bettor); sgPick: how much more a good player plays against weak teams (less against strong ones)
    
     jitter: 0.12                             // each manager's numbers are moved by up to this share
   };
@@ -454,6 +458,9 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     const hole = p && p.hole, board = H ? H.shown : [];
     let eq = hole && hole.length >= 2 ? (pre ? eqPre(hole, n) : (k.opt || good >= T.skSims) && r ? eqPost(hole, board, n, r, k.sims || 24) : Math.pow(v.s, Math.pow(n, T.eqPow))) : Math.pow(v.s || 0.5, Math.pow(n, T.eqPow));
     if (pre) eq *= 1 + T.looseK * (k.loose - 0.4) * (k.opt ? 0 : 1);
+    if (good && T.sgPick && H) {   // step 12: a good player picks on weak teams and stays out of the way of strong ones
+      const o = H.seats.filter(q => q !== p && !q.fold); if (o.length) { const avg = o.reduce((a, q) => { const z = q.kn || q.k || {}; return a + (z.sk !== undefined && z.sk !== null ? z.sk : 0.5); }, 0) / o.length; eq *= 1 + T.sgPick * good * (0.5 - avg); }
+    }
     const pos = v.pos !== undefined ? v.pos : 0.5; eq *= 1 + 0.15 * k.pos * (pos - 0.5);
     if (k.draw && !pre && v.street < 3 && hole && hasDraw(hole, board)) eq += k.draw;
     if (mis) { eq *= 1 + T.skNoise * mis * ((u * 7919.31) % 1 - 0.5); if (!pre && v.street < 3 && hole && hasDraw(hole, board)) eq += T.skDraw * mis; }   // misjudges, chases draws
@@ -469,6 +476,9 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
       if (k.opt) rd *= (1 + (k.late || 0.4) * v.street) * (1 + 0.25 * Math.max(0, (v.raises || 0) - 1));
       eq = Math.pow(clamp01(eq), 1 + rd * Math.min(2, call / Math.max(bb, pot - call)) * (1 + 0.25 * Math.max(0, (v.raises || 0) - 1)));
     }
+    if (good && !pre && T.sgPost && !inLook && r && hole && call > 0 && call >= T.sgCommit * v.stack && v.nOpp === 1 && v.agg >= 0 && H && H.seats[v.agg] && (u * 6113.41) % 1 < good) {   // step 12: the big call after the flop
+      const d = tBigCall(T, k, v, p, H, r, sL, hole, board); if (d) return d;
+    }
     eq = clamp01(eq);
     const fair = 1 / (n + 1), rel = eq / fair, stackAll = v.stack + v.mine;
     lastRel = rel;
@@ -478,6 +488,9 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
       const want = v.cur + Math.max(pre ? 2 * bb : bb, (pot + call) * mult); const to = Math.max(v.minTo, Math.round(want)); return to >= v.maxTo * 0.8 ? ['allin', v.maxTo] : ['raise', Math.min(v.maxTo, to)]; };
     const bustCost = (risk, e) => risk >= v.stack ? (1 - T.skBold * good) * T.bustW * (0.15 + k.care) * (0.3 + 0.7 * sL) * v.stack * (1 - e) : 0;
     const Mbb = stackAll / bb;   // a short stack: all in or fold (by its push line, in big blinds)
+    if (good && pre && T.sgOn && !inLook && r && hole && (Mbb <= T.sgBB || call >= T.sgCommit * v.stack) && (u * 3571.77) % 1 < good) {   // step 12: the strong player's all-in plan
+      const d = tStrong(T, k, v, p, H, r, sL, hole); if (d) return d;
+    }
     if (pre && Mbb <= k.push && n >= 1) {
       let thr = (k.opt ? 1.25 : 1.35 - 0.35 * k.loose) * (0.75 + 0.025 * Mbb) * (1 + 0.15 * (k.care - 0.6));
       if (mis) thr *= 1 + T.skPush * mis * ((u * 15485.863) % 1 - 0.5) * 2;   // a weak player's all-in line wanders
@@ -505,6 +518,134 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     if (ev >= 0) return call >= v.stack ? ['allin', v.maxTo] : ['call', 0];
     return ['fold', 0];
   }
+  /* ---------------- step 12 (owner, 16 Dec 2026): the strong player's all-in plan ----------------
+     The old Pyramid's Prodigy looked ahead: he imagined the hands an opponent might hold, played each of his own moves out against them and took the best.
+     Here, for an all-in decision before the flop: for each team still to answer, the hands it would call with are found from its own rules and style
+     (never its cards: as the Prodigy reads a style), and the hands a team that already raised or went all in would have done that with; boards are
+     dealt out against those hands; and a good player who is better than his table weighs busting (he passes a close gamble for a better spot later). */
+  let inLook = false, combos = null, clsOrder = null, clsCum = null;
+  function rangeTables() {   // the 169 starting hands from best to worst (against one random hand), with the share of all hands at or above each
+    if (clsOrder) return;
+    const w = c => { const i = (c / 13) | 0, j = c % 13; return i === j ? 6 : i > j ? 4 : 12; };
+    clsOrder = []; for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++) clsOrder.push(i * 13 + j);
+    clsOrder.sort((a, b) => eqPreK(b, 1) - eqPreK(a, 1) || a - b);
+    clsCum = []; let t = 0; for (const c of clsOrder) { t += w(c); clsCum.push(t / 1326); }
+    combos = []; for (const c of clsOrder) { const i = (c / 13) | 0, j = c % 13, list = [];
+      for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) { const a = i + 13 * x, b = j + 13 * y; if (i === j ? x < y : i > j ? x === y : x !== y) list.push([a, b]); }
+      combos.push(list); }
+  }
+  const repHole = c => { const i = (c / 13) | 0, j = c % 13; return [i, i === j ? j + 13 : i > j ? j : j + 13]; };
+  const U_MID = (() => { let best = 0.5, sc = 9; for (let q = 1; q < 2000; q++) { const u = q / 2000, a = Math.abs((u * 7919.31) % 1 - 0.5) + Math.abs((u * 15485.863) % 1 - 0.5); if (a < sc) { sc = a; best = u; } } return best; })();
+  /** the share of all hands (from the top) for which a team's own rules say yes in situation v (fn: the answer counts as yes) */
+  const rangeMemo = new WeakMap(), rangeGlobal = new Map(), yesCall = d => d[0] === 'call' || d[0] === 'allin', yesOpen = d => d[0] === 'raise' || d[0] === 'allin';
+  function rangeOf(T, q, v, H, yes, us) {
+    rangeTables(); const k = q.kr || q.kn || q.k || {}; let tot = 0;
+    // remembered per style and skill (to a tenth) for spots of a similar shape (what the call costs against his stack and the pot, his stack in big blinds);
+    // a person's read is never shared
+    const sk0 = k.sk !== undefined && k.sk !== null ? Math.round(k.sk * 10) : 'n', memo = q.human ? (rangeMemo.get(q) || new Map()) : rangeGlobal;
+    if (q.human) rangeMemo.set(q, memo);
+    const b = (x, n) => Math.min(n, Math.round(x * n)), key = (yes === yesCall ? 'c' : 'o') + b(Math.min(1, v.toCall / Math.max(1, v.stack + v.mine)), 8) + ':' + b(v.toCall / Math.max(1, v.pot + v.toCall), 8) + ':' + Math.min(9, Math.round(Math.log2(1 + (v.stack + v.mine) / Math.max(1, v.bb)))) + ':' + (k.name || '?') + sk0 + (k.wildAs ? 'w' : '') + (v.street ? 's' + v.street : '');
+    if (memo.has(key)) return memo.get(key);
+    const G = T.sgGrid || 4, top = Math.ceil(clsOrder.length / G);
+    for (const u of us) {
+      let lo = 0, hi = top;   // the first hand it says no to (its rules say yes to better hands), on a coarse grid of the 169
+      while (lo < hi) { const m = (lo + hi) >> 1, c = Math.min(clsOrder.length - 1, m * G), fake = { hole: repHole(clsOrder[c]), x: q.x || {} }; const v2 = Object.assign({}, v, { s: tStrength(fake.hole, []) });
+        if (yes(tDecide0(T, k, v2, u, fake, H, null))) lo = m + 1; else hi = m; }
+      tot += lo ? clsCum[Math.min(clsOrder.length, lo * G) - 1] : 0;
+    }
+    memo.set(key, tot / us.length); return tot / us.length;
+  }
+  function dealFrom(f, dead, r) {   // a hand from the top share f of all hands, avoiding dead cards
+    for (let t = 0; t < 30; t++) {
+      const x = r() * Math.max(f, 1 / 1326); let i = 0; while (i < clsCum.length - 1 && clsCum[i] < x) i++;
+      const list = combos[i], h = list[Math.floor(r() * list.length)]; if (!dead.has(h[0]) && !dead.has(h[1])) return h;
+    }
+    return null;
+  }
+  function eqVs(hole, fs, r, sims) {   // my share of the pot against hands from these top shares, over dealt-out boards
+    let win = 0, done = 0;
+    for (let t = 0; t < sims; t++) {
+      const dead = new Set(hole), hs = [];
+      for (const f of fs) { const h = dealFrom(f, dead, r); if (!h) continue; dead.add(h[0]); dead.add(h[1]); hs.push(h); }
+      let m = 0; for (let c = 0; c < 52; c++) if (!dead.has(c)) eqDeck[m++] = c;
+      for (let q = 0; q < 5; q++) { const z = q + Math.floor(r() * (m - q)), s = eqDeck[q]; eqDeck[q] = eqDeck[z]; eqDeck[z] = s; }
+      const bd = [eqDeck[0], eqDeck[1], eqDeck[2], eqDeck[3], eqDeck[4]], me = bestAny(hole.concat(bd)); let best = 0, ties = 0;
+      for (const h of hs) { const x = bestAny(h.concat(bd)); if (x > best) { best = x; ties = 0; } else if (x === best) ties++; }
+      win += me > best ? 1 : me === best ? 1 / (ties + 2) : 0; done++;
+    }
+    return done ? win / done : 0.5;
+  }
+  /* my share of the pot against one hand from the top share f of all hands: a table per starting hand, dealt out once per process from a fixed seeded stream */
+  const RF = [0.02, 0.04, 0.07, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.65, 0.8, 1], rTab = new Map();
+  function eqRangeAt(cls, fi) {
+    const key = cls * 16 + fi; let v = rTab.get(key); if (v !== undefined) return v;
+    rangeTables(); const r = rngFor(16, 'eqrange', cls, fi), hole = repHole(cls); v = eqVs(hole, [RF[fi]], r, 120); rTab.set(key, v); return v;
+  }
+  function eqRange(hole, fs) {   // against several hands at once: the chance of beating each, multiplied (rare: a team all in plus one caller)
+    const cls = preClass(hole[0], hole[1]); let e = 1;
+    for (const f0 of fs) { const f = Math.min(1, Math.max(RF[0], f0)); let i = 0; while (i < RF.length - 2 && RF[i + 1] < f) i++; const a = eqRangeAt(cls, i), b = eqRangeAt(cls, i + 1), t = (f - RF[i]) / (RF[i + 1] - RF[i]); e *= a + (b - a) * Math.min(1, Math.max(0, t)); }
+    return e;
+  }
+  function tStrong(T, k, v, p, H, r, sL, hole) {
+    const seats = H.seats, me = seats.indexOf(p); if (me < 0) return null;
+    const n = seats.length, bb = Math.max(1, v.bb), myTot = v.mine + v.stack, P = v.pot, us = T.sgU ? [0.2, U_MID, 0.8] : [U_MID];
+    const skOf = q => { const z = q.kn || q.k || {}; return z.sk !== undefined && z.sk !== null ? z.sk : 0.5; };
+    const others = seats.filter(q => q !== p && !q.fold), avgSk = others.reduce((a, q) => a + skOf(q), 0) / Math.max(1, others.length);
+    const edge = clamp01((k.sk - avgSk) / 0.3);
+    inLook = true; const sv = [lastRel, lastMis];
+    try {
+      const fixed = [], resp = [];   // fixed: teams already all in (their hands from what they would have gone all in with); resp: teams still to answer, in turn
+      const openV = q => ({ street: 0, toCall: bb, pot: 1.5 * bb, stack: q.chips + q.street, bb, nOpp: Math.max(1, others.length), minTo: 2 * bb, maxTo: q.chips + q.street, cur: bb, mine: 0, pos: 0.5, raises: 0, agg: -1 });
+      const raised = q => H.lastAgg >= 0 && seats[H.lastAgg] === q;
+      for (let s = 1; s < n; s++) {
+        const q = seats[(me + s) % n]; if (q.fold) continue;
+        const theirTot = q.chips + q.street, f0 = raised(q) || q.all ? rangeOf(T, q, openV(q), H, yesOpen, us) : 1;
+        if (q.all) { fixed.push({ q, f: Math.max(0.03, f0), theirTot }); continue; }
+        const vq = { street: 0, toCall: Math.min(myTot, theirTot) - q.street, pot: P + v.stack, stack: q.chips, bb, nOpp: 1, minTo: myTot, maxTo: myTot, cur: myTot, mine: q.street, pos: ((s - 1) / Math.max(1, n - 1)), raises: (v.raises || 0) + 1, agg: me };
+        const c = rangeOf(T, q, vq, H, yesCall, us);
+        const f = Math.max(0.03, f0), cr = Math.min(c, f);
+        resp.push({ q, p: f0 < 1 ? cr / f : c, f: Math.max(0.005, cr), theirTot });
+      }
+      const outcome = (opp) => {   // my gain against folding now, and the chance of busting, when these teams show down
+        const fs = opp.map(o => o.f), e = opp.length ? eqRange(hole, fs) : 1;
+        let F = P + v.stack; for (const o of opp) { const put = Math.min(o.theirTot, myTot) - o.q.street; F += o.q.all ? -(Math.max(0, o.theirTot - myTot)) : put; }
+        const covered = opp.some(o => o.theirTot >= myTot);
+        return { g: e * F - v.stack, bust: covered ? 1 - e : 0 };
+      };
+      let ev = 0, pb = 0, none = 1;
+      for (const o of resp) { const w = none * o.p; if (w > 0.02) { const z = outcome(fixed.concat([o])); ev += w * z.g; pb += w * z.bust; } none *= 1 - o.p; }
+      const z0 = outcome(fixed); ev += none * z0.g; pb += none * z0.bust;
+      const surv = T.sgSurv * edge * (0.3 + 0.7 * sL) * pb * myTot;
+      const call = Math.min(v.toCall, v.stack);
+      const alt = call <= 0 ? T.sgCheck * eqPre(hole, Math.max(1, others.length)) * P : 0;
+      if (ev - surv > alt) return resp.length ? ['allin', v.maxTo] : (call >= v.stack ? ['allin', v.maxTo] : ['call', 0]);
+      return call <= 0 ? ['check', 0] : ['fold', 0];
+    } finally { inLook = false; lastRel = sv[0]; lastMis = sv[1]; }
+  }
+
+  function tBigCall(T, k, v, p, H, r, sL, hole, board) {   // the hands the bettor would have bet like this (by his own rules, never his cards), and the board dealt out against them
+    const q = H.seats[v.agg], kq = q.kr || q.kn || q.k || {}, bb = Math.max(1, v.bb), call = Math.min(v.toCall, v.stack), us = [0.2, U_MID, 0.8];
+    const pot0 = Math.max(bb, v.pot - call), dead = new Set(hole.concat(board)); let m0 = 0; const deck = []; for (let c = 0; c < 52; c++) if (!dead.has(c)) deck.push(c);
+    const skOf = z => (z.kn || z.k || {}).sk, oSk = skOf(q) !== undefined && skOf(q) !== null ? skOf(q) : 0.5, edge = clamp01((k.sk - oSk) / 0.3);
+    inLook = true; const sv = [lastRel, lastMis]; let win = 0, kept = 0;
+    try {
+      for (let t = 0; t < T.sgPostN; t++) {
+        const i = Math.floor(r() * deck.length); let j = Math.floor(r() * (deck.length - 1)); if (j >= i) j++;
+        const h = [deck[i], deck[j]], fake = { hole: h, x: q.x || {} };
+        const vq = { street: v.street, toCall: 0, pot: pot0, stack: q.chips + (q.street || 0), bb, nOpp: 1, minTo: bb, maxTo: q.chips + (q.street || 0), cur: 0, mine: 0, pos: 0.5, raises: 0, agg: -1, s: tStrength(h, board) };
+        const d = tDecide0(T, kq, vq, us[t % 3], fake, H, null); if (d[0] !== 'raise' && d[0] !== 'allin') continue;
+        kept++;
+        const rest = deck.filter(c => c !== h[0] && c !== h[1]), bd = board.slice(); while (bd.length < 5) { const z = Math.floor(r() * rest.length); bd.push(rest[z]); rest.splice(z, 1); }
+        const a = bestAny(hole.concat(bd)), b = bestAny(h.concat(bd)); win += a > b ? 1 : a === b ? 0.5 : 0;
+      }
+    } finally { inLook = false; lastRel = sv[0]; lastMis = sv[1]; }
+    if (kept < 8) return null;   // too few hands fit what he did: the ordinary rules decide
+    const e = win / kept, covered = q.chips + (q.street || 0) >= v.stack + v.mine && call >= v.stack;
+    const ev = e * (v.pot + call) - call - (covered ? T.sgSurv * edge * (0.3 + 0.7 * sL) * (1 - e) * (v.stack + v.mine) : 0);
+    if (ev > 0) return call >= v.stack ? ['allin', v.maxTo] : ['call', 0];
+    return ['fold', 0];
+  }
+
   /** Optimal and the Prodigy */
   function tOpt(T, k, v, u, p, H, eq, rel, sL, raiseTo, bustCost, call, canRaise, n) {
     const pre = v.street === 0, pot = v.pot, pos = v.pos !== undefined ? v.pos : 0.5;
@@ -775,7 +916,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
   }
 
   const api = { SETTINGS, STYLES, SHARES, COMMON, HAND_NAMES, pickStyle, playSession, session, playHand, bestAny, catOf, rankName: v => HAND_NAMES[catOf(v)],
-    internals: { tDecide, tStrength, tNow, styleLine, eqPre, eqPost } };
+    internals: { tDecide, tStrength, tNow, styleLine, eqPre, eqPost, eqRange, tStrong, tBigCall } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else { root.PP = root.PP || {}; root.PP.holdem = api; }
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -1683,7 +1824,7 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
   function saveGame(G, mid) {
     const S = G.seasons[G.seasons.length - 1], log = {};
     for (const k in G.log) log[k] = G.log[k].map(encD).join(' ');
-    return { game: 'poker-pyramid', v: 4, seed: G.seed, my: G.my0 != null ? G.my0 : G.my, jobs: Object.assign({}, G.jobs), year: S.year, played: !!S.played, mid: !!mid && !S.played, auto: Object.assign({}, G.auto), autoRest: Object.assign({}, G.autoRest), log, hash: gameHash(G), ...(G.endless ? { endless: true } : {}), ...(G.mine ? { mine: G.mine.map(e => Object.assign({}, e)) } : {}), ...(G.autoDecline ? { autoDecline: true } : {}) };
+    return { game: 'poker-pyramid', v: 5, seed: G.seed, my: G.my0 != null ? G.my0 : G.my, jobs: Object.assign({}, G.jobs), year: S.year, played: !!S.played, mid: !!mid && !S.played, auto: Object.assign({}, G.auto), autoRest: Object.assign({}, G.autoRest), log, hash: gameHash(G), ...(G.endless ? { endless: true } : {}), ...(G.mine ? { mine: G.mine.map(e => Object.assign({}, e)) } : {}), ...(G.autoDecline ? { autoDecline: true } : {}) };
   }
   /** Loading, as a generator (so the page can show progress): yields { G } first, then ticks; it ends where the save was made, or yields
       the { need } the save stopped at (a save made in the middle of your table). */
@@ -1691,7 +1832,8 @@ table.sortable th,th.sortcol{cursor:pointer;user-select:none}table.sortable th:h
     if (sv && sv.game === 'poker-pyramid' && sv.v === 1) throw new Error('This save was made before managers were added (step 7a) and no longer loads. Please start a new game.');
     if (sv && sv.game === 'poker-pyramid' && sv.v === 2) throw new Error('This save was made before the game was rebalanced (step 9) and no longer loads. Please start a new game.');
     if (sv && sv.game === 'poker-pyramid' && sv.v === 3) throw new Error('This save was made before managers\' skill changed how they play (step 10) and no longer loads. Please start a new game.');
-    if (!sv || sv.game !== 'poker-pyramid' || sv.v !== 4) throw new Error('This is not a Poker Pyramid save.');
+    if (sv && sv.game === 'poker-pyramid' && sv.v === 4) throw new Error('This save was made before the strongest managers learned their new all-in play (step 12) and no longer loads. Please start a new game.');
+    if (!sv || sv.game !== 'poker-pyramid' || sv.v !== 5) throw new Error('This is not a Poker Pyramid save.');
     const G = newGame(D, sv.seed); G.my = sv.my; G.jobs = Object.assign({}, sv.jobs || {}); G.auto = Object.assign({}, sv.auto); G.autoRest = Object.assign({}, sv.autoRest); G.endless = !!sv.endless;
     if (sv.mine) G.mine = sv.mine.map(e => ({ name: String(e.name), age: +e.age, ...(e.ret !== undefined ? { ret: +e.ret } : {}) }));   // step 9b: your managers' names, ages and retirements
     if (sv.autoDecline) G.autoDecline = true;
